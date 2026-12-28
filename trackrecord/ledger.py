@@ -8,6 +8,7 @@ signature, so senders call ``redact`` before signing.
 
 from __future__ import annotations
 
+import sqlite3
 import threading
 from collections.abc import Iterator
 from contextlib import closing
@@ -26,7 +27,7 @@ START = "0" * 64
 # TRACE has a fixed set of event types. Ours map onto the closest one.
 EVENT_TYPES = {
     "contract": "decision", "discovery": "decision", "lesson": "decision", "ruling": "decision",
-    "stop": "decision", "resume": "decision", "remove": "decision", "approve": "decision",
+    "stop": "decision", "resume": "decision", "remove": "decision", "approve": "decision", "retire": "decision",
     "delivery": "attempt", "incident": "investigation",
 }
 
@@ -71,7 +72,11 @@ class Ledger:
         with closing(store.connect(self.db)) as conn:
             store.init_schema(conn)
         self._messages: dict[int, int] = {}
-        self._hashes = [START, *(record.hash for record in self.verified_records())]
+        # Notices when anything else writes to the file, so records that were verified once can be shown again quickly
+        self._watch = sqlite3.connect(self.db, check_same_thread=False)
+        self._seen_as = self._file_state()
+        self._known = list(self.verified_records())
+        self._hashes = [START, *(record.hash for record in self._known)]
 
     @property
     def count(self) -> int:
@@ -106,6 +111,7 @@ class Ledger:
             if redact(payload) != payload:
                 raise ValueError("message contains text that TRACE would redact")
             kind, source_id = envelope["body"]["kind"], digest(envelope["body"])
+            untouched = self._file_state() == self._seen_as
             before = conn.execute("SELECT count(*) FROM events").fetchone()[0]
             if before != self.count:
                 raise BrokenLedger("the history was changed by something else while the network was running")
@@ -126,7 +132,11 @@ class Ledger:
             conn.commit()
             self._hashes.append(link_hash)
             self._messages[link["seq"]] = message_id
-            return Record(link["seq"], event_id, task, envelope, link["text"], link["because"], link_hash)
+            record = Record(link["seq"], event_id, task, envelope, link["text"], link["because"], link_hash)
+            if untouched:
+                self._known.append(record)
+                self._seen_as = self._file_state()
+            return record
 
     def contains(self, envelope: dict) -> bool:
         with closing(store.connect(self.db)) as conn:
@@ -160,6 +170,22 @@ class Ledger:
             if event.evidence:
                 self._messages[record.seq] = event.evidence[0]["message_id"]
             yield record
+
+    def _file_state(self) -> tuple[int, int]:
+        """Changes whenever another connection saves something, or the file is replaced."""
+        return self._watch.execute("PRAGMA data_version").fetchone()[0], self.db.stat().st_ino
+
+    def since(self, seq: int = 0) -> list[Record]:
+        """Records after ``seq``, for showing. If anything else wrote to the file, everything is verified again first.
+
+        This saves work and holds nothing of its own: throw it away and ``verified_records`` gives the same list. Starting
+        up, checking for changes, reports and credentials never use it.
+        """
+        with self._lock:
+            now = self._file_state()
+            if now != self._seen_as or len(self._known) != self.count:
+                self._known, self._seen_as = list(self.verified_records()), now
+            return self._known[max(0, seq):]
 
     def _checked(self, event: episodic.Event) -> Record:
         payload = event.payload

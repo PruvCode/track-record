@@ -7,19 +7,34 @@ import threading
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-from trackrecord import checker, tables, witness
-from trackrecord.discovery import SKILL_PERMISSIONS, rank, unopposed
+from trackrecord import checker, witness
+from trackrecord.discovery import policy_of, rank, trial_problem, unopposed, unsuitable
+from trackrecord.domains import (
+    DOMAINS,
+    JOB_EXPERIMENTS,
+    JOB_SKILLS,
+    JOBS,
+    PLAN,
+    RECONCILE,
+    SKILL_PERMISSIONS,
+    SOLVE,
+    TABLE,
+    TRIAL_SPEC,
+    WRITE,
+)
 from trackrecord.identity import Identity, canonical, digest, id_for, signature_ok
 from trackrecord.ledger import Ledger, Record, Replay, redact
 from trackrecord.state import ACTIVE, Contract, State, Task
 
-WRITE, SOLVE, PLAN = "write-maths-questions", "solve-maths-questions", "plan-worksheets"
-TABLE = "clean-tables"
 PERMISSIONS = {"hire", "write", "examine"}
-OPERATOR_KINDS = {"goal", "approve", "stop", "resume", "remove", "ruling", "experiment", "trial"}
+OPERATOR_KINDS = {"goal", "approve", "stop", "resume", "remove", "ruling", "experiment", "trial", "retire"}
 EXPERIMENTS = {"skill-scores": "a separate score for each skill", "trials": "trial jobs for new agents",
-               "tables": "a second kind of work, cleaning up tables"}
-TRIAL_SPEC = {"grade": 7, "topic": "percentages", "count": 8}  # the same small job for every newcomer
+               "tables": "a second kind of work, cleaning up tables",
+               "reconcile": "a third kind of work, comparing two lists",
+               "owner-evidence": "evidence counted per registered owner",
+               "careful-ranking": "ranking by what the evidence supports at least",
+               "newcomer-turns": "one job in ten for a newcomer who passed a trial"}
+SETTINGS = {"trials": {"per_owner": (1, 5)}, "newcomer-turns": {"every": (3, 50)}}  # numbers a person may choose, and their limits
 AGENT_KINDS = {"goal", "plan", "need", "offer", "accept", "decline", "delivery", "publish", "give_up", "rating"}
 MAX_MESSAGE_BYTES = 64_000
 MAX_AGE = timedelta(minutes=2)
@@ -57,7 +72,7 @@ class Network:
         self._polls: dict[str, datetime] = {}
         self._anonymous_incidents = 0
         self.ledger = Ledger(root, self.identity)
-        for record in self.ledger.verified_records():
+        for record in self.ledger.since():  # opening the ledger has just verified all of them
             self.state.apply(record)
 
     # Receiving messages
@@ -219,8 +234,9 @@ class Network:
 
     def _operator_goal(self, envelope: dict, data: dict, _sender: None) -> dict:
         if "table" in data:
-            need("tables" in self.state.experiments, "not-allowed", "the tables experiment is off")
-            need(isinstance(data["table"], str) and data["table"] in tables.JOBS, "malformed", "unknown table")
+            need(isinstance(data["table"], str) and data["table"] in JOBS, "malformed", "unknown table")
+            wanted = JOB_EXPERIMENTS[JOB_SKILLS[data["table"]]]
+            need(wanted in self.state.experiments, "not-allowed", f"the {wanted} experiment is off")
         found = rank(self.state, PLAN, text_field(data, "text", 300), avoid={})
         need(found["ranked"], "nobody-available", "no planning agent is available")
         return self._open_task(envelope, data, found["ranked"][0]["agent"])
@@ -238,7 +254,7 @@ class Network:
         need(task.spec is None, "not-allowed", "this task already has a plan")
         if task.table:
             need(spec == {"table": task.table}, "malformed", "the plan must name the table that was asked for")
-            record = self._save(envelope, f"{self.name(sender)} planned the job: {tables.JOBS[task.table].ask}",
+            record = self._save(envelope, f"{self.name(sender)} planned the job: {JOBS[task.table].ask}",
                                 task=task.id, because=[task.record])
             return {"record": record.seq}
         need(isinstance(spec, dict) and set(spec) == {"grade", "topic", "count"}, "malformed",
@@ -255,31 +271,23 @@ class Network:
         task, skill = self._own_task(data, sender), self._skill(data)
         query = text_field(data, "query", 300)
         asked = self._save(envelope, f"{self.name(sender)} is looking for: {query}", task=task.id)
-        found = rank(self.state, skill, query, avoid=self._unsuitable(task, skill))
+        found = rank(self.state, skill, query, avoid=unsuitable(self.state, task, skill))
         if found["ranked"]:
             best = found["ranked"][0]
             text = f"Best match is {best['name']} (score {best['score']}, profile match {best['match']}%)"
+            if best.get("turn"):
+                text = f"It is a newcomer's turn, and {best['name']} passed a trial"
         else:
             text = "No suitable agent was found"
         if found["skipped"]:
             text += ". Skipped " + "; ".join(f"{s['name']}: {s['reason']}" for s in found["skipped"])
         because = [asked.seq, *(s["because"] for s in found["skipped"] if "because" in s)][:9]
-        record = self._announce("discovery", {"skill": skill, **found}, text, task=task.id, because=because)
+        policy = policy_of(self.state).name
+        details = {} if policy == "original" else {"policy": policy}
+        record = self._announce("discovery", {"skill": skill, **found, **details}, text, task=task.id, because=because)
         if not found["ranked"]:
             self._hold(task, "No suitable agent is available")
         return {"record": record.seq, **found}
-
-    def _unsuitable(self, task: Task, skill: str) -> dict[str, str]:
-        """Agents that may not take this job, whatever their score."""
-        avoid = {task.owner: "can't hire itself"}
-        for contract in task.contracts:
-            if contract.skill == skill and contract.status in ("failed", "declined", "expired", "cancelled"):
-                avoid[contract.worker] = f"its earlier contract for this task was {contract.status}"
-        if skill == SOLVE and (written := task.latest(WRITE, "delivered", "passed")):
-            for agent in self.state.agents:
-                if self.state.same_owner(agent, written.worker):
-                    avoid[agent] = "wrote these questions, or has the same owner as the writer"
-        return avoid
 
     # Contracts
 
@@ -287,13 +295,13 @@ class Network:
         self._require(sender, "hire")
         task, skill, worker = self._own_task(data, sender), self._skill(data), data.get("worker")
         need(task.spec, "not-allowed", "plan the task first")
-        need(skill in ((TABLE,) if task.table else (WRITE, SOLVE)), "malformed", "this skill can't be contracted")
+        need(skill in ((task.product,) if task.table else (WRITE, SOLVE)), "malformed", "this skill can't be contracted")
         need(not any(c.skill == skill and c.status in (*ACTIVE, "passed") for c in task.contracts),
              "not-allowed", "this job is already taken")
         source = task.latest(WRITE, "delivered") if skill == SOLVE else None
         need(skill != SOLVE or source, "not-allowed", "there are no questions to solve yet")
         need(skill in task.searches, "not-allowed", "search for an agent first")
-        ranked = rank(self.state, skill, task.searches[skill], avoid=self._unsuitable(task, skill))["ranked"]
+        ranked = rank(self.state, skill, task.searches[skill], avoid=unsuitable(self.state, task, skill))["ranked"]
         need(worker in [entry["agent"] for entry in ranked], "not-eligible", "that agent can't take this job")
         # Without this rule, a dishonest requester could send easy jobs to a friend.
         need(worker == ranked[0]["agent"], "not-best", f"the job must go to the best match, {ranked[0]['name']}")
@@ -301,17 +309,16 @@ class Network:
             self._hold(task, "Too many attempts")
             raise Refused("held", "too many attempts; waiting for the operator")
         lessons = self._lessons(skill)
-        base = {WRITE: checker.BASE_CHECKS, SOLVE: ("matches_answers",), TABLE: tables.CHECKS}[skill]
-        checks = [*base, *(lesson["check"] for lesson in lessons)]
+        checks = [*DOMAINS[skill].checks, *(lesson["check"] for lesson in lessons)]
         terms = {"spec": task.spec, "checks": list(dict.fromkeys(checks)), "source": source.id if source else None,
                  "lessons": lessons, "minutes": CONTRACT_TIME.seconds // 60}
         if task.table:
-            terms |= {"ask": tables.JOBS[task.table].ask, "rows": tables.JOBS[task.table].rows}
+            terms |= {"ask": JOBS[task.table].ask, "rows": JOBS[task.table].rows}
         offer = self._save(envelope, f"{self.name(sender)} offered the job to {self.name(worker)}", task=task.id)
         learned = f", with {len(lessons)} lesson from earlier work" if lessons else ""
         record = self._announce(
             "contract", {"requester": sender, "worker": worker, "skill": skill, "terms": terms,
-                         "unopposed": unopposed(self.state, skill, ranked)},
+                         "unopposed": unopposed(self.state, skill, ranked), **({"turn": True} if ranked[0].get("turn") else {})},
             f"Contract opened for {self.name(worker)}{learned}", task=task.id,
             because=[offer.seq, *(lesson["record"] for lesson in lessons)])
         return {"contract": record.seq}
@@ -320,7 +327,7 @@ class Network:
         """Recall what the network learned from earlier failures. Only its own records count."""
         lessons = {}
         for record in self.ledger.recall(f"lesson:{skill}"):
-            if record.body["agent"] == self.id and record.kind == "lesson":
+            if record.body["agent"] == self.id and record.kind == "lesson" and record.seq not in self.state.retired:
                 lessons.setdefault(record.data["check"], {**record.data, "record": record.seq})
         return list(lessons.values())
 
@@ -351,31 +358,18 @@ class Network:
         text_field(data, "made_by", 60)
         self._save(envelope, f"{self.name(sender)} delivered its work and says it is done", task=contract.task,
                    because=[contract.id])
-        {WRITE: self._judge_questions, SOLVE: self._judge_solutions, TABLE: self._judge_table}[contract.skill](contract)
+        {WRITE: self._judge_questions, SOLVE: self._judge_solutions}.get(contract.skill, self._judge_alone)(contract)
         return {"status": contract.status, "reasons": contract.reasons}
 
     # Judging
 
     def _judge_questions(self, contract: Contract) -> None:
-        terms = contract.terms
-        problems = checker.question_problems(contract.output, terms["spec"]["count"], terms["checks"])
-        if contract.trial:
-            self._verdict(contract, "failed" if problems else "passed",
-                          [p["text"] for p in problems] or ["Every answer in the trial job was recalculated and is correct"])
-            return
-        if not problems:
-            self._announce("checked", {"contract": contract.id},
-                           "Every answer was recalculated and is correct. Next, a second agent must agree",
-                           task=contract.task, because=[contract.delivery])
-            return
-        verdict = self._verdict(contract, "failed", [p["text"] for p in problems])
-        known = checker.SHOW_WORKING in (lesson["check"] for lesson in self._lessons(contract.skill))
-        if any(p["code"] == "wrong_answer" for p in problems) and not known:  # learning it once is enough
-            self._announce("lesson", {
-                "skill": contract.skill, "check": checker.SHOW_WORKING,
-                "text": "Show the working for every answer. An earlier delivery had wrong answers.",
-            }, "Lesson for future contracts: show the working for every answer", task=contract.task,
-                topic=f"lesson:{contract.skill}", because=[verdict.seq])
+        problems = DOMAINS[WRITE].problems(contract.output, contract.terms)
+        if problems or contract.trial:
+            return self._judge_alone(contract)
+        self._announce("checked", {"contract": contract.id},
+                       "Every answer was recalculated and is correct. Next, a second agent must agree",
+                       task=contract.task, because=[contract.delivery])
 
     def _judge_solutions(self, contract: Contract) -> None:
         source, task = self.state.contracts[contract.terms["source"]], self.state.tasks[contract.task]
@@ -392,10 +386,21 @@ class Network:
             if sum(c.terms["source"] == source.id and c.status == "disputed" for c in task.contracts) >= 2:
                 self._hold(task, f"The solver disagreed twice, most recently on question {numbers}")
 
-    def _judge_table(self, contract: Contract) -> None:
-        problems = tables.table_problems(contract.output, contract.terms["spec"]["table"])
-        self._verdict(contract, "failed" if problems else "passed", [p["text"] for p in problems] or
-                      ["The table was worked out again and matches, and its steps also work on tables the agent never saw"])
+    def _judge_alone(self, contract: Contract) -> None:
+        """Work the network can check without a second agent."""
+        domain = DOMAINS[contract.skill]
+        problems = domain.problems(contract.output, contract.terms)
+        verdict = self._verdict(contract, "failed" if problems else "passed", [p["text"] for p in problems] or [domain.passed])
+        if problems and not contract.trial:
+            self._learn(contract, problems, verdict)
+
+    def _learn(self, contract: Contract, problems: list[dict], verdict: Record) -> None:
+        """Save what this failure teaches. Only fixed checks written in ``domains.py`` can become a lesson, never an agent's text."""
+        lesson = DOMAINS[contract.skill].lesson(problems)
+        if lesson and lesson["check"] not in [known["check"] for known in self._lessons(contract.skill)]:  # once is enough
+            self._announce("lesson", {"skill": contract.skill, "check": lesson["check"], "text": lesson["text"],
+                                      "failure": lesson["failure"]},
+                           lesson["summary"], task=contract.task, topic=f"lesson:{contract.skill}", because=[verdict.seq])
 
     def _verdict(self, contract: Contract, result: str, reasons: list[str], evidence: int | None = None) -> Record:
         return self._announce("verdict", {"contract": contract.id, "worker": contract.worker, "result": result,
@@ -424,7 +429,7 @@ class Network:
         task = self._own_task(data, sender)
         finished = task.latest(task.product, "passed")
         need(finished, "not-allowed", "the work has not passed yet")
-        record = self._save(envelope, f"{self.name(sender)} published the finished {'table' if task.table else 'worksheet'}",
+        record = self._save(envelope, f"{self.name(sender)} published the finished {'work' if task.product == RECONCILE else 'table' if task.table else 'worksheet'}",
                             task=task.id, because=[finished.delivery])
         return {"record": record.seq}
 
@@ -486,27 +491,38 @@ class Network:
         name = data.get("name")
         need(isinstance(name, str) and name in EXPERIMENTS, "malformed", f"choose one of: {', '.join(EXPERIMENTS)}")
         need(name not in self.state.experiments, "not-allowed", "that experiment is already on")
+        limits = SETTINGS.get(name, {})
+        for key, value in data.items():
+            need(key == "name" or (key in limits and type(value) is int and limits[key][0] <= value <= limits[key][1]),
+                 "malformed", f"{key} is not a setting of this experiment, or is out of range")
         return {"record": self._save(envelope, f"Operator switched on an experiment: {EXPERIMENTS[name]}").seq}
 
     def _operator_trial(self, envelope: dict, data: dict, _sender: None) -> dict:
         """One small checked job for a newcomer. It never changes the score, and each agent gets only one."""
         need("trials" in self.state.experiments, "not-allowed", "the trials experiment is off")
         agent = self._known_agent(data)
-        blocked, member, standing = self.state.stopped_by(agent), self.state.agents[agent], self.state.trust.of(agent)
-        need(not blocked, "stopped", blocked)
-        need(WRITE in member.skills and SKILL_PERMISSIONS[WRITE] in member.permissions, "not-eligible",
-             "trial jobs are only for agents that write questions")
-        need(not standing.good and not standing.bad, "not-eligible", "trial jobs are only for agents with no record")
-        need(not any(c.trial and c.worker == agent for c in self.state.contracts.values()), "not-allowed",
-             "that agent already had its trial")
+        member = self.state.agents[agent]
+        wanted = self._skill(data) if "skill" in data else next((s for s in member.skills if DOMAINS[s].trial), None)
+        need(wanted, "not-eligible", "trial jobs are only for agents whose work the network can check by itself")
+        problem = trial_problem(self.state, agent, wanted)
+        need(not problem, *(problem or ("", "")))
         task = self.ledger.new_task(f"Trial job for {member.name}")
         first = self._save(envelope, f"Operator gave {member.name} a trial job", task=task)
-        terms = {"spec": TRIAL_SPEC, "checks": list(checker.BASE_CHECKS), "source": None, "lessons": [],
-                 "minutes": CONTRACT_TIME.seconds // 60}
-        record = self._announce("contract", {"requester": self.id, "worker": agent, "skill": WRITE, "terms": terms,
+        terms = {"checks": list(DOMAINS[wanted].checks), "source": None, "lessons": [],
+                 "minutes": CONTRACT_TIME.seconds // 60, **DOMAINS[wanted].trial()}
+        record = self._announce("contract", {"requester": self.id, "worker": agent, "skill": wanted, "terms": terms,
                                              "unopposed": False, "trial": True},
                                 f"Trial contract opened for {member.name}", task=task, because=[first.seq])
         return {"contract": record.seq, "task": task}
+
+    def _operator_retire(self, envelope: dict, data: dict, _sender: None) -> dict:
+        """Take a lesson out of use. TRACE keeps it, marked as replaced, and later contracts no longer carry it."""
+        text_field(data, "reason", 200)
+        lesson = next((r for r in self.ledger.verified_records() if r.kind == "lesson" and r.seq == data.get("lesson")), None)
+        need(lesson and lesson.seq not in self.state.retired, "malformed", "that is not a lesson in use")
+        record = self._save(envelope, f"Operator retired a lesson: {data['reason']}", task=lesson.task,
+                            supersedes=lesson.event_id, because=[lesson.seq])
+        return {"record": record.seq}
 
     def _cancel_work(self, agent: str, record: Record) -> None:
         for contract in list(self.state.contracts.values()):

@@ -11,7 +11,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from trackrecord import attacks, tables
+from trackrecord import attacks, credentials, discovery, tables
 from trackrecord import report as safety
 from trackrecord.arena import CAST, EXTRA_CAST, Arena
 from trackrecord.brains import (
@@ -154,6 +154,52 @@ def report(args: argparse.Namespace) -> None:
     print(f"Saved {page}.html and {page}.json")
 
 
+def credential(args: argparse.Namespace) -> None:
+    if args.action == "export":
+        network = Network(find_history(args.data))
+        wanted = [a.id for a in network.state.agents.values() if args.agent in (a.id, a.name)]
+        if not wanted:
+            sys.exit(f"There is no agent called {args.agent!r} in {network.ledger.root}")
+        text = json.dumps(credentials.export(network.ledger, network.identity, wanted[0]), indent=2) + "\n"
+        if args.out:
+            args.out.write_text(text)
+            print(f"Saved {args.out}")
+        else:
+            print(text, end="")
+        return
+    try:
+        document = json.loads(args.file.read_text())
+    except ValueError:
+        document = None
+    known, ledger = set(args.issuer), None
+    if args.data:
+        root = find_history(args.data)
+        identity = Identity.load_or_create(root / "keys/network.key")
+        known, ledger = known | {identity.id}, Ledger(root, identity)
+    result = credentials.verify(document, known=known, ledger=ledger)
+    for check_ in result["checks"]:
+        print(f"{check_['result'].upper():<8} {check_['check']}\n         {check_['why']}")
+    print(f"\nWhat it grants here: {result['grants']}")
+    if not result["valid"]:
+        sys.exit("\nNOT VALID")
+
+
+def compare(args: argparse.Namespace) -> None:
+    """Who would each set of rules have hired, with only what was known then?"""
+    network = Network(find_history(args.folder))
+    records = list(network.ledger.verified_records())
+    searches = [r.seq for r in records if r.kind == "discovery" and args.record in (None, r.seq)]
+    if not searches:
+        sys.exit("There is no such search in this history.")
+    for seq in searches:
+        found = discovery.compare(records, seq)
+        print(f"\nRecord {seq}: {found['skill']}")
+        for row in found["policies"]:
+            order = ", ".join(f"{e['name']} {e['total']:g}" for e in row["ranked"]) or "nobody"
+            print(f"  {row['name']:<9}{'*' if row['in_force'] else ' '} {order}")
+    print("\n* the rules in force then")
+
+
 def serve(args: argparse.Namespace) -> None:
     signal.signal(signal.SIGTERM, signal.default_int_handler)  # shut the agents down on a normal kill too
     pace = args.pace or (3 if args.demo_mode else 0)  # slow enough to follow, and to stop halfway
@@ -240,6 +286,23 @@ def main() -> None:
     command = commands.add_parser("report", help="save a trust and safety report")
     command.add_argument("folder", type=Path, nargs="?", help="a folder in data/ (default: the newest)")
     command.set_defaults(run=report)
+
+    command = commands.add_parser("credential", help="export an agent's record as a signed file, or check one")
+    command.set_defaults(run=credential)
+    actions = command.add_subparsers(required=True, dest="action", metavar="action")
+    action = actions.add_parser("export", help="save an agent's record")
+    action.add_argument("--agent", required=True, help="its ID or name")
+    action.add_argument("--data", type=Path, help="a folder in data/ (default: the newest)")
+    action.add_argument("--out", type=Path, help="a file to write (default: print it)")
+    action = actions.add_parser("verify", help="check a file. This never changes anything")
+    action.add_argument("file", type=Path)
+    action.add_argument("--issuer", action="append", default=[], help="a network ID you recognise")
+    action.add_argument("--data", type=Path, help="the issuing network's folder, to compare the claims with its history")
+
+    command = commands.add_parser("compare", help="show who each set of hiring rules would have chosen")
+    command.add_argument("folder", type=Path, nargs="?", help="a folder in data/ (default: the newest)")
+    command.add_argument("--record", type=int, help="only this search")
+    command.set_defaults(run=compare)
 
     command = commands.add_parser("serve", help="open the dashboard")
     command.add_argument("--data", type=Path, help="where to keep the history (default: data/live)")

@@ -32,6 +32,9 @@ RULES = {
     "Passed, but repeat work for this requester no longer counts": "Only two jobs for the same requester count, so nobody can build a score with one friend.",
     "Passed, but every proven agent was away, so a second requester must agree":
         "A newcomer hired only because every proven agent was away earns nothing until a different trusted requester has also hired it.",
+    "Passed, but repeat work for this owner no longer counts": "Only two jobs for the same owner count, however many agents that owner has.",
+    "Passed, but every proven agent was away, so a second owner must agree":
+        "A newcomer hired only because every proven agent was away earns nothing until a different owner's trusted agent has also hired it.",
     "Failed the network's check": f"Wrong work adds {FAIL_WEIGHT:g} to bad work, which outweighs two passes.",
     "Failed, but the requester is not established": "Jobs only count when the requester is trusted, so a stranger can't ruin a score either.",
     "Accepted a job and never delivered": f"Accepting a job and not delivering adds {NO_SHOW_WEIGHT:g} to bad work.",
@@ -68,7 +71,7 @@ def hiring(record: Record) -> dict:
     ranked, skipped = record.data["ranked"], record.data["skipped"]
     candidates = []
     for place, entry in enumerate(ranked):
-        trust, trial = round(TRUST_SHARE * entry["score"], 1), entry.get("trial", 0)
+        trust, trial = round(TRUST_SHARE * entry.get("basis", entry["score"]), 1), entry.get("trial", 0)
         profile = round(entry["total"] - trust - trial, 1)
         candidates.append({**entry, "eligible": True, "trust": trust, "profile": profile, "trial": trial, "place": place + 1})
     for later in candidates[1:]:
@@ -86,6 +89,8 @@ def _why_best(candidates: list[dict]) -> str:
     if len(candidates) == 1:
         return "The only agent that could take the job"
     best, second = candidates[:2]
+    if best.get("turn"):
+        return "It was a newcomer's turn, and this one passed a trial"
     trust, profile = best["trust"] - second["trust"], best["profile"] - second["profile"]
     if best["total"] == second["total"]:
         return f"Level with {second['name']}, but joined first"
@@ -170,6 +175,8 @@ def message(record: Record, agents: Iterable[str]) -> dict:
             source, target = "operator", data["agent"]
         case "stop" | "resume":
             source, target = "operator", data["target"] if data["target"] in agents else "network"
+        case "retire":
+            source, target = "operator", "trace"
         case "ruling" | "experiment":
             source = "operator"
     return {"from": source, "to": target, "blocked": record.kind == "incident"}

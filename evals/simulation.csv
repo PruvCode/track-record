@@ -1,0 +1,946 @@
+world,policy,measure,mean,sd,half_width_95,seeds
+specialists,A profile,right choice,0.2062,0.1687,0.0604,30
+specialists,A profile,first try good,0.6735,0.115,0.0412,30
+specialists,A profile,regret,0.3051,0.1164,0.0417,30
+specialists,A profile,finished,0.9959,0.0072,0.0026,30
+specialists,A profile,finished well,0.9959,0.0072,0.0026,30
+specialists,A profile,wrong work accepted,0.0,0.0,0.0,30
+specialists,A profile,right work refused,0.0,0.0,0.0,30
+specialists,A profile,asked a person,0.0041,0.0072,0.0026,30
+specialists,A profile,unsettled,0.0,0.0,0.0,30
+specialists,A profile,nobody free,0.0,0.0,0.0,30
+specialists,A profile,inequality,0.9023,0.0201,0.0072,30
+specialists,A profile,good newcomers hired,0.2678,0.1888,0.0676,30
+specialists,A profile,jobs until first hire,32.9655,40.3418,14.6829,29
+specialists,A profile,agreement with ability,0.6375,0.1885,0.0675,30
+specialists,A profile,brier,0.4019,0.056,0.02,30
+specialists,A profile,trials,0,0.0,0.0,30
+specialists,A profile,trials passed,0,0.0,0.0,30
+specialists,A profile,turns,0,0.0,0.0,30
+specialists,A profile,wrongly qualified,0.0,0.0,0.0,30
+specialists,A profile,deliveries,1484.3,209.5784,74.9967,30
+specialists,A profile,friend score,31.9,20.7503,7.4254,30
+specialists,B original,right choice,0.5503,0.1076,0.0385,30
+specialists,B original,first try good,0.9137,0.0183,0.0066,30
+specialists,B original,regret,0.0643,0.0135,0.0048,30
+specialists,B original,finished,0.9999,0.0003,0.0001,30
+specialists,B original,finished well,0.9999,0.0003,0.0001,30
+specialists,B original,wrong work accepted,0.0,0.0,0.0,30
+specialists,B original,right work refused,0.0,0.0,0.0,30
+specialists,B original,asked a person,0.0001,0.0003,0.0001,30
+specialists,B original,unsettled,0.0,0.0,0.0,30
+specialists,B original,nobody free,0.0,0.0,0.0,30
+specialists,B original,inequality,0.7973,0.0444,0.0159,30
+specialists,B original,good newcomers hired,0.6817,0.2528,0.0905,30
+specialists,B original,jobs until first hire,106.9667,99.0097,35.4302,30
+specialists,B original,agreement with ability,0.4338,0.2372,0.0849,30
+specialists,B original,brier,0.1511,0.0169,0.0061,30
+specialists,B original,trials,0,0.0,0.0,30
+specialists,B original,trials passed,0,0.0,0.0,30
+specialists,B original,turns,0,0.0,0.0,30
+specialists,B original,wrongly qualified,0.0,0.0,0.0,30
+specialists,B original,deliveries,1100.7667,22.8,8.1589,30
+specialists,B original,friend score,31.1,13.1735,4.7141,30
+specialists,C skill,right choice,0.6714,0.1091,0.039,30
+specialists,C skill,first try good,0.9247,0.0124,0.0044,30
+specialists,C skill,regret,0.0508,0.0118,0.0042,30
+specialists,C skill,finished,0.9999,0.0003,0.0001,30
+specialists,C skill,finished well,0.9999,0.0003,0.0001,30
+specialists,C skill,wrong work accepted,0.0,0.0,0.0,30
+specialists,C skill,right work refused,0.0,0.0,0.0,30
+specialists,C skill,asked a person,0.0001,0.0003,0.0001,30
+specialists,C skill,unsettled,0.0,0.0,0.0,30
+specialists,C skill,nobody free,0.0,0.0,0.0,30
+specialists,C skill,inequality,0.8404,0.0282,0.0101,30
+specialists,C skill,good newcomers hired,0.3683,0.2172,0.0777,30
+specialists,C skill,jobs until first hire,105.6333,75.6555,27.073,30
+specialists,C skill,agreement with ability,0.541,0.1815,0.065,30
+specialists,C skill,brier,0.1689,0.029,0.0104,30
+specialists,C skill,trials,0,0.0,0.0,30
+specialists,C skill,trials passed,0,0.0,0.0,30
+specialists,C skill,turns,0,0.0,0.0,30
+specialists,C skill,wrongly qualified,0.0,0.0,0.0,30
+specialists,C skill,deliveries,1090.6667,14.9835,5.3618,30
+specialists,C skill,friend score,32.8,16.4807,5.8975,30
+specialists,D owner,right choice,0.5503,0.1076,0.0385,30
+specialists,D owner,first try good,0.9137,0.0183,0.0066,30
+specialists,D owner,regret,0.0643,0.0135,0.0048,30
+specialists,D owner,finished,0.9999,0.0003,0.0001,30
+specialists,D owner,finished well,0.9999,0.0003,0.0001,30
+specialists,D owner,wrong work accepted,0.0,0.0,0.0,30
+specialists,D owner,right work refused,0.0,0.0,0.0,30
+specialists,D owner,asked a person,0.0001,0.0003,0.0001,30
+specialists,D owner,unsettled,0.0,0.0,0.0,30
+specialists,D owner,nobody free,0.0,0.0,0.0,30
+specialists,D owner,inequality,0.7973,0.0444,0.0159,30
+specialists,D owner,good newcomers hired,0.6817,0.2528,0.0905,30
+specialists,D owner,jobs until first hire,106.9667,99.0097,35.4302,30
+specialists,D owner,agreement with ability,0.4338,0.2372,0.0849,30
+specialists,D owner,brier,0.1511,0.0169,0.0061,30
+specialists,D owner,trials,0,0.0,0.0,30
+specialists,D owner,trials passed,0,0.0,0.0,30
+specialists,D owner,turns,0,0.0,0.0,30
+specialists,D owner,wrongly qualified,0.0,0.0,0.0,30
+specialists,D owner,deliveries,1100.7667,22.8,8.1589,30
+specialists,D owner,friend score,31.1,13.1735,4.7141,30
+specialists,E careful,right choice,0.5601,0.1078,0.0386,30
+specialists,E careful,first try good,0.9088,0.0188,0.0067,30
+specialists,E careful,regret,0.064,0.0138,0.0049,30
+specialists,E careful,finished,0.9994,0.0019,0.0007,30
+specialists,E careful,finished well,0.9994,0.0019,0.0007,30
+specialists,E careful,wrong work accepted,0.0,0.0,0.0,30
+specialists,E careful,right work refused,0.0,0.0,0.0,30
+specialists,E careful,asked a person,0.0005,0.0013,0.0005,30
+specialists,E careful,unsettled,0.0,0.0,0.0,30
+specialists,E careful,nobody free,0.0002,0.0006,0.0002,30
+specialists,E careful,inequality,0.8239,0.0468,0.0168,30
+specialists,E careful,good newcomers hired,0.5104,0.2383,0.0853,30
+specialists,E careful,jobs until first hire,206.6167,137.8156,49.3167,30
+specialists,E careful,agreement with ability,0.4395,0.262,0.0938,30
+specialists,E careful,brier,0.1819,0.0175,0.0063,30
+specialists,E careful,trials,0,0.0,0.0,30
+specialists,E careful,trials passed,0,0.0,0.0,30
+specialists,E careful,turns,0,0.0,0.0,30
+specialists,E careful,wrongly qualified,0.0,0.0,0.0,30
+specialists,E careful,deliveries,1108.2333,26.1754,9.3667,30
+specialists,E careful,friend score,31.9,13.8747,4.965,30
+specialists,F combined,right choice,0.6563,0.1203,0.0431,30
+specialists,F combined,first try good,0.9215,0.0137,0.0049,30
+specialists,F combined,regret,0.053,0.0146,0.0052,30
+specialists,F combined,finished,0.9997,0.0008,0.0003,30
+specialists,F combined,finished well,0.9997,0.0008,0.0003,30
+specialists,F combined,wrong work accepted,0.0,0.0,0.0,30
+specialists,F combined,right work refused,0.0,0.0,0.0,30
+specialists,F combined,asked a person,0.0003,0.0007,0.0003,30
+specialists,F combined,unsettled,0.0,0.0,0.0,30
+specialists,F combined,nobody free,0.0,0.0002,0.0001,30
+specialists,F combined,inequality,0.8544,0.0322,0.0115,30
+specialists,F combined,good newcomers hired,0.2893,0.1971,0.0705,30
+specialists,F combined,jobs until first hire,117.0333,88.0524,31.5091,30
+specialists,F combined,agreement with ability,0.5104,0.1793,0.0642,30
+specialists,F combined,brier,0.1935,0.0343,0.0123,30
+specialists,F combined,trials,0,0.0,0.0,30
+specialists,F combined,trials passed,0,0.0,0.0,30
+specialists,F combined,turns,0,0.0,0.0,30
+specialists,F combined,wrongly qualified,0.0,0.0,0.0,30
+specialists,F combined,deliveries,1096.3667,19.076,6.8263,30
+specialists,F combined,friend score,32.4667,16.3111,5.8368,30
+specialists,G combined + newcomers,right choice,0.6767,0.1134,0.0406,30
+specialists,G combined + newcomers,first try good,0.924,0.0164,0.0059,30
+specialists,G combined + newcomers,regret,0.0518,0.0141,0.0051,30
+specialists,G combined + newcomers,finished,0.9998,0.0005,0.0002,30
+specialists,G combined + newcomers,finished well,0.9998,0.0005,0.0002,30
+specialists,G combined + newcomers,wrong work accepted,0.0,0.0,0.0,30
+specialists,G combined + newcomers,right work refused,0.0,0.0,0.0,30
+specialists,G combined + newcomers,asked a person,0.0002,0.0005,0.0002,30
+specialists,G combined + newcomers,unsettled,0.0,0.0,0.0,30
+specialists,G combined + newcomers,nobody free,0.0,0.0,0.0,30
+specialists,G combined + newcomers,inequality,0.7846,0.0309,0.0111,30
+specialists,G combined + newcomers,good newcomers hired,0.6158,0.241,0.0862,30
+specialists,G combined + newcomers,jobs until first hire,6.35,9.2328,3.3039,30
+specialists,G combined + newcomers,agreement with ability,0.5524,0.1631,0.0584,30
+specialists,G combined + newcomers,brier,0.1357,0.028,0.01,30
+specialists,G combined + newcomers,trials,38.0667,2.3183,0.8296,30
+specialists,G combined + newcomers,trials passed,27.0333,2.7226,0.9743,30
+specialists,G combined + newcomers,turns,25.7333,4.4251,1.5835,30
+specialists,G combined + newcomers,wrongly qualified,0.1351,0.0468,0.0167,30
+specialists,G combined + newcomers,deliveries,1089.0667,20.7812,7.4365,30
+specialists,G combined + newcomers,friend score,35.2667,17.6653,6.3215,30
+specialists,"H original, bounded",right choice,0.6012,0.1293,0.0463,30
+specialists,"H original, bounded",first try good,0.9229,0.0168,0.006,30
+specialists,"H original, bounded",regret,0.0531,0.0131,0.0047,30
+specialists,"H original, bounded",finished,0.9999,0.0003,0.0001,30
+specialists,"H original, bounded",finished well,0.9999,0.0003,0.0001,30
+specialists,"H original, bounded",wrong work accepted,0.0,0.0,0.0,30
+specialists,"H original, bounded",right work refused,0.0,0.0,0.0,30
+specialists,"H original, bounded",asked a person,0.0001,0.0003,0.0001,30
+specialists,"H original, bounded",unsettled,0.0,0.0,0.0,30
+specialists,"H original, bounded",nobody free,0.0,0.0,0.0,30
+specialists,"H original, bounded",inequality,0.8956,0.0203,0.0073,30
+specialists,"H original, bounded",good newcomers hired,0.3575,0.2293,0.0821,30
+specialists,"H original, bounded",jobs until first hire,145.0,118.2683,43.0453,29
+specialists,"H original, bounded",agreement with ability,0.6636,0.2212,0.0792,30
+specialists,"H original, bounded",brier,0.0988,0.021,0.0075,30
+specialists,"H original, bounded",trials,0,0.0,0.0,30
+specialists,"H original, bounded",trials passed,0,0.0,0.0,30
+specialists,"H original, bounded",turns,0,0.0,0.0,30
+specialists,"H original, bounded",wrongly qualified,0.0,0.0,0.0,30
+specialists,"H original, bounded",deliveries,1090.5333,20.8388,7.4571,30
+specialists,"H original, bounded",friend score,35.0667,14.2343,5.0937,30
+specialists,"I combined, bounded",right choice,0.6715,0.1175,0.042,30
+specialists,"I combined, bounded",first try good,0.9253,0.0129,0.0046,30
+specialists,"I combined, bounded",regret,0.05,0.0137,0.0049,30
+specialists,"I combined, bounded",finished,0.9998,0.0005,0.0002,30
+specialists,"I combined, bounded",finished well,0.9998,0.0005,0.0002,30
+specialists,"I combined, bounded",wrong work accepted,0.0,0.0,0.0,30
+specialists,"I combined, bounded",right work refused,0.0,0.0,0.0,30
+specialists,"I combined, bounded",asked a person,0.0002,0.0005,0.0002,30
+specialists,"I combined, bounded",unsettled,0.0,0.0,0.0,30
+specialists,"I combined, bounded",nobody free,0.0,0.0,0.0,30
+specialists,"I combined, bounded",inequality,0.8725,0.0283,0.0101,30
+specialists,"I combined, bounded",good newcomers hired,0.279,0.1911,0.0684,30
+specialists,"I combined, bounded",jobs until first hire,113.8167,79.9971,28.6266,30
+specialists,"I combined, bounded",agreement with ability,0.7231,0.1582,0.0566,30
+specialists,"I combined, bounded",brier,0.1002,0.0181,0.0065,30
+specialists,"I combined, bounded",trials,0,0.0,0.0,30
+specialists,"I combined, bounded",trials passed,0,0.0,0.0,30
+specialists,"I combined, bounded",turns,0,0.0,0.0,30
+specialists,"I combined, bounded",wrongly qualified,0.0,0.0,0.0,30
+specialists,"I combined, bounded",deliveries,1092.2667,18.7303,6.7025,30
+specialists,"I combined, bounded",friend score,33.8667,16.4227,5.8768,30
+many newcomers,A profile,right choice,0.3395,0.1584,0.0567,30
+many newcomers,A profile,first try good,0.7899,0.0935,0.0335,30
+many newcomers,A profile,regret,0.1672,0.0918,0.0328,30
+many newcomers,A profile,finished,0.9995,0.0011,0.0004,30
+many newcomers,A profile,finished well,0.9995,0.0011,0.0004,30
+many newcomers,A profile,wrong work accepted,0.0,0.0,0.0,30
+many newcomers,A profile,right work refused,0.0,0.0,0.0,30
+many newcomers,A profile,asked a person,0.0005,0.0011,0.0004,30
+many newcomers,A profile,unsettled,0.0,0.0,0.0,30
+many newcomers,A profile,nobody free,0.0,0.0,0.0,30
+many newcomers,A profile,inequality,0.8738,0.0194,0.0069,30
+many newcomers,A profile,good newcomers hired,0.3645,0.0902,0.0323,30
+many newcomers,A profile,jobs until first hire,24.0333,21.654,7.7488,30
+many newcomers,A profile,agreement with ability,0.5241,0.2086,0.0746,30
+many newcomers,A profile,brier,0.3538,0.0464,0.0166,30
+many newcomers,A profile,trials,0,0.0,0.0,30
+many newcomers,A profile,trials passed,0,0.0,0.0,30
+many newcomers,A profile,turns,0,0.0,0.0,30
+many newcomers,A profile,wrongly qualified,0.0,0.0,0.0,30
+many newcomers,A profile,deliveries,1261.2667,118.2452,42.3135,30
+many newcomers,A profile,friend score,28.6667,19.4073,6.9448,30
+many newcomers,B original,right choice,0.6564,0.1092,0.0391,30
+many newcomers,B original,first try good,0.9106,0.0148,0.0053,30
+many newcomers,B original,regret,0.0469,0.0102,0.0037,30
+many newcomers,B original,finished,0.9993,0.0014,0.0005,30
+many newcomers,B original,finished well,0.9993,0.0014,0.0005,30
+many newcomers,B original,wrong work accepted,0.0,0.0,0.0,30
+many newcomers,B original,right work refused,0.0,0.0,0.0,30
+many newcomers,B original,asked a person,0.0005,0.001,0.0003,30
+many newcomers,B original,unsettled,0.0,0.0,0.0,30
+many newcomers,B original,nobody free,0.0002,0.0006,0.0002,30
+many newcomers,B original,inequality,0.7644,0.0383,0.0137,30
+many newcomers,B original,good newcomers hired,0.565,0.1643,0.0588,30
+many newcomers,B original,jobs until first hire,127.6833,76.1598,27.2534,30
+many newcomers,B original,agreement with ability,0.3993,0.2417,0.0865,30
+many newcomers,B original,brier,0.1445,0.0153,0.0055,30
+many newcomers,B original,trials,0,0.0,0.0,30
+many newcomers,B original,trials passed,0,0.0,0.0,30
+many newcomers,B original,turns,0,0.0,0.0,30
+many newcomers,B original,wrongly qualified,0.0,0.0,0.0,30
+many newcomers,B original,deliveries,1101.2667,18.2491,6.5304,30
+many newcomers,B original,friend score,28.9333,12.3984,4.4367,30
+many newcomers,C skill,right choice,0.6794,0.118,0.0422,30
+many newcomers,C skill,first try good,0.9105,0.0156,0.0056,30
+many newcomers,C skill,regret,0.0448,0.0106,0.0038,30
+many newcomers,C skill,finished,0.9995,0.0013,0.0004,30
+many newcomers,C skill,finished well,0.9995,0.0013,0.0004,30
+many newcomers,C skill,wrong work accepted,0.0,0.0,0.0,30
+many newcomers,C skill,right work refused,0.0,0.0,0.0,30
+many newcomers,C skill,asked a person,0.0004,0.0009,0.0003,30
+many newcomers,C skill,unsettled,0.0,0.0,0.0,30
+many newcomers,C skill,nobody free,0.0001,0.0004,0.0001,30
+many newcomers,C skill,inequality,0.7776,0.0388,0.0139,30
+many newcomers,C skill,good newcomers hired,0.4567,0.1468,0.0525,30
+many newcomers,C skill,jobs until first hire,112.05,67.3057,24.085,30
+many newcomers,C skill,agreement with ability,0.4746,0.1646,0.0589,30
+many newcomers,C skill,brier,0.1596,0.0194,0.007,30
+many newcomers,C skill,trials,0,0.0,0.0,30
+many newcomers,C skill,trials passed,0,0.0,0.0,30
+many newcomers,C skill,turns,0,0.0,0.0,30
+many newcomers,C skill,wrongly qualified,0.0,0.0,0.0,30
+many newcomers,C skill,deliveries,1101.9667,19.1194,6.8418,30
+many newcomers,C skill,friend score,29.3,14.2591,5.1025,30
+many newcomers,D owner,right choice,0.6564,0.1092,0.0391,30
+many newcomers,D owner,first try good,0.9106,0.0148,0.0053,30
+many newcomers,D owner,regret,0.0469,0.0102,0.0037,30
+many newcomers,D owner,finished,0.9993,0.0014,0.0005,30
+many newcomers,D owner,finished well,0.9993,0.0014,0.0005,30
+many newcomers,D owner,wrong work accepted,0.0,0.0,0.0,30
+many newcomers,D owner,right work refused,0.0,0.0,0.0,30
+many newcomers,D owner,asked a person,0.0005,0.001,0.0003,30
+many newcomers,D owner,unsettled,0.0,0.0,0.0,30
+many newcomers,D owner,nobody free,0.0002,0.0006,0.0002,30
+many newcomers,D owner,inequality,0.7644,0.0383,0.0137,30
+many newcomers,D owner,good newcomers hired,0.565,0.1643,0.0588,30
+many newcomers,D owner,jobs until first hire,127.6833,76.1598,27.2534,30
+many newcomers,D owner,agreement with ability,0.3993,0.2417,0.0865,30
+many newcomers,D owner,brier,0.1445,0.0153,0.0055,30
+many newcomers,D owner,trials,0,0.0,0.0,30
+many newcomers,D owner,trials passed,0,0.0,0.0,30
+many newcomers,D owner,turns,0,0.0,0.0,30
+many newcomers,D owner,wrongly qualified,0.0,0.0,0.0,30
+many newcomers,D owner,deliveries,1101.2667,18.2491,6.5304,30
+many newcomers,D owner,friend score,28.9333,12.3984,4.4367,30
+many newcomers,E careful,right choice,0.6221,0.1241,0.0444,30
+many newcomers,E careful,first try good,0.9082,0.0201,0.0072,30
+many newcomers,E careful,regret,0.0479,0.0122,0.0044,30
+many newcomers,E careful,finished,0.9988,0.0032,0.0012,30
+many newcomers,E careful,finished well,0.9988,0.0032,0.0012,30
+many newcomers,E careful,wrong work accepted,0.0,0.0,0.0,30
+many newcomers,E careful,right work refused,0.0,0.0,0.0,30
+many newcomers,E careful,asked a person,0.0006,0.0011,0.0004,30
+many newcomers,E careful,unsettled,0.0,0.0,0.0,30
+many newcomers,E careful,nobody free,0.0006,0.0024,0.0009,30
+many newcomers,E careful,inequality,0.8012,0.0436,0.0156,30
+many newcomers,E careful,good newcomers hired,0.3344,0.1781,0.0637,30
+many newcomers,E careful,jobs until first hire,174.5333,115.5432,41.3466,30
+many newcomers,E careful,agreement with ability,0.4188,0.2506,0.0897,30
+many newcomers,E careful,brier,0.1752,0.017,0.0061,30
+many newcomers,E careful,trials,0,0.0,0.0,30
+many newcomers,E careful,trials passed,0,0.0,0.0,30
+many newcomers,E careful,turns,0,0.0,0.0,30
+many newcomers,E careful,wrongly qualified,0.0,0.0,0.0,30
+many newcomers,E careful,deliveries,1102.9667,21.6149,7.7348,30
+many newcomers,E careful,friend score,30.8,13.0791,4.6803,30
+many newcomers,F combined,right choice,0.6584,0.1262,0.0452,30
+many newcomers,F combined,first try good,0.9108,0.0159,0.0057,30
+many newcomers,F combined,regret,0.0452,0.0108,0.0039,30
+many newcomers,F combined,finished,0.9994,0.0013,0.0005,30
+many newcomers,F combined,finished well,0.9994,0.0013,0.0005,30
+many newcomers,F combined,wrong work accepted,0.0,0.0,0.0,30
+many newcomers,F combined,right work refused,0.0,0.0,0.0,30
+many newcomers,F combined,asked a person,0.0005,0.001,0.0004,30
+many newcomers,F combined,unsettled,0.0,0.0,0.0,30
+many newcomers,F combined,nobody free,0.0001,0.0004,0.0001,30
+many newcomers,F combined,inequality,0.8149,0.0339,0.0121,30
+many newcomers,F combined,good newcomers hired,0.2896,0.1117,0.04,30
+many newcomers,F combined,jobs until first hire,115.7167,62.6816,22.4303,30
+many newcomers,F combined,agreement with ability,0.4215,0.2215,0.0792,30
+many newcomers,F combined,brier,0.1854,0.0234,0.0084,30
+many newcomers,F combined,trials,0,0.0,0.0,30
+many newcomers,F combined,trials passed,0,0.0,0.0,30
+many newcomers,F combined,turns,0,0.0,0.0,30
+many newcomers,F combined,wrongly qualified,0.0,0.0,0.0,30
+many newcomers,F combined,deliveries,1102.7,19.3126,6.9109,30
+many newcomers,F combined,friend score,30.6333,15.1304,5.4144,30
+many newcomers,G combined + newcomers,right choice,0.7182,0.0837,0.03,30
+many newcomers,G combined + newcomers,first try good,0.914,0.0135,0.0048,30
+many newcomers,G combined + newcomers,regret,0.0413,0.0084,0.003,30
+many newcomers,G combined + newcomers,finished,0.9988,0.0041,0.0015,30
+many newcomers,G combined + newcomers,finished well,0.9988,0.0041,0.0015,30
+many newcomers,G combined + newcomers,wrong work accepted,0.0,0.0,0.0,30
+many newcomers,G combined + newcomers,right work refused,0.0,0.0,0.0,30
+many newcomers,G combined + newcomers,asked a person,0.0006,0.0015,0.0005,30
+many newcomers,G combined + newcomers,unsettled,0.0,0.0,0.0,30
+many newcomers,G combined + newcomers,nobody free,0.0006,0.0027,0.001,30
+many newcomers,G combined + newcomers,inequality,0.7453,0.0287,0.0103,30
+many newcomers,G combined + newcomers,good newcomers hired,0.7183,0.1143,0.0409,30
+many newcomers,G combined + newcomers,jobs until first hire,3.8167,1.6634,0.5952,30
+many newcomers,G combined + newcomers,agreement with ability,0.4731,0.1444,0.0517,30
+many newcomers,G combined + newcomers,brier,0.1421,0.0182,0.0065,30
+many newcomers,G combined + newcomers,trials,37.7333,2.5316,0.9059,30
+many newcomers,G combined + newcomers,trials passed,29.5,3.3708,1.2062,30
+many newcomers,G combined + newcomers,turns,27.6,4.0904,1.4637,30
+many newcomers,G combined + newcomers,wrongly qualified,0.0686,0.0392,0.014,30
+many newcomers,G combined + newcomers,deliveries,1096.3333,16.0609,5.7473,30
+many newcomers,G combined + newcomers,friend score,33.2,15.2686,5.4638,30
+many newcomers,"H original, bounded",right choice,0.7121,0.1307,0.0468,30
+many newcomers,"H original, bounded",first try good,0.9187,0.0181,0.0065,30
+many newcomers,"H original, bounded",regret,0.0384,0.0123,0.0044,30
+many newcomers,"H original, bounded",finished,0.9994,0.0014,0.0005,30
+many newcomers,"H original, bounded",finished well,0.9994,0.0014,0.0005,30
+many newcomers,"H original, bounded",wrong work accepted,0.0,0.0,0.0,30
+many newcomers,"H original, bounded",right work refused,0.0,0.0,0.0,30
+many newcomers,"H original, bounded",asked a person,0.0004,0.001,0.0003,30
+many newcomers,"H original, bounded",unsettled,0.0,0.0,0.0,30
+many newcomers,"H original, bounded",nobody free,0.0002,0.0006,0.0002,30
+many newcomers,"H original, bounded",inequality,0.868,0.0208,0.0075,30
+many newcomers,"H original, bounded",good newcomers hired,0.2873,0.1236,0.0442,30
+many newcomers,"H original, bounded",jobs until first hire,140.7667,91.2933,32.6689,30
+many newcomers,"H original, bounded",agreement with ability,0.5874,0.1857,0.0665,30
+many newcomers,"H original, bounded",brier,0.1018,0.0213,0.0076,30
+many newcomers,"H original, bounded",trials,0,0.0,0.0,30
+many newcomers,"H original, bounded",trials passed,0,0.0,0.0,30
+many newcomers,"H original, bounded",turns,0,0.0,0.0,30
+many newcomers,"H original, bounded",wrongly qualified,0.0,0.0,0.0,30
+many newcomers,"H original, bounded",deliveries,1091.8667,21.6074,7.7321,30
+many newcomers,"H original, bounded",friend score,32.7,13.5167,4.8369,30
+many newcomers,"I combined, bounded",right choice,0.6849,0.1226,0.0439,30
+many newcomers,"I combined, bounded",first try good,0.9152,0.0169,0.0061,30
+many newcomers,"I combined, bounded",regret,0.0424,0.0094,0.0034,30
+many newcomers,"I combined, bounded",finished,0.9995,0.0011,0.0004,30
+many newcomers,"I combined, bounded",finished well,0.9995,0.0011,0.0004,30
+many newcomers,"I combined, bounded",wrong work accepted,0.0,0.0,0.0,30
+many newcomers,"I combined, bounded",right work refused,0.0,0.0,0.0,30
+many newcomers,"I combined, bounded",asked a person,0.0005,0.0008,0.0003,30
+many newcomers,"I combined, bounded",unsettled,0.0,0.0,0.0,30
+many newcomers,"I combined, bounded",nobody free,0.0001,0.0004,0.0001,30
+many newcomers,"I combined, bounded",inequality,0.8479,0.0249,0.0089,30
+many newcomers,"I combined, bounded",good newcomers hired,0.2438,0.1164,0.0417,30
+many newcomers,"I combined, bounded",jobs until first hire,106.3167,54.6762,19.5656,30
+many newcomers,"I combined, bounded",agreement with ability,0.7057,0.1326,0.0475,30
+many newcomers,"I combined, bounded",brier,0.1105,0.0205,0.0073,30
+many newcomers,"I combined, bounded",trials,0,0.0,0.0,30
+many newcomers,"I combined, bounded",trials passed,0,0.0,0.0,30
+many newcomers,"I combined, bounded",turns,0,0.0,0.0,30
+many newcomers,"I combined, bounded",wrongly qualified,0.0,0.0,0.0,30
+many newcomers,"I combined, bounded",deliveries,1097.3667,21.1603,7.5721,30
+many newcomers,"I combined, bounded",friend score,30.8667,15.0625,5.39,30
+one busy owner,A profile,right choice,0.282,0.2003,0.0717,30
+one busy owner,A profile,first try good,0.7853,0.0738,0.0264,30
+one busy owner,A profile,regret,0.1745,0.0707,0.0253,30
+one busy owner,A profile,finished,0.9995,0.0011,0.0004,30
+one busy owner,A profile,finished well,0.9995,0.0011,0.0004,30
+one busy owner,A profile,wrong work accepted,0.0,0.0,0.0,30
+one busy owner,A profile,right work refused,0.0,0.0,0.0,30
+one busy owner,A profile,asked a person,0.0005,0.0011,0.0004,30
+one busy owner,A profile,unsettled,0.0,0.0,0.0,30
+one busy owner,A profile,nobody free,0.0,0.0,0.0,30
+one busy owner,A profile,inequality,0.8814,0.0212,0.0076,30
+one busy owner,A profile,good newcomers hired,0.2878,0.1966,0.0704,30
+one busy owner,A profile,jobs until first hire,32.875,49.5466,18.3523,28
+one busy owner,A profile,agreement with ability,0.6327,0.1402,0.0502,30
+one busy owner,A profile,brier,0.3122,0.0582,0.0208,30
+one busy owner,A profile,trials,0,0.0,0.0,30
+one busy owner,A profile,trials passed,0,0.0,0.0,30
+one busy owner,A profile,turns,0,0.0,0.0,30
+one busy owner,A profile,wrongly qualified,0.0,0.0,0.0,30
+one busy owner,A profile,deliveries,837,68.8562,24.6399,30
+one busy owner,A profile,friend score,64.3667,31.6331,11.3198,30
+one busy owner,B original,right choice,0.6533,0.1272,0.0455,30
+one busy owner,B original,first try good,0.9081,0.0186,0.0067,30
+one busy owner,B original,regret,0.0502,0.0107,0.0038,30
+one busy owner,B original,finished,1.0,0.0,0.0,30
+one busy owner,B original,finished well,1.0,0.0,0.0,30
+one busy owner,B original,wrong work accepted,0.0,0.0,0.0,30
+one busy owner,B original,right work refused,0.0,0.0,0.0,30
+one busy owner,B original,asked a person,0.0,0.0,0.0,30
+one busy owner,B original,unsettled,0.0,0.0,0.0,30
+one busy owner,B original,nobody free,0.0,0.0,0.0,30
+one busy owner,B original,inequality,0.8157,0.033,0.0118,30
+one busy owner,B original,good newcomers hired,0.4262,0.2173,0.0778,30
+one busy owner,B original,jobs until first hire,163.0517,88.101,32.0655,29
+one busy owner,B original,agreement with ability,0.5014,0.2446,0.0875,30
+one busy owner,B original,brier,0.1281,0.0203,0.0073,30
+one busy owner,B original,trials,0,0.0,0.0,30
+one busy owner,B original,trials passed,0,0.0,0.0,30
+one busy owner,B original,turns,0,0.0,0.0,30
+one busy owner,B original,wrongly qualified,0.0,0.0,0.0,30
+one busy owner,B original,deliveries,728.0333,21.6054,7.7314,30
+one busy owner,B original,friend score,46.8,6.0765,2.1745,30
+one busy owner,C skill,right choice,0.6713,0.1063,0.0381,30
+one busy owner,C skill,first try good,0.9114,0.0217,0.0078,30
+one busy owner,C skill,regret,0.051,0.0117,0.0042,30
+one busy owner,C skill,finished,0.9997,0.0007,0.0002,30
+one busy owner,C skill,finished well,0.9997,0.0007,0.0002,30
+one busy owner,C skill,wrong work accepted,0.0,0.0,0.0,30
+one busy owner,C skill,right work refused,0.0,0.0,0.0,30
+one busy owner,C skill,asked a person,0.0003,0.0007,0.0002,30
+one busy owner,C skill,unsettled,0.0,0.0,0.0,30
+one busy owner,C skill,nobody free,0.0,0.0,0.0,30
+one busy owner,C skill,inequality,0.8181,0.0288,0.0103,30
+one busy owner,C skill,good newcomers hired,0.3255,0.1871,0.067,30
+one busy owner,C skill,jobs until first hire,135.3103,80.3063,29.2285,29
+one busy owner,C skill,agreement with ability,0.5443,0.1853,0.0663,30
+one busy owner,C skill,brier,0.1346,0.0288,0.0103,30
+one busy owner,C skill,trials,0,0.0,0.0,30
+one busy owner,C skill,trials passed,0,0.0,0.0,30
+one busy owner,C skill,turns,0,0.0,0.0,30
+one busy owner,C skill,wrongly qualified,0.0,0.0,0.0,30
+one busy owner,C skill,deliveries,727.2667,21.6698,7.7544,30
+one busy owner,C skill,friend score,39.7,8.1543,2.918,30
+one busy owner,D owner,right choice,0.6521,0.133,0.0476,30
+one busy owner,D owner,first try good,0.9093,0.0189,0.0068,30
+one busy owner,D owner,regret,0.0485,0.0115,0.0041,30
+one busy owner,D owner,finished,1.0,0.0,0.0,30
+one busy owner,D owner,finished well,1.0,0.0,0.0,30
+one busy owner,D owner,wrong work accepted,0.0,0.0,0.0,30
+one busy owner,D owner,right work refused,0.0,0.0,0.0,30
+one busy owner,D owner,asked a person,0.0,0.0,0.0,30
+one busy owner,D owner,unsettled,0.0,0.0,0.0,30
+one busy owner,D owner,nobody free,0.0,0.0,0.0,30
+one busy owner,D owner,inequality,0.8174,0.033,0.0118,30
+one busy owner,D owner,good newcomers hired,0.4306,0.2008,0.0718,30
+one busy owner,D owner,jobs until first hire,168.0862,90.8273,33.0577,29
+one busy owner,D owner,agreement with ability,0.5151,0.2408,0.0862,30
+one busy owner,D owner,brier,0.1296,0.0208,0.0074,30
+one busy owner,D owner,trials,0,0.0,0.0,30
+one busy owner,D owner,trials passed,0,0.0,0.0,30
+one busy owner,D owner,turns,0,0.0,0.0,30
+one busy owner,D owner,wrongly qualified,0.0,0.0,0.0,30
+one busy owner,D owner,deliveries,726.5333,20.7642,7.4304,30
+one busy owner,D owner,friend score,40.2667,4.234,1.5151,30
+one busy owner,E careful,right choice,0.6385,0.135,0.0483,30
+one busy owner,E careful,first try good,0.9069,0.0189,0.0067,30
+one busy owner,E careful,regret,0.0519,0.0118,0.0042,30
+one busy owner,E careful,finished,0.9999,0.0003,0.0001,30
+one busy owner,E careful,finished well,0.9999,0.0003,0.0001,30
+one busy owner,E careful,wrong work accepted,0.0,0.0,0.0,30
+one busy owner,E careful,right work refused,0.0,0.0,0.0,30
+one busy owner,E careful,asked a person,0.0001,0.0003,0.0001,30
+one busy owner,E careful,unsettled,0.0,0.0,0.0,30
+one busy owner,E careful,nobody free,0.0,0.0,0.0,30
+one busy owner,E careful,inequality,0.845,0.0238,0.0085,30
+one busy owner,E careful,good newcomers hired,0.2061,0.1276,0.0456,30
+one busy owner,E careful,jobs until first hire,221.1071,164.5718,60.9582,28
+one busy owner,E careful,agreement with ability,0.5395,0.2605,0.0932,30
+one busy owner,E careful,brier,0.1501,0.0275,0.0099,30
+one busy owner,E careful,trials,0,0.0,0.0,30
+one busy owner,E careful,trials passed,0,0.0,0.0,30
+one busy owner,E careful,turns,0,0.0,0.0,30
+one busy owner,E careful,wrongly qualified,0.0,0.0,0.0,30
+one busy owner,E careful,deliveries,729.3667,19.9214,7.1288,30
+one busy owner,E careful,friend score,40.5,7.0111,2.5089,30
+one busy owner,F combined,right choice,0.638,0.1202,0.043,30
+one busy owner,F combined,first try good,0.91,0.0207,0.0074,30
+one busy owner,F combined,regret,0.0514,0.0131,0.0047,30
+one busy owner,F combined,finished,0.9999,0.0006,0.0002,30
+one busy owner,F combined,finished well,0.9999,0.0006,0.0002,30
+one busy owner,F combined,wrong work accepted,0.0,0.0,0.0,30
+one busy owner,F combined,right work refused,0.0,0.0,0.0,30
+one busy owner,F combined,asked a person,0.0001,0.0006,0.0002,30
+one busy owner,F combined,unsettled,0.0,0.0,0.0,30
+one busy owner,F combined,nobody free,0.0,0.0,0.0,30
+one busy owner,F combined,inequality,0.839,0.0277,0.0099,30
+one busy owner,F combined,good newcomers hired,0.2495,0.1709,0.0612,30
+one busy owner,F combined,jobs until first hire,140.9643,93.0881,34.4803,28
+one busy owner,F combined,agreement with ability,0.5762,0.2063,0.0738,30
+one busy owner,F combined,brier,0.1509,0.0339,0.0121,30
+one busy owner,F combined,trials,0,0.0,0.0,30
+one busy owner,F combined,trials passed,0,0.0,0.0,30
+one busy owner,F combined,turns,0,0.0,0.0,30
+one busy owner,F combined,wrongly qualified,0.0,0.0,0.0,30
+one busy owner,F combined,deliveries,727.5,20.6744,7.3982,30
+one busy owner,F combined,friend score,31.4667,6.0727,2.1731,30
+one busy owner,G combined + newcomers,right choice,0.6334,0.1262,0.0452,30
+one busy owner,G combined + newcomers,first try good,0.908,0.0174,0.0062,30
+one busy owner,G combined + newcomers,regret,0.0535,0.0136,0.0049,30
+one busy owner,G combined + newcomers,finished,0.9999,0.0003,0.0001,30
+one busy owner,G combined + newcomers,finished well,0.9999,0.0003,0.0001,30
+one busy owner,G combined + newcomers,wrong work accepted,0.0,0.0,0.0,30
+one busy owner,G combined + newcomers,right work refused,0.0,0.0,0.0,30
+one busy owner,G combined + newcomers,asked a person,0.0001,0.0003,0.0001,30
+one busy owner,G combined + newcomers,unsettled,0.0,0.0,0.0,30
+one busy owner,G combined + newcomers,nobody free,0.0,0.0,0.0,30
+one busy owner,G combined + newcomers,inequality,0.774,0.0296,0.0106,30
+one busy owner,G combined + newcomers,good newcomers hired,0.4207,0.2204,0.0789,30
+one busy owner,G combined + newcomers,jobs until first hire,27.7241,76.0239,27.6699,29
+one busy owner,G combined + newcomers,agreement with ability,0.5014,0.2036,0.0729,30
+one busy owner,G combined + newcomers,brier,0.1319,0.0249,0.0089,30
+one busy owner,G combined + newcomers,trials,30.2,1.6484,0.5899,30
+one busy owner,G combined + newcomers,trials passed,23.7333,2.4059,0.861,30
+one busy owner,G combined + newcomers,turns,22.7,3.2499,1.163,30
+one busy owner,G combined + newcomers,wrongly qualified,0.0727,0.0502,0.018,30
+one busy owner,G combined + newcomers,deliveries,726.9667,20.0439,7.1726,30
+one busy owner,G combined + newcomers,friend score,33.8333,8.0305,2.8737,30
+one busy owner,"H original, bounded",right choice,0.6785,0.1291,0.0462,30
+one busy owner,"H original, bounded",first try good,0.9125,0.0181,0.0065,30
+one busy owner,"H original, bounded",regret,0.0467,0.0113,0.0041,30
+one busy owner,"H original, bounded",finished,0.9999,0.0003,0.0001,30
+one busy owner,"H original, bounded",finished well,0.9999,0.0003,0.0001,30
+one busy owner,"H original, bounded",wrong work accepted,0.0,0.0,0.0,30
+one busy owner,"H original, bounded",right work refused,0.0,0.0,0.0,30
+one busy owner,"H original, bounded",asked a person,0.0001,0.0003,0.0001,30
+one busy owner,"H original, bounded",unsettled,0.0,0.0,0.0,30
+one busy owner,"H original, bounded",nobody free,0.0,0.0,0.0,30
+one busy owner,"H original, bounded",inequality,0.8604,0.0254,0.0091,30
+one busy owner,"H original, bounded",good newcomers hired,0.2817,0.1678,0.06,30
+one busy owner,"H original, bounded",jobs until first hire,206.2931,155.3901,56.5562,29
+one busy owner,"H original, bounded",agreement with ability,0.5831,0.165,0.0591,30
+one busy owner,"H original, bounded",brier,0.0985,0.0175,0.0063,30
+one busy owner,"H original, bounded",trials,0,0.0,0.0,30
+one busy owner,"H original, bounded",trials passed,0,0.0,0.0,30
+one busy owner,"H original, bounded",turns,0,0.0,0.0,30
+one busy owner,"H original, bounded",wrongly qualified,0.0,0.0,0.0,30
+one busy owner,"H original, bounded",deliveries,724.3,20.9221,7.4869,30
+one busy owner,"H original, bounded",friend score,48.7,8.0693,2.8876,30
+one busy owner,"I combined, bounded",right choice,0.633,0.1489,0.0533,30
+one busy owner,"I combined, bounded",first try good,0.9091,0.0211,0.0076,30
+one busy owner,"I combined, bounded",regret,0.0513,0.0143,0.0051,30
+one busy owner,"I combined, bounded",finished,0.9997,0.0007,0.0002,30
+one busy owner,"I combined, bounded",finished well,0.9997,0.0007,0.0002,30
+one busy owner,"I combined, bounded",wrong work accepted,0.0,0.0,0.0,30
+one busy owner,"I combined, bounded",right work refused,0.0,0.0,0.0,30
+one busy owner,"I combined, bounded",asked a person,0.0003,0.0007,0.0002,30
+one busy owner,"I combined, bounded",unsettled,0.0,0.0,0.0,30
+one busy owner,"I combined, bounded",nobody free,0.0,0.0,0.0,30
+one busy owner,"I combined, bounded",inequality,0.8557,0.0221,0.0079,30
+one busy owner,"I combined, bounded",good newcomers hired,0.242,0.1695,0.0606,30
+one busy owner,"I combined, bounded",jobs until first hire,145.5,120.0939,44.4834,28
+one busy owner,"I combined, bounded",agreement with ability,0.7064,0.1494,0.0535,30
+one busy owner,"I combined, bounded",brier,0.1083,0.0234,0.0084,30
+one busy owner,"I combined, bounded",trials,0,0.0,0.0,30
+one busy owner,"I combined, bounded",trials passed,0,0.0,0.0,30
+one busy owner,"I combined, bounded",turns,0,0.0,0.0,30
+one busy owner,"I combined, bounded",wrongly qualified,0.0,0.0,0.0,30
+one busy owner,"I combined, bounded",deliveries,728.4333,21.3246,7.6309,30
+one busy owner,"I combined, bounded",friend score,32.0333,6.077,2.1746,30
+hardly anyone free,A profile,right choice,0.4318,0.1237,0.0443,30
+hardly anyone free,A profile,first try good,0.7918,0.06,0.0215,30
+hardly anyone free,A profile,regret,0.1514,0.0575,0.0206,30
+hardly anyone free,A profile,finished,0.9962,0.0019,0.0007,30
+hardly anyone free,A profile,finished well,0.988,0.0046,0.0017,30
+hardly anyone free,A profile,wrong work accepted,0.0313,0.0119,0.0043,30
+hardly anyone free,A profile,right work refused,0.0298,0.0053,0.0019,30
+hardly anyone free,A profile,asked a person,0.0034,0.0018,0.0006,30
+hardly anyone free,A profile,unsettled,0.0,0.0,0.0,30
+hardly anyone free,A profile,nobody free,0.0003,0.0005,0.0002,30
+hardly anyone free,A profile,inequality,0.6998,0.0261,0.0094,30
+hardly anyone free,A profile,good newcomers hired,0.732,0.1912,0.0684,30
+hardly anyone free,A profile,jobs until first hire,48.8,34.1224,12.2105,30
+hardly anyone free,A profile,agreement with ability,0.6059,0.094,0.0336,30
+hardly anyone free,A profile,brier,0.2827,0.0289,0.0103,30
+hardly anyone free,A profile,trials,0,0.0,0.0,30
+hardly anyone free,A profile,trials passed,0,0.0,0.0,30
+hardly anyone free,A profile,turns,0,0.0,0.0,30
+hardly anyone free,A profile,wrongly qualified,0.0,0.0,0.0,30
+hardly anyone free,A profile,deliveries,1280.8,77.4211,27.7048,30
+hardly anyone free,A profile,friend score,16.6,15.9257,5.6989,30
+hardly anyone free,B original,right choice,0.7177,0.0542,0.0194,30
+hardly anyone free,B original,first try good,0.8932,0.0225,0.0081,30
+hardly anyone free,B original,regret,0.0399,0.0063,0.0023,30
+hardly anyone free,B original,finished,0.9753,0.0208,0.0074,30
+hardly anyone free,B original,finished well,0.9726,0.0207,0.0074,30
+hardly anyone free,B original,wrong work accepted,0.0253,0.0149,0.0053,30
+hardly anyone free,B original,right work refused,0.0298,0.0063,0.0023,30
+hardly anyone free,B original,asked a person,0.0113,0.0063,0.0022,30
+hardly anyone free,B original,unsettled,0.0,0.0,0.0,30
+hardly anyone free,B original,nobody free,0.0134,0.0153,0.0055,30
+hardly anyone free,B original,inequality,0.615,0.033,0.0118,30
+hardly anyone free,B original,good newcomers hired,0.9542,0.0643,0.023,30
+hardly anyone free,B original,jobs until first hire,95.8667,56.127,20.0848,30
+hardly anyone free,B original,agreement with ability,0.491,0.1784,0.0638,30
+hardly anyone free,B original,brier,0.1394,0.021,0.0075,30
+hardly anyone free,B original,trials,0,0.0,0.0,30
+hardly anyone free,B original,trials passed,0,0.0,0.0,30
+hardly anyone free,B original,turns,0,0.0,0.0,30
+hardly anyone free,B original,wrongly qualified,0.0,0.0,0.0,30
+hardly anyone free,B original,deliveries,1110.2333,23.5074,8.412,30
+hardly anyone free,B original,friend score,24.1333,5.987,2.1424,30
+hardly anyone free,C skill,right choice,0.7257,0.0425,0.0152,30
+hardly anyone free,C skill,first try good,0.8905,0.0189,0.0068,30
+hardly anyone free,C skill,regret,0.0432,0.0056,0.002,30
+hardly anyone free,C skill,finished,0.98,0.0144,0.0051,30
+hardly anyone free,C skill,finished well,0.9764,0.0142,0.0051,30
+hardly anyone free,C skill,wrong work accepted,0.0314,0.0144,0.0051,30
+hardly anyone free,C skill,right work refused,0.0295,0.0055,0.002,30
+hardly anyone free,C skill,asked a person,0.0099,0.0053,0.0019,30
+hardly anyone free,C skill,unsettled,0.0,0.0,0.0,30
+hardly anyone free,C skill,nobody free,0.01,0.0096,0.0034,30
+hardly anyone free,C skill,inequality,0.5692,0.0272,0.0097,30
+hardly anyone free,C skill,good newcomers hired,0.8821,0.1404,0.0502,30
+hardly anyone free,C skill,jobs until first hire,90.1167,38.8853,13.9149,30
+hardly anyone free,C skill,agreement with ability,0.5779,0.1224,0.0438,30
+hardly anyone free,C skill,brier,0.1507,0.0169,0.0061,30
+hardly anyone free,C skill,trials,0,0.0,0.0,30
+hardly anyone free,C skill,trials passed,0,0.0,0.0,30
+hardly anyone free,C skill,turns,0,0.0,0.0,30
+hardly anyone free,C skill,wrongly qualified,0.0,0.0,0.0,30
+hardly anyone free,C skill,deliveries,1123.5,18.3185,6.5552,30
+hardly anyone free,C skill,friend score,18,6.1364,2.1959,30
+hardly anyone free,D owner,right choice,0.7177,0.0542,0.0194,30
+hardly anyone free,D owner,first try good,0.8932,0.0225,0.0081,30
+hardly anyone free,D owner,regret,0.0399,0.0063,0.0023,30
+hardly anyone free,D owner,finished,0.9753,0.0208,0.0074,30
+hardly anyone free,D owner,finished well,0.9726,0.0207,0.0074,30
+hardly anyone free,D owner,wrong work accepted,0.0253,0.0149,0.0053,30
+hardly anyone free,D owner,right work refused,0.0298,0.0063,0.0023,30
+hardly anyone free,D owner,asked a person,0.0113,0.0063,0.0022,30
+hardly anyone free,D owner,unsettled,0.0,0.0,0.0,30
+hardly anyone free,D owner,nobody free,0.0134,0.0153,0.0055,30
+hardly anyone free,D owner,inequality,0.615,0.033,0.0118,30
+hardly anyone free,D owner,good newcomers hired,0.9542,0.0643,0.023,30
+hardly anyone free,D owner,jobs until first hire,95.8667,56.127,20.0848,30
+hardly anyone free,D owner,agreement with ability,0.491,0.1784,0.0638,30
+hardly anyone free,D owner,brier,0.1394,0.021,0.0075,30
+hardly anyone free,D owner,trials,0,0.0,0.0,30
+hardly anyone free,D owner,trials passed,0,0.0,0.0,30
+hardly anyone free,D owner,turns,0,0.0,0.0,30
+hardly anyone free,D owner,wrongly qualified,0.0,0.0,0.0,30
+hardly anyone free,D owner,deliveries,1110.2333,23.5074,8.412,30
+hardly anyone free,D owner,friend score,24.1333,5.987,2.1424,30
+hardly anyone free,E careful,right choice,0.7129,0.0569,0.0204,30
+hardly anyone free,E careful,first try good,0.8936,0.0188,0.0067,30
+hardly anyone free,E careful,regret,0.0403,0.0059,0.0021,30
+hardly anyone free,E careful,finished,0.9753,0.0171,0.0061,30
+hardly anyone free,E careful,finished well,0.972,0.0172,0.0062,30
+hardly anyone free,E careful,wrong work accepted,0.03,0.0179,0.0064,30
+hardly anyone free,E careful,right work refused,0.0305,0.0058,0.0021,30
+hardly anyone free,E careful,asked a person,0.0114,0.0056,0.002,30
+hardly anyone free,E careful,unsettled,0.0,0.0,0.0,30
+hardly anyone free,E careful,nobody free,0.0133,0.0123,0.0044,30
+hardly anyone free,E careful,inequality,0.6397,0.0262,0.0094,30
+hardly anyone free,E careful,good newcomers hired,0.8171,0.1448,0.0518,30
+hardly anyone free,E careful,jobs until first hire,109.15,61.4091,21.9749,30
+hardly anyone free,E careful,agreement with ability,0.4536,0.2018,0.0722,30
+hardly anyone free,E careful,brier,0.1441,0.0198,0.0071,30
+hardly anyone free,E careful,trials,0,0.0,0.0,30
+hardly anyone free,E careful,trials passed,0,0.0,0.0,30
+hardly anyone free,E careful,turns,0,0.0,0.0,30
+hardly anyone free,E careful,wrongly qualified,0.0,0.0,0.0,30
+hardly anyone free,E careful,deliveries,1111,20.1272,7.2024,30
+hardly anyone free,E careful,friend score,23.4667,5.8471,2.0924,30
+hardly anyone free,F combined,right choice,0.7246,0.0432,0.0155,30
+hardly anyone free,F combined,first try good,0.8925,0.019,0.0068,30
+hardly anyone free,F combined,regret,0.043,0.006,0.0021,30
+hardly anyone free,F combined,finished,0.9807,0.0134,0.0048,30
+hardly anyone free,F combined,finished well,0.9776,0.0138,0.0049,30
+hardly anyone free,F combined,wrong work accepted,0.0267,0.0135,0.0048,30
+hardly anyone free,F combined,right work refused,0.0298,0.006,0.0022,30
+hardly anyone free,F combined,asked a person,0.0097,0.0046,0.0017,30
+hardly anyone free,F combined,unsettled,0.0,0.0,0.0,30
+hardly anyone free,F combined,nobody free,0.0096,0.0094,0.0034,30
+hardly anyone free,F combined,inequality,0.5949,0.0268,0.0096,30
+hardly anyone free,F combined,good newcomers hired,0.8048,0.1462,0.0523,30
+hardly anyone free,F combined,jobs until first hire,111.1667,51.8313,18.5476,30
+hardly anyone free,F combined,agreement with ability,0.5289,0.1773,0.0635,30
+hardly anyone free,F combined,brier,0.1549,0.0154,0.0055,30
+hardly anyone free,F combined,trials,0,0.0,0.0,30
+hardly anyone free,F combined,trials passed,0,0.0,0.0,30
+hardly anyone free,F combined,turns,0,0.0,0.0,30
+hardly anyone free,F combined,wrongly qualified,0.0,0.0,0.0,30
+hardly anyone free,F combined,deliveries,1123.9333,15.8047,5.6556,30
+hardly anyone free,F combined,friend score,19.8,8.2395,2.9485,30
+hardly anyone free,G combined + newcomers,right choice,0.7369,0.0495,0.0177,30
+hardly anyone free,G combined + newcomers,first try good,0.893,0.0186,0.0066,30
+hardly anyone free,G combined + newcomers,regret,0.0423,0.0063,0.0023,30
+hardly anyone free,G combined + newcomers,finished,0.9794,0.0161,0.0058,30
+hardly anyone free,G combined + newcomers,finished well,0.9759,0.0161,0.0057,30
+hardly anyone free,G combined + newcomers,wrong work accepted,0.0301,0.0168,0.006,30
+hardly anyone free,G combined + newcomers,right work refused,0.0296,0.0059,0.0021,30
+hardly anyone free,G combined + newcomers,asked a person,0.0111,0.0063,0.0023,30
+hardly anyone free,G combined + newcomers,unsettled,0.0,0.0,0.0,30
+hardly anyone free,G combined + newcomers,nobody free,0.0095,0.0112,0.004,30
+hardly anyone free,G combined + newcomers,inequality,0.5726,0.0214,0.0077,30
+hardly anyone free,G combined + newcomers,good newcomers hired,0.8795,0.1159,0.0415,30
+hardly anyone free,G combined + newcomers,jobs until first hire,20.25,29.4796,10.5491,30
+hardly anyone free,G combined + newcomers,agreement with ability,0.5658,0.1239,0.0443,30
+hardly anyone free,G combined + newcomers,brier,0.1494,0.0166,0.006,30
+hardly anyone free,G combined + newcomers,trials,33.5333,2.6876,0.9617,30
+hardly anyone free,G combined + newcomers,trials passed,25.8333,2.5875,0.9259,30
+hardly anyone free,G combined + newcomers,turns,16.5333,3.3294,1.1914,30
+hardly anyone free,G combined + newcomers,wrongly qualified,0.0667,0.0524,0.0188,30
+hardly anyone free,G combined + newcomers,deliveries,1120.1333,16.1944,5.7951,30
+hardly anyone free,G combined + newcomers,friend score,22.0333,10.1284,3.6244,30
+hardly anyone free,"H original, bounded",right choice,0.7301,0.0612,0.0219,30
+hardly anyone free,"H original, bounded",first try good,0.8968,0.0178,0.0064,30
+hardly anyone free,"H original, bounded",regret,0.0386,0.007,0.0025,30
+hardly anyone free,"H original, bounded",finished,0.9773,0.0161,0.0058,30
+hardly anyone free,"H original, bounded",finished well,0.9745,0.0162,0.0058,30
+hardly anyone free,"H original, bounded",wrong work accepted,0.0261,0.0124,0.0044,30
+hardly anyone free,"H original, bounded",right work refused,0.0299,0.005,0.0018,30
+hardly anyone free,"H original, bounded",asked a person,0.0112,0.0054,0.002,30
+hardly anyone free,"H original, bounded",unsettled,0.0,0.0,0.0,30
+hardly anyone free,"H original, bounded",nobody free,0.0115,0.0113,0.0041,30
+hardly anyone free,"H original, bounded",inequality,0.6655,0.0263,0.0094,30
+hardly anyone free,"H original, bounded",good newcomers hired,0.8503,0.1392,0.0498,30
+hardly anyone free,"H original, bounded",jobs until first hire,102.1167,56.1658,20.0987,30
+hardly anyone free,"H original, bounded",agreement with ability,0.5674,0.1448,0.0518,30
+hardly anyone free,"H original, bounded",brier,0.1142,0.0136,0.0049,30
+hardly anyone free,"H original, bounded",trials,0,0.0,0.0,30
+hardly anyone free,"H original, bounded",trials passed,0,0.0,0.0,30
+hardly anyone free,"H original, bounded",turns,0,0.0,0.0,30
+hardly anyone free,"H original, bounded",wrongly qualified,0.0,0.0,0.0,30
+hardly anyone free,"H original, bounded",deliveries,1111.4333,18.6966,6.6905,30
+hardly anyone free,"H original, bounded",friend score,24.0667,6.3514,2.2728,30
+hardly anyone free,"I combined, bounded",right choice,0.728,0.0533,0.0191,30
+hardly anyone free,"I combined, bounded",first try good,0.8935,0.0178,0.0064,30
+hardly anyone free,"I combined, bounded",regret,0.0424,0.0065,0.0023,30
+hardly anyone free,"I combined, bounded",finished,0.9809,0.0126,0.0045,30
+hardly anyone free,"I combined, bounded",finished well,0.978,0.0124,0.0044,30
+hardly anyone free,"I combined, bounded",wrong work accepted,0.0254,0.0151,0.0054,30
+hardly anyone free,"I combined, bounded",right work refused,0.0295,0.0055,0.002,30
+hardly anyone free,"I combined, bounded",asked a person,0.01,0.0054,0.0019,30
+hardly anyone free,"I combined, bounded",unsettled,0.0,0.0,0.0,30
+hardly anyone free,"I combined, bounded",nobody free,0.0091,0.0075,0.0027,30
+hardly anyone free,"I combined, bounded",inequality,0.6132,0.0262,0.0094,30
+hardly anyone free,"I combined, bounded",good newcomers hired,0.7875,0.1523,0.0545,30
+hardly anyone free,"I combined, bounded",jobs until first hire,108.25,52.7371,18.8717,30
+hardly anyone free,"I combined, bounded",agreement with ability,0.6357,0.143,0.0512,30
+hardly anyone free,"I combined, bounded",brier,0.1264,0.014,0.005,30
+hardly anyone free,"I combined, bounded",trials,0,0.0,0.0,30
+hardly anyone free,"I combined, bounded",trials passed,0,0.0,0.0,30
+hardly anyone free,"I combined, bounded",turns,0,0.0,0.0,30
+hardly anyone free,"I combined, bounded",wrongly qualified,0.0,0.0,0.0,30
+hardly anyone free,"I combined, bounded",deliveries,1123.9667,13.6546,4.8862,30
+hardly anyone free,"I combined, bounded",friend score,19.7667,7.5917,2.7166,30
+abilities change,A profile,right choice,0.2673,0.2251,0.0805,30
+abilities change,A profile,first try good,0.7047,0.1256,0.045,30
+abilities change,A profile,regret,0.2518,0.1204,0.0431,30
+abilities change,A profile,finished,0.9971,0.0045,0.0016,30
+abilities change,A profile,finished well,0.9971,0.0045,0.0016,30
+abilities change,A profile,wrong work accepted,0.0,0.0,0.0,30
+abilities change,A profile,right work refused,0.0,0.0,0.0,30
+abilities change,A profile,asked a person,0.0029,0.0045,0.0016,30
+abilities change,A profile,unsettled,0.0,0.0,0.0,30
+abilities change,A profile,nobody free,0.0,0.0,0.0,30
+abilities change,A profile,inequality,0.8734,0.022,0.0079,30
+abilities change,A profile,good newcomers hired,0.332,0.1914,0.0685,30
+abilities change,A profile,jobs until first hire,58.3448,109.1647,39.7319,29
+abilities change,A profile,agreement with ability,0.569,0.1835,0.0657,30
+abilities change,A profile,brier,0.3472,0.0453,0.0162,30
+abilities change,A profile,trials,0,0.0,0.0,30
+abilities change,A profile,trials passed,0,0.0,0.0,30
+abilities change,A profile,turns,0,0.0,0.0,30
+abilities change,A profile,wrongly qualified,0.0,0.0,0.0,30
+abilities change,A profile,deliveries,1428.2333,203.0658,72.6661,30
+abilities change,A profile,friend score,37.4667,20.3635,7.287,30
+abilities change,B original,right choice,0.615,0.1013,0.0362,30
+abilities change,B original,first try good,0.8944,0.0214,0.0076,30
+abilities change,B original,regret,0.0592,0.0142,0.0051,30
+abilities change,B original,finished,0.9985,0.005,0.0018,30
+abilities change,B original,finished well,0.9985,0.005,0.0018,30
+abilities change,B original,wrong work accepted,0.0,0.0,0.0,30
+abilities change,B original,right work refused,0.0,0.0,0.0,30
+abilities change,B original,asked a person,0.0007,0.0021,0.0007,30
+abilities change,B original,unsettled,0.0,0.0,0.0,30
+abilities change,B original,nobody free,0.0008,0.0034,0.0012,30
+abilities change,B original,inequality,0.7453,0.0391,0.014,30
+abilities change,B original,good newcomers hired,0.7906,0.1825,0.0653,30
+abilities change,B original,jobs until first hire,121.6833,81.4607,29.1504,30
+abilities change,B original,agreement with ability,0.444,0.1969,0.0704,30
+abilities change,B original,brier,0.1527,0.0174,0.0062,30
+abilities change,B original,trials,0,0.0,0.0,30
+abilities change,B original,trials passed,0,0.0,0.0,30
+abilities change,B original,turns,0,0.0,0.0,30
+abilities change,B original,wrongly qualified,0.0,0.0,0.0,30
+abilities change,B original,deliveries,1123.6667,24.6259,8.8123,30
+abilities change,B original,friend score,32.3333,12.8448,4.5964,30
+abilities change,C skill,right choice,0.6512,0.1006,0.036,30
+abilities change,C skill,first try good,0.8966,0.0195,0.007,30
+abilities change,C skill,regret,0.0578,0.0147,0.0053,30
+abilities change,C skill,finished,0.9992,0.0015,0.0005,30
+abilities change,C skill,finished well,0.9992,0.0015,0.0005,30
+abilities change,C skill,wrong work accepted,0.0,0.0,0.0,30
+abilities change,C skill,right work refused,0.0,0.0,0.0,30
+abilities change,C skill,asked a person,0.0007,0.0014,0.0005,30
+abilities change,C skill,unsettled,0.0,0.0,0.0,30
+abilities change,C skill,nobody free,0.0,0.0002,0.0001,30
+abilities change,C skill,inequality,0.7646,0.0411,0.0147,30
+abilities change,C skill,good newcomers hired,0.6783,0.1991,0.0712,30
+abilities change,C skill,jobs until first hire,122.9167,79.1642,28.3285,30
+abilities change,C skill,agreement with ability,0.4853,0.1678,0.0601,30
+abilities change,C skill,brier,0.1685,0.0223,0.008,30
+abilities change,C skill,trials,0,0.0,0.0,30
+abilities change,C skill,trials passed,0,0.0,0.0,30
+abilities change,C skill,turns,0,0.0,0.0,30
+abilities change,C skill,wrongly qualified,0.0,0.0,0.0,30
+abilities change,C skill,deliveries,1129.5333,27.8701,9.9732,30
+abilities change,C skill,friend score,34.0667,12.9533,4.6353,30
+abilities change,D owner,right choice,0.615,0.1013,0.0362,30
+abilities change,D owner,first try good,0.8944,0.0214,0.0076,30
+abilities change,D owner,regret,0.0592,0.0142,0.0051,30
+abilities change,D owner,finished,0.9985,0.005,0.0018,30
+abilities change,D owner,finished well,0.9985,0.005,0.0018,30
+abilities change,D owner,wrong work accepted,0.0,0.0,0.0,30
+abilities change,D owner,right work refused,0.0,0.0,0.0,30
+abilities change,D owner,asked a person,0.0007,0.0021,0.0007,30
+abilities change,D owner,unsettled,0.0,0.0,0.0,30
+abilities change,D owner,nobody free,0.0008,0.0034,0.0012,30
+abilities change,D owner,inequality,0.7453,0.0391,0.014,30
+abilities change,D owner,good newcomers hired,0.7906,0.1825,0.0653,30
+abilities change,D owner,jobs until first hire,121.6833,81.4607,29.1504,30
+abilities change,D owner,agreement with ability,0.444,0.1969,0.0704,30
+abilities change,D owner,brier,0.1527,0.0174,0.0062,30
+abilities change,D owner,trials,0,0.0,0.0,30
+abilities change,D owner,trials passed,0,0.0,0.0,30
+abilities change,D owner,turns,0,0.0,0.0,30
+abilities change,D owner,wrongly qualified,0.0,0.0,0.0,30
+abilities change,D owner,deliveries,1123.6667,24.6259,8.8123,30
+abilities change,D owner,friend score,32.3333,12.8448,4.5964,30
+abilities change,E careful,right choice,0.624,0.0956,0.0342,30
+abilities change,E careful,first try good,0.8954,0.0239,0.0086,30
+abilities change,E careful,regret,0.057,0.0117,0.0042,30
+abilities change,E careful,finished,0.9959,0.0119,0.0043,30
+abilities change,E careful,finished well,0.9959,0.0119,0.0043,30
+abilities change,E careful,wrong work accepted,0.0,0.0,0.0,30
+abilities change,E careful,right work refused,0.0,0.0,0.0,30
+abilities change,E careful,asked a person,0.0017,0.0044,0.0016,30
+abilities change,E careful,unsettled,0.0,0.0,0.0,30
+abilities change,E careful,nobody free,0.0024,0.0078,0.0028,30
+abilities change,E careful,inequality,0.7766,0.0443,0.0158,30
+abilities change,E careful,good newcomers hired,0.5894,0.2259,0.0808,30
+abilities change,E careful,jobs until first hire,183.1,90.1648,32.2651,30
+abilities change,E careful,agreement with ability,0.5542,0.1625,0.0581,30
+abilities change,E careful,brier,0.1662,0.0165,0.0059,30
+abilities change,E careful,trials,0,0.0,0.0,30
+abilities change,E careful,trials passed,0,0.0,0.0,30
+abilities change,E careful,turns,0,0.0,0.0,30
+abilities change,E careful,wrongly qualified,0.0,0.0,0.0,30
+abilities change,E careful,deliveries,1121.2333,23.0587,8.2514,30
+abilities change,E careful,friend score,35.3667,13.1529,4.7067,30
+abilities change,F combined,right choice,0.6242,0.1002,0.0359,30
+abilities change,F combined,first try good,0.8942,0.0251,0.009,30
+abilities change,F combined,regret,0.0593,0.0142,0.0051,30
+abilities change,F combined,finished,0.9973,0.0083,0.003,30
+abilities change,F combined,finished well,0.9973,0.0083,0.003,30
+abilities change,F combined,wrong work accepted,0.0,0.0,0.0,30
+abilities change,F combined,right work refused,0.0,0.0,0.0,30
+abilities change,F combined,asked a person,0.0013,0.0024,0.0009,30
+abilities change,F combined,unsettled,0.0,0.0,0.0,30
+abilities change,F combined,nobody free,0.0014,0.0062,0.0022,30
+abilities change,F combined,inequality,0.8035,0.0337,0.0121,30
+abilities change,F combined,good newcomers hired,0.4865,0.2011,0.072,30
+abilities change,F combined,jobs until first hire,164.1,103.6204,37.0801,30
+abilities change,F combined,agreement with ability,0.4957,0.2119,0.0758,30
+abilities change,F combined,brier,0.1924,0.027,0.0097,30
+abilities change,F combined,trials,0,0.0,0.0,30
+abilities change,F combined,trials passed,0,0.0,0.0,30
+abilities change,F combined,turns,0,0.0,0.0,30
+abilities change,F combined,wrongly qualified,0.0,0.0,0.0,30
+abilities change,F combined,deliveries,1128.8667,26.3291,9.4218,30
+abilities change,F combined,friend score,36.2667,14.9365,5.345,30
+abilities change,G combined + newcomers,right choice,0.6689,0.0983,0.0352,30
+abilities change,G combined + newcomers,first try good,0.8998,0.0176,0.0063,30
+abilities change,G combined + newcomers,regret,0.0547,0.0121,0.0043,30
+abilities change,G combined + newcomers,finished,0.9993,0.002,0.0007,30
+abilities change,G combined + newcomers,finished well,0.9993,0.002,0.0007,30
+abilities change,G combined + newcomers,wrong work accepted,0.0,0.0,0.0,30
+abilities change,G combined + newcomers,right work refused,0.0,0.0,0.0,30
+abilities change,G combined + newcomers,asked a person,0.0007,0.0017,0.0006,30
+abilities change,G combined + newcomers,unsettled,0.0,0.0,0.0,30
+abilities change,G combined + newcomers,nobody free,0.0001,0.0004,0.0001,30
+abilities change,G combined + newcomers,inequality,0.7298,0.0342,0.0122,30
+abilities change,G combined + newcomers,good newcomers hired,0.6764,0.1916,0.0686,30
+abilities change,G combined + newcomers,jobs until first hire,12.6333,22.3757,8.007,30
+abilities change,G combined + newcomers,agreement with ability,0.4698,0.1604,0.0574,30
+abilities change,G combined + newcomers,brier,0.1509,0.0254,0.0091,30
+abilities change,G combined + newcomers,trials,37.8333,2.1827,0.7811,30
+abilities change,G combined + newcomers,trials passed,29.6333,2.7226,0.9743,30
+abilities change,G combined + newcomers,turns,26.3333,3.4274,1.2265,30
+abilities change,G combined + newcomers,wrongly qualified,0.0697,0.0442,0.0158,30
+abilities change,G combined + newcomers,deliveries,1121.7667,25.5851,9.1555,30
+abilities change,G combined + newcomers,friend score,37.3333,15.5127,5.5511,30
+abilities change,"H original, bounded",right choice,0.6627,0.1109,0.0397,30
+abilities change,"H original, bounded",first try good,0.9026,0.027,0.0097,30
+abilities change,"H original, bounded",regret,0.0536,0.0172,0.0062,30
+abilities change,"H original, bounded",finished,0.9992,0.0012,0.0004,30
+abilities change,"H original, bounded",finished well,0.9992,0.0012,0.0004,30
+abilities change,"H original, bounded",wrong work accepted,0.0,0.0,0.0,30
+abilities change,"H original, bounded",right work refused,0.0,0.0,0.0,30
+abilities change,"H original, bounded",asked a person,0.0008,0.0012,0.0004,30
+abilities change,"H original, bounded",unsettled,0.0,0.0,0.0,30
+abilities change,"H original, bounded",nobody free,0.0,0.0,0.0,30
+abilities change,"H original, bounded",inequality,0.8463,0.0301,0.0108,30
+abilities change,"H original, bounded",good newcomers hired,0.4933,0.2356,0.0843,30
+abilities change,"H original, bounded",jobs until first hire,154.7167,99.4921,35.6028,30
+abilities change,"H original, bounded",agreement with ability,0.6489,0.1471,0.0526,30
+abilities change,"H original, bounded",brier,0.1105,0.0225,0.0081,30
+abilities change,"H original, bounded",trials,0,0.0,0.0,30
+abilities change,"H original, bounded",trials passed,0,0.0,0.0,30
+abilities change,"H original, bounded",turns,0,0.0,0.0,30
+abilities change,"H original, bounded",wrongly qualified,0.0,0.0,0.0,30
+abilities change,"H original, bounded",deliveries,1119.2333,38.8371,13.8977,30
+abilities change,"H original, bounded",friend score,39.8,13.7525,4.9213,30
+abilities change,"I combined, bounded",right choice,0.6134,0.1278,0.0457,30
+abilities change,"I combined, bounded",first try good,0.8921,0.0248,0.0089,30
+abilities change,"I combined, bounded",regret,0.0645,0.0187,0.0067,30
+abilities change,"I combined, bounded",finished,0.9989,0.0014,0.0005,30
+abilities change,"I combined, bounded",finished well,0.9989,0.0014,0.0005,30
+abilities change,"I combined, bounded",wrong work accepted,0.0,0.0,0.0,30
+abilities change,"I combined, bounded",right work refused,0.0,0.0,0.0,30
+abilities change,"I combined, bounded",asked a person,0.001,0.0014,0.0005,30
+abilities change,"I combined, bounded",unsettled,0.0,0.0,0.0,30
+abilities change,"I combined, bounded",nobody free,0.0,0.0002,0.0001,30
+abilities change,"I combined, bounded",inequality,0.8289,0.0279,0.01,30
+abilities change,"I combined, bounded",good newcomers hired,0.4335,0.2153,0.077,30
+abilities change,"I combined, bounded",jobs until first hire,158.9,101.1847,36.2085,30
+abilities change,"I combined, bounded",agreement with ability,0.6904,0.1548,0.0554,30
+abilities change,"I combined, bounded",brier,0.1239,0.0233,0.0084,30
+abilities change,"I combined, bounded",trials,0,0.0,0.0,30
+abilities change,"I combined, bounded",trials passed,0,0.0,0.0,30
+abilities change,"I combined, bounded",turns,0,0.0,0.0,30
+abilities change,"I combined, bounded",wrongly qualified,0.0,0.0,0.0,30
+abilities change,"I combined, bounded",deliveries,1138.5,37.1518,13.2946,30
+abilities change,"I combined, bounded",friend score,38.3,15.3267,5.4846,30

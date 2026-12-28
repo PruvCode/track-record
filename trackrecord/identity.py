@@ -71,7 +71,7 @@ class Identity:
             "agent": claim or self.id,
             "network": network,
             "at": now_iso(),
-            "nonce": secrets.token_hex(8),
+            "nonce": "n" + secrets.token_hex(8),  # the letter keeps sixteen digits from looking like a bank card
             "data": data,
         }
         return {"body": body, "by": self.public_key, "sig": self.sign(body)}

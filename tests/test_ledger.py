@@ -1,7 +1,9 @@
 import sqlite3
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
 
 import pytest
+from helpers import World
 
 from trackrecord.identity import Identity
 from trackrecord.ledger import BrokenLedger, Ledger, Replay, redact
@@ -79,3 +81,29 @@ def test_long_history_with_parallel_writers(ledger):
     with ThreadPoolExecutor(6) as pool:
         list(pool.map(lambda n: ledger.append(agent.message("rating", {"n": n}, "net"), "x"), range(120)))
     assert [r.seq for r in ledger.verified_records()] == list(range(1, 124))
+
+
+def test_the_quick_way_to_show_records_gives_the_same_list_and_notices_every_edit(tmp_path):
+    world = World(tmp_path)
+    ledger = world.network.ledger
+    for n in range(3):
+        world.send(world.author, "rating", about=world.examiner.id, stars=5, comment=str(n))
+        assert ledger.since() == list(ledger.verified_records())
+    assert [r.seq for r in ledger.since(ledger.count - 2)] == [ledger.count - 1, ledger.count]
+    with closing(sqlite3.connect(ledger.db)) as conn:
+        conn.execute("UPDATE events SET payload = replace(payload, '5-star', '1-star')")
+        conn.commit()
+    for _ in range(2):  # it is not forgotten after the first look
+        with pytest.raises(BrokenLedger, match="was changed"):
+            ledger.since()
+    # Saving something new must not make the edit look checked
+    world.send(world.author, "rating", about=world.examiner.id, stars=4, comment="later")
+    with pytest.raises(BrokenLedger, match="was changed"):
+        ledger.since()
+
+
+def test_a_message_never_looks_like_a_bank_card():
+    identity = Identity()
+    assert all(not identity.message("poll", {}, "x")["body"]["nonce"].isdigit() for _ in range(50))
+    assert redact({"nonce": "n3249077441306928"}) == {"nonce": "n3249077441306928"}
+    assert redact({"nonce": "3249077441306928"}) != {"nonce": "3249077441306928"}

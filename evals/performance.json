@@ -1,0 +1,48 @@
+{
+ "unit": "milliseconds unless it says otherwise, median",
+ "computer": "Darwin arm64, Python 3.12.16",
+ "rows": [
+  {
+   "records": 100,
+   "made at (records/s)": 551,
+   "add one record": 1.86,
+   "read and verify everything": 10.64,
+   "replay the rules only": 0.06,
+   "rank one search": 0.0,
+   "evidence for one agent": 0.01,
+   "dashboard state": 0.05,
+   "new records for the dashboard": 0.01,
+   "database (MB)": 0.7,
+   "cold start": 63.4,
+   "peak memory (MB)": 35
+  },
+  {
+   "records": 1000,
+   "made at (records/s)": 462,
+   "add one record": 2.24,
+   "read and verify everything": 95.71,
+   "replay the rules only": 0.57,
+   "rank one search": 0.0,
+   "evidence for one agent": 0.03,
+   "dashboard state": 0.33,
+   "new records for the dashboard": 0.01,
+   "database (MB)": 4.3,
+   "cold start": 236.2,
+   "peak memory (MB)": 40
+  },
+  {
+   "records": 10000,
+   "made at (records/s)": 334,
+   "add one record": 3.79,
+   "read and verify everything": 2090.05,
+   "replay the rules only": 5.07,
+   "rank one search": 0.0,
+   "evidence for one agent": 0.19,
+   "dashboard state": 2.93,
+   "new records for the dashboard": 0.02,
+   "database (MB)": 38.6,
+   "cold start": 4112.5,
+   "peak memory (MB)": 68
+  }
+ ]
+}

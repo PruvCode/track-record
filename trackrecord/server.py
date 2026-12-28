@@ -13,13 +13,15 @@ from urllib.parse import quote
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.responses import HTMLResponse, JSONResponse, Response
 
-from trackrecord import explain, report, tables
+from trackrecord import credentials, discovery, evidence, explain, health, lessons, report, reviews, tables
 from trackrecord.ledger import BrokenLedger
 from trackrecord.network import MAX_MESSAGE_BYTES, TABLE, WRITE, Network, Refused
+from trackrecord.state import State
 from trackrecord.trust import HIRING_SCORE
 from trackrecord.witness import check, folder
 
 WEB = Path(__file__).parent / "web"
+BENCHMARK = Path(__file__).parent / "benchmark.json"
 PAGES = {"index.html": "text/html", "style.css": "text/css",
          **dict.fromkeys(("app.js", "words.js", "explain.js", "stage.js", "story.js", "safety.js", "present.js"), "text/javascript")}
 PAGE_HEADERS = {
@@ -104,13 +106,52 @@ def create_app(network: Network, token: str, attack=None, model: str = "", *, fr
                      "task": r.task, "text": r.text, "data": r.data, "because": r.because, "envelope": r.envelope,
                      "hash": r.hash, "message": explain.message(r, network.state.agents),
                      **({"hiring": explain.hiring(r)} if r.kind == "discovery" else {})}
-                    for r in network.ledger.verified_records() if r.seq > after]
+                    for r in network.ledger.since(after)]
 
     @app.get("/api/learned", dependencies=[Depends(operator)])
     def learned(at: int | None = None) -> list[dict]:
         """``at`` is the moment being looked back at, so a later lesson never shows up early."""
         with network.lock:
-            return explain.learned(network.ledger.verified_records(), at)
+            return explain.learned(network.ledger.since(), at)
+
+    @app.get("/api/passport/{agent}", dependencies=[Depends(operator)])
+    def passport(agent: str, at: int | None = None) -> dict:
+        """One agent's evidence, for now or for an earlier moment. Scores are in ``/api/state`` and are not changed by this."""
+        with network.lock:
+            state = network.state if at is None else replay(network, at)
+            if agent not in state.agents:
+                raise HTTPException(404, "no such agent at that moment")
+            return {"name": state.agents[agent].name, "overall": evidence.assess(state, agent), "skills": evidence.skills(state, agent),
+                    "counting": "owner-v2" if "owner-evidence" in state.experiments else "requester-v1",
+                    "other_counting": {name: book.of(agent).score for name, book in state.books.items()}}
+
+    @app.get("/api/credential/{agent}", dependencies=[Depends(operator)])
+    def credential(agent: str) -> dict:
+        with network.lock:
+            if agent not in network.state.agents:
+                raise HTTPException(404, "no such agent")
+            return credentials.export(network.ledger, network.identity, agent)
+
+    @app.get("/api/compare/{seq}", dependencies=[Depends(operator)])
+    def compare(seq: int) -> dict:
+        with network.lock:
+            try:
+                return discovery.compare(network.ledger.since(), seq)
+            except ValueError as error:
+                raise HTTPException(404, str(error)) from error
+
+    @app.get("/api/network-view", dependencies=[Depends(operator)])
+    def network_view() -> dict:
+        """Health, reviewers and lessons in one reply."""
+        with network.lock:
+            records = network.ledger.since()
+            return {"health": health.look(network.state, records), "reviews": reviews.assess(network.state),
+                    "lessons": lessons.lifecycle(records)}
+
+    @app.get("/api/benchmark", dependencies=[Depends(operator)])
+    def benchmark() -> dict | None:
+        """Results of the last offline evaluation. They come from simulated agents and never from this network."""
+        return json.loads(BENCHMARK.read_text()) if BENCHMARK.exists() else None
 
     @app.get("/api/report", dependencies=[Depends(operator)])
     def safety_report() -> dict:
@@ -170,6 +211,14 @@ def create_app(network: Network, token: str, attack=None, model: str = "", *, fr
     return app
 
 
+def replay(network: Network, until: int) -> State:
+    """The network as it was at an earlier record."""
+    state = State()
+    for record in network.ledger.since()[:max(0, until)]:
+        state.apply(record)
+    return state
+
+
 def snapshot(network: Network) -> dict:
     state = network.state
     agents = []
@@ -196,7 +245,7 @@ def snapshot(network: Network) -> dict:
 
 def render_result(network: Network, task_id: str) -> str | None:
     task = network.state.tasks.get(task_id)
-    return render_table(network, task_id) if task and task.table else render_worksheet(network, task_id)
+    return render_table(network, task_id) if task and task.product == TABLE else render_worksheet(network, task_id)
 
 
 def render_table(network: Network, task_id: str) -> str | None:

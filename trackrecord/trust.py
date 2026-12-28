@@ -6,6 +6,7 @@ score = 100 * (1 + good) / (2 + good + bad)
 from __future__ import annotations
 
 from collections import Counter, defaultdict
+from collections.abc import Callable
 from dataclasses import dataclass, field
 
 PASS_WEIGHTS = (1.0, 0.5)  # first and second pass for the same requester; later ones add nothing
@@ -26,11 +27,11 @@ class Tally:
 
     good: float = 0.0
     bad: float = 0.0
-    passes: Counter = field(default_factory=Counter)  # requester -> how many of its jobs passed
+    passes: Counter = field(default_factory=Counter)  # who asked for the work -> how many of its jobs passed
 
-    def add_pass(self, requester: str) -> float:
-        earlier = self.passes[requester]
-        self.passes[requester] += 1
+    def add_pass(self, source: str) -> float:
+        earlier = self.passes[source]
+        self.passes[source] += 1
         weight = PASS_WEIGHTS[earlier] if earlier < len(PASS_WEIGHTS) else 0.0
         self.good += weight
         return weight
@@ -51,8 +52,14 @@ class Standing(Tally):
 
     def score_in(self, skill: str) -> int:
         """The score for one skill alone. Cheating counts against every skill."""
+        return score(*self.totals(skill))
+
+    def totals(self, skill: str | None = None) -> tuple[float, float]:
+        """Good and bad work, for one skill or for all of them."""
+        if skill is None:
+            return self.good, self.bad
         tally = self.skills.get(skill, Tally())
-        return score(tally.good, tally.bad + self.cheating)
+        return tally.good, tally.bad + self.cheating
 
     @property
     def established(self) -> bool:
@@ -68,8 +75,22 @@ class Standing(Tally):
 
 
 class TrustBook:
-    def __init__(self):
+    """One way of counting the same history.
+
+    ``owner_of`` decides what counts as the same source of work. Without it, every requesting agent is its own source
+    (the original rule, ``requester-v1``). With it, all agents of one registered owner are one source (``owner-v2``).
+    """
+
+    def __init__(self, owner_of: Callable[[str], str] | None = None):
         self._standings: dict[str, Standing] = {}
+        self._source = owner_of or (lambda agent: agent)
+        self._repeat, self._second = (
+            "Passed, but repeat work for this owner no longer counts",
+            "Passed, but every proven agent was away, so a second owner must agree",
+        ) if owner_of else (
+            "Passed, but repeat work for this requester no longer counts",
+            "Passed, but every proven agent was away, so a second requester must agree",
+        )
 
     def of(self, agent: str) -> Standing:
         return self._standings.setdefault(agent, Standing())
@@ -85,15 +106,15 @@ class TrustBook:
             return self._note(agent, record, "Passed, but the requester has the same owner", **job)
         if not self.of(requester).established:
             return self._note(agent, record, "Passed, but the requester is not established", **job)
-        if unopposed and not standing.passes.keys() - {requester}:
+        source = self._source(requester)
+        if unopposed and not standing.passes.keys() - {source}:
             # One trusted requester could have waited for this moment to help a friend, so its word isn't enough.
             for tally in (standing, standing.skills[skill]):
-                tally.passes[requester] += 1
-            return self._note(agent, record, "Passed, but every proven agent was away, so a second requester must agree",
-                              **job)
-        weight = standing.add_pass(requester)
-        standing.skills[skill].add_pass(requester)
-        reason = "Passed the network's check" if weight else "Passed, but repeat work for this requester no longer counts"
+                tally.passes[source] += 1
+            return self._note(agent, record, self._second, **job)
+        weight = standing.add_pass(source)
+        standing.skills[skill].add_pass(source)
+        reason = "Passed the network's check" if weight else self._repeat
         self._note(agent, record, reason, weight, **job)
 
     def failed(self, agent: str, requester: str, record: int, *, skill: str = "") -> None:

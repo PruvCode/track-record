@@ -2,7 +2,7 @@
 // the dashboard shows under "Technical details".
 
 const nameOf = (id) => state.agents.find((agent) => agent.id === id)?.name ?? "another agent";
-const jobOf = (skill) => ({ "solve-maths-questions": "check the answers", "clean-tables": "clean up the table" })[skill] ?? "write the questions";
+const jobOf = (skill) => ({ "solve-maths-questions": "check the answers", "clean-tables": "clean up the table", "reconcile-lists": "compare the lists" })[skill] ?? "write the questions";
 const isTable = (task) => Boolean(state.tasks.find((one) => one.id === task)?.table);
 const skillOf = (contract) => records.find((record) => record.seq === contract)?.data.skill;
 const workerOf = (contract) => nameOf(records.find((record) => record.seq === contract)?.data.worker);
@@ -66,9 +66,10 @@ const PLAIN = {
   ruling: ({ data }) => `A person decided that the ${data.fault === "solver" ? "checker" : "writer"} was wrong`,
   stop: ({ data }) => `A person stopped ${targetOf(data.target)}`,
   resume: ({ data }) => `A person restarted ${targetOf(data.target)}`,
-  experiment: ({ data }) => `A person switched on an experiment: ${{ "skill-scores": "a separate score for each skill", trials: "trial jobs for new agents", tables: "cleaning up tables" }[data.name]}`,
+  experiment: ({ data }) => `A person switched on an experiment: ${{ "skill-scores": "a separate score for each skill", trials: "trial jobs for new agents", tables: "cleaning up tables", reconcile: "comparing two lists", "owner-evidence": "counting evidence per owner", "careful-ranking": "ranking by what the evidence supports", "newcomer-turns": "turns for newcomers who passed a trial" }[data.name]}`,
   trial: ({ data }) => `A person gave ${nameOf(data.agent)} a trial job`,
   remove: ({ data }) => `A person removed ${nameOf(data.agent)} for good`,
+  retire: ({ data }) => `A person took a lesson out of use: ${data.reason}`,
 };
 
 // A few words for the stage, where the picture says the rest. Kinds that aren't here keep the words before them
@@ -112,6 +113,9 @@ const REASONS = {
   "Passed, but repeat work for this requester no longer counts": "Good work, but repeat jobs for the same agent stop counting",
   "Passed, but every proven agent was away, so a second requester must agree":
     "Good work, but it doesn't count yet: every trusted agent was away, so a second one that hands out jobs has to agree",
+  "Passed, but repeat work for this owner no longer counts": "Good work, but repeat jobs for the same owner stop counting",
+  "Passed, but every proven agent was away, so a second owner must agree":
+    "Good work, but it doesn't count yet: every trusted agent was away, so an agent of a second owner has to agree",
   "Failed the network's check": "Handed in wrong work",
   "Failed, but the requester is not established": "Handed in wrong work, but for an agent that isn't trusted yet",
   "Accepted a job and never delivered": "Took a job and never finished it",
@@ -166,6 +170,7 @@ const CHECKS = {
   steps_give_the_table: "The steps must give the same table",
   table_is_right: "The table must be right",
   steps_work_on_unseen_tables: "The steps must also work on other tables",
+  lists_compared_again: "The network compares the lists again",
 };
 
 const OUTCOMES = { Prevented: "Blocked", Detected: "Caught", "Needs a person": "A person decides", "Known limit": "It worked", "Not tested yet": "Not tested yet" };

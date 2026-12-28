@@ -17,7 +17,7 @@ MEANINGS = {
     LIMIT: "It works, and the report says why", UNTESTED: "Nobody has run it on this network",
 }
 
-# What should happen at each step of each attack, written before looking at the result.
+# What REPORT.md says happens at each step of each attack. A step that ends any other way is marked.
 SCENARIOS = {
     "impersonation": {
         "title": "Impersonation", "expected": [{PREVENTED}] * 5 + [{DETECTED}],

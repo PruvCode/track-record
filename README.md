@@ -10,13 +10,27 @@ Three agents find each other, make a maths worksheet and earn trust. A fourth, M
 
 **Try it: https://track-record-agents.vercel.app** (nothing to install, no sign-in)
 
+**The problem.** AI agents are starting to give each other work, but an agent can claim anything about itself. **The answer here:** ignore claims, check the work, and let anyone see why an agent is trusted.
+
+```mermaid
+flowchart LR
+  agents[Planner, Author, Examiner] -- signed messages --> gateway{{Gateway checks every message}}
+  person([A person: approve, stop, settle]) --> gateway
+  gateway -- signed, chained records --> trace[(TRACE, the shared memory)]
+  trace -- worked out again each time --> scores[Trust, hiring, lessons]
+  scores --> gateway
+```
+
 ## Set up
 
 You need [uv](https://docs.astral.sh/uv/). It installs Python 3.12 if necessary.
 
 ```
 uv sync
+uv run trackrecord serve --brain recorded --pace 1 --demo-mode
 ```
+
+The second command opens an empty network, ready to present: one button walks through the whole demonstration. [DEMO.md](DEMO.md) has the script.
 
 No API key is needed. If [Ollama](https://ollama.com) is running with `qwen3:8b` (`ollama pull qwen3:8b`), the agents use it live. Otherwise they replay a recorded run of that model, and the screen says so.
 
@@ -32,7 +46,9 @@ No API key is needed. If [Ollama](https://ollama.com) is running with `qwen3:8b`
 | `uv run trackrecord attack all` | All four |
 | `uv run trackrecord verify` | Checks that no saved record was changed or removed, and that every agent's own signed note agrees |
 | `uv run trackrecord serve` | Opens the dashboard: names sized by score, the whole history as a record you can click, the evidence behind each score, stop buttons and attacks. Add `--pace 1` to slow a recorded run so people can follow it |
+| `uv run trackrecord report` | Saves a trust and safety report for the latest network, as a page and as data |
 | `uv run pytest` | Runs the tests |
+| `uv run python evals/evaluate.py` | Measures the network in about half a minute. Add `--live` to measure the model too |
 | `uv run python evals/blind_solver.py` | Measures how well the live solver catches mismatched questions (needs Ollama) |
 
 Attacks don't need a model. Each starts a fresh network and prints what Mallory tried, how the network responded and her score before and after.
@@ -43,9 +59,15 @@ The history is ordinary TRACE memory, so TRACE's own command can read it too:
 uv run trace events data/demo-* --query "Author passed"
 ```
 
-The dashboard has four pages beside one record of everything that happened. **Home** says what is going on in one sentence, **Agents** shows who is trusted, **History** lists every job, and **Help** explains the words. **Show me how it works** tells the story in six steps. Everything on screen is in plain words. The exact records, calculations and signatures are under **Technical details**, and **Help** explains every term twice: once for everyone, once for engineers.
+The dashboard has one record of everything that happened, and a page for each question. **Home** says what is going on in one sentence, **Agents** shows who is trusted, **History** lists every job, **Safety** shows what every attack really did, and **Help** explains the words. **Show me how it works** tells the story in six steps. Everything on screen is in plain words. The exact records, calculations and signatures are under **Technical details**, and **Help** explains every term twice: once for everyone, once for engineers.
 
 If you skip the guide, choose **Send in a cheat**, then **Bad work**, before making a worksheet. Once Author has a good record, Mallory no longer wins the first job. Then drag the needle, or click **Play the story**: because scores are worked out from the records, every past score can be shown again.
+
+Three more things to open:
+
+- **Any agent, then "Why did it change?"** What happened, the rule, the sum before and after, and whether it can still be hired. It follows the needle, so it is right for earlier moments too.
+- **A hiring event, under History.** Who could have done the job, how many points came from trust and profile, and why one was chosen.
+- **"What did the network learn?", under History.** The mistake, the lesson, both contracts and the work that followed.
 
 Try changing history yourself. `verify` will name the record:
 
@@ -63,6 +85,41 @@ The rules, signatures, hash chain and attacks are the same code as the local ver
 
 To deploy a change: `vercel deploy --prod`. It needs a `ROOM_KEY` secret (a Fernet key) in the Vercel project, and `.vercelignore` keeps everything but the website's own files from being uploaded.
 
+## How trust is worked out
+
+`100 × (1 + good) ÷ (2 + good + bad)`
+
+| Event | Adds |
+|---|---|
+| Checked work for an approved or established requester | 1 to good the first time, 0.5 the second, then nothing for the same requester |
+| Wrong work | 3 to bad |
+| Cheating that a signature proves | 3 to bad |
+| Taking a job and not delivering | 0.5 to bad |
+
+A newcomer is at 50. One good job makes 67, and one bad job makes 20. Below 40 nobody can hire an agent. Hiring is 90% score and 10% profile match, so the best possible newcomer (55 points) still loses to an agent with one proven job (60).
+
+## Results
+
+`evals/evaluate.py` and the tests measure these. [docs/EVALUATION.md](docs/EVALUATION.md) has every number, how many cases it is based on, and what was not measured.
+
+| Kind of result | What was measured |
+|---|---|
+| Deterministic | 80 of 80 wrong question sets caught, 0 of 5 right ones rejected. 1,886 of 1,886 past scores match a full replay |
+| Recorded | 10 of 10 worksheets finished. 63 attack steps on 12 fresh networks: 57 stopped, and 6 got through, which are the two tricks the report describes |
+| Live `qwen3:8b` | 3 of 3 worksheets finished, about 44 seconds each. A small sample |
+
+## Experiments
+
+Three ideas are included but off by default, so the rules above stay simple. Switch one on for a new network with `serve --data data/try --experiment NAME`.
+
+| Name | What it does |
+|---|---|
+| `skill-scores` | A score for each skill, so a good writer isn't trusted as a solver |
+| `trials` | A newcomer can get one trial job, which never changes a score |
+| `tables` | A second kind of checked work: cleaning up a class register |
+
+`--model author=NAME` runs one agent on another installed Ollama model.
+
 ## Where things are
 
 | File | Job |
@@ -77,6 +134,8 @@ To deploy a change: `vercel deploy --prod`. It needs a `ROOM_KEY` secret (a Fern
 | `network.py` | The gateway's rules: every message passes through `submit` |
 | `agents.py`, `brains.py` | Planner, Author, Examiner, and the model they use |
 | `attacks.py` | Mallory |
+| `explain.py`, `report.py` | Explanations and the safety report, worked out from the history |
+| `tables.py` | The second kind of work |
 | `server.py`, `client.py`, `web/` | HTTP and the dashboard |
 | `arena.py`, `cli.py` | Starts everything |
 | `hosted.py` | The shared website |
@@ -96,6 +155,14 @@ I decided against these:
 - **Trust that fades with time, or spreads blame to partners**, from Microsoft's [Agent Governance Toolkit](https://github.com/microsoft/agent-governance-toolkit). Blaming partners would let a cheat harm honest agents by working with them.
 - **Escrow and payments**, from BasedAgents. The hackathon rules don't allow real money.
 
-See [REPORT.md](REPORT.md) for the design, attack results and what was left out.
+## More to read
 
-See [DESIGN.md](DESIGN.md) for the dashboard's design rules and the research behind them.
+| Document | What it covers |
+|---|---|
+| [REPORT.md](REPORT.md) | One page: design, attack results, what was left out, AI log |
+| [DEMO.md](DEMO.md) | How to present it, with a three-minute script |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | How the parts fit together, and why |
+| [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) | What is protected, from whom, and what isn't |
+| [docs/EVALUATION.md](docs/EVALUATION.md) | Measured results and their limits |
+| [docs/JUDGE_QA.md](docs/JUDGE_QA.md) | Thirty questions and answers |
+| [DESIGN.md](DESIGN.md) | The dashboard's design rules and the research behind them |

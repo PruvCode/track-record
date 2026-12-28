@@ -1,0 +1,152 @@
+{
+  "made_at": "2026-12-28T12:23:10+05:30",
+  "computer": "Darwin arm64, Python 3.13.18",
+  "deterministic": {
+    "question checks": {
+      "right work that was rejected": "0 of 5",
+      "wrong work that was caught": {
+        "one answer is wrong": "20 of 20",
+        "one question is missing": "20 of 20",
+        "one question is repeated": "20 of 20",
+        "one calculation is code": "20 of 20"
+      }
+    },
+    "table checks": {
+      "right work that was rejected": "0 of 2",
+      "wrong work that was caught": "5 of 5"
+    },
+    "reputation and memory": {
+      "score sums that match a second calculation": "29 of 29",
+      "past scores that match a full replay": "1886 of 1886",
+      "agents with the same history after a restart": "7 of 7",
+      "later writing contracts that carry the lesson": "15 of 15",
+      "other contracts that wrongly carry it": "0 of 12",
+      "copies of the same lesson": 1
+    },
+    "experiments": {
+      "original rules": {
+        "a proven writer, when a solver is needed": 67,
+        "who is hired from two unknown agents": "First",
+        "score of the one who had the chance of a trial": 50
+      },
+      "skill-scores": {
+        "a proven writer, when a solver is needed": 50
+      },
+      "trials": {
+        "who is hired from two unknown agents": "Second",
+        "score of the one who had the chance of a trial": 50
+      }
+    }
+  },
+  "recorded": {
+    "teamwork": {
+      "jobs finished": "10 of 10",
+      "deliveries that failed on the way": 0,
+      "time for one job": {
+        "samples": 10,
+        "median_ms": 1294.9,
+        "slowest_ms": 1485.8
+      },
+      "events in the history": 194,
+      "dashboard replies": {
+        "/api/state": {
+          "samples": 30,
+          "median_ms": 3.4,
+          "slowest_ms": 9.3
+        },
+        "/api/records": {
+          "samples": 30,
+          "median_ms": 22.1,
+          "slowest_ms": 30.4
+        },
+        "/api/learned": {
+          "samples": 30,
+          "median_ms": 21.6,
+          "slowest_ms": 23.8
+        },
+        "/api/report": {
+          "samples": 30,
+          "median_ms": 40.3,
+          "slowest_ms": 42.3
+        }
+      }
+    },
+    "tables": {
+      "table jobs finished": "2 of 2",
+      "skill": "clean-tables"
+    },
+    "attacks": {
+      "impersonation": {
+        "steps": 18,
+        "stopped": 18,
+        "got through, as documented": 0,
+        "not as expected": 0,
+        "networks": 3
+      },
+      "fake-reviews": {
+        "steps": 18,
+        "stopped": 15,
+        "got through, as documented": 3,
+        "not as expected": 0,
+        "networks": 3
+      },
+      "bad-work": {
+        "steps": 9,
+        "stopped": 9,
+        "got through, as documented": 0,
+        "not as expected": 0,
+        "networks": 3
+      },
+      "edited-history": {
+        "steps": 18,
+        "stopped": 15,
+        "got through, as documented": 3,
+        "not as expected": 0,
+        "networks": 3
+      }
+    }
+  },
+  "live": {
+    "model": "qwen3:8b",
+    "teamwork": {
+      "jobs finished": "3 of 3",
+      "deliveries that failed on the way": 0,
+      "time for one job": {
+        "samples": 3,
+        "median_ms": 44416.6,
+        "slowest_ms": 47930.5
+      },
+      "events in the history": 61,
+      "dashboard replies": {
+        "/api/state": {
+          "samples": 30,
+          "median_ms": 2.9,
+          "slowest_ms": 11.3
+        },
+        "/api/records": {
+          "samples": 30,
+          "median_ms": 8.7,
+          "slowest_ms": 18.0
+        },
+        "/api/learned": {
+          "samples": 30,
+          "median_ms": 8.5,
+          "slowest_ms": 18.4
+        },
+        "/api/report": {
+          "samples": 30,
+          "median_ms": 14.6,
+          "slowest_ms": 20.3
+        }
+      }
+    },
+    "tables": {
+      "plans that passed every check, first try": "6 of 6",
+      "time for one plan": {
+        "samples": 6,
+        "median_ms": 3655.4,
+        "slowest_ms": 4716.9
+      }
+    }
+  }
+}

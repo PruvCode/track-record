@@ -143,7 +143,7 @@ function drawNames() {
     const { row, name, side } = rows.get(agent.id), alone = agent.stopped && !state.network_stopped;
     const past = at !== null, score = past ? scoreAt(agent, at) : agent.score;
     row.className = past && joinedAt(agent) > at ? "absent" : !past && (alone || agent.removed) ? "gone" : "";
-    name.classList.toggle("low", score < 40);
+    name.classList.toggle("low", score < state.lowest);
     side.replaceChildren(text("b", `Trust ${score}`), text("span", past ? role(agent, score) : agent.removed ? "Removed" : alone ? "Stopped by you" : role(agent, score)));
   }
   $("bench").replaceChildren(...(bench.length ? ["Waiting for a first job", ...bench.map((agent) => button(agent.name, () => showAgent(agent.id), ""))] : []));
@@ -209,7 +209,7 @@ function drawDisc() {
     const r = radius.get(agent.id), parts = [svg("circle", { class: "guide", r })];
     let from = joinedAt(agent), score = 50;
     for (const receipt of [...agent.receipts, { record: Infinity, score: 0 }]) {
-      if (from < needle) parts.push(arc(score < 40 ? "groove fallen" : "groove", r, angle(from), angle(receipt.record), weight(score)));
+      if (from < needle) parts.push(arc(score < state.lowest ? "groove fallen" : "groove", r, angle(from), angle(receipt.record), weight(score)));
       if (receipt.record > needle) break;
       from = receipt.record;
       score = receipt.score;

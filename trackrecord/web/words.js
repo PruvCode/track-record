@@ -9,7 +9,7 @@ const workerOf = (contract) => nameOf(records.find((record) => record.seq === co
 const targetOf = (target) => target === "network" ? "everything" : state.agents.some((a) => a.id === target) ? nameOf(target) : "a job";
 
 function role(agent, score) {
-  if (score < 40) return "Too low to be hired";
+  if (score < state.lowest) return "Too low to be hired";
   if (agent.skills.includes("plan-worksheets")) return "Hands out the work";
   if (agent.skills.includes("write-maths-questions")) return "Writes questions";
   if (agent.skills.includes("solve-maths-questions")) return "Checks answers";

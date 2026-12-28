@@ -47,11 +47,19 @@ An automated check of 1,590 projects launched on Hacker News found four or more 
 
 The version before this one put everything on the first screen: the names, the record, a key, a job form, four attacks and the controls. That was 20 things to click, above nearly five screens of jobs, history and definitions. Each part was readable, but a visitor couldn't tell what mattered.
 
-- **Four pages, one disc.** Home, Agents, History and Help each do one job. The disc stays in place on the first three, so moving between them never feels like leaving.
+- **One page for each question, one disc.** Home, Agents, History, Safety and Help each do one job. The disc stays in place on the first three, so moving between them never feels like leaving.
 - **Home is one sentence.** It says what is happening now, or what this is when nothing is. Under it are at most two actions, chosen for that moment: make a worksheet, open it, send in a cheat, let the agents work again.
 - **Choices appear when they are needed.** The four attacks are behind **Send in a cheat**, each with a line saying what it does. Stopping one agent is on that agent's page.
 - **Jobs and history are one list.** Each job is a line that opens. Only the newest starts open.
 - **Space separates things.** There are no lines or boxes to do it, so the gaps are large, and largest between things that aren't related.
+
+## Showing why
+
+- **Reasons are one click away, never on the first screen.** An agent's page says why its trust is what it is. Each change opens to what happened, the rule and the sum.
+- **One bar for every comparison.** Trust, and points when hiring, are the same black bar out of 100. A mark shows the lowest score that can be hired.
+- **The page follows the needle.** An open explanation changes as the record turns, so it is always about the moment on screen.
+- **A second view for conversations.** The record shows time. "Who talked to whom" shows one message at a time, always passing through the network, in place of the record and never beside it.
+- **Presenting is separate from controlling.** The grey bar only changes what is shown. The red button is the only thing that stops the agents.
 
 ## Two readers
 

@@ -263,6 +263,7 @@ dialog form{display:flex;flex-wrap:wrap;gap:16px;margin-top:32px}
 .presenting #message{bottom:calc(var(--foot) + 16px)}
 
 #message{position:fixed;z-index:6;left:var(--edge);bottom:var(--edge);max-width:32em;padding:16px 22px;background:var(--red);color:light-dark(#fff,#000);font-weight:700}
+#close:focus-visible{outline-offset:-3px}
 #message:empty{display:none}
 .halted #message{background:#000;color:#fff}
 

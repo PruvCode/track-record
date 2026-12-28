@@ -89,3 +89,15 @@ def test_the_page_knows_it_is_hosted_and_only_the_api_can_be_reached():
     assert "<html data-hosted " in client.get("/").text
     for path in ("/", "/app.js", "http://example.com/api/state"):
         assert client.post("/api/room", json={"path": path}).status_code == 404
+
+
+def test_explanations_and_the_report_work_without_a_server_that_remembers():
+    visitor = Visitor()
+    assert visitor.get("/api/attacks/bad-work") is None  # nothing has been tried yet
+    steps = visitor.get("/api/attacks/bad-work", {})["steps"]
+    assert visitor.get("/api/attacks/bad-work")["steps"] == steps
+    [lesson] = visitor.get("/api/learned")
+    assert lesson["mistake"]["worker"] == "Mallory" and lesson["uses"][0]["worker"] == "Author"
+    tested = {s["name"]: s["tested"] for s in visitor.get("/api/report")["scenarios"]}
+    assert tested == {name: name == "bad-work" for name in tested}
+    assert "Not tested yet" in visitor.go("/api/report.html")["body"]

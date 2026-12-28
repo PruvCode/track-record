@@ -31,7 +31,7 @@
 
 **Borrowed ideas (no code):** witnesses from agent-audit-chain, and needing a second trusted source from Agent Guild. The README lists what I rejected.
 
-**Left out.** Several gateways or a blockchain (these attacks don't need them), payments (against the rules), AI judging (can be fooled) and trial jobs for new agents (a second hiring path to secure).
+**Left out.** Several gateways or a blockchain (these attacks don't need them), payments (against the rules), AI judging (can be fooled) and a way back after failing. Trial jobs, a score for each skill and a second kind of work are built but off by default, because each adds something to secure or explain.
 
 **AI log.** Claude Code wrote the design, code, tests and this draft from my brief. `qwen3:8b` runs inside the agents.
 

@@ -97,9 +97,11 @@ Milliseconds unless it says otherwise, median, on the computer above.
 | 100 | 1.86 | 11 | 0.06 | 0.05 | 0.01 | 63 | 35 | 0.7 |
 | 1,000 | 2.24 | 96 | 0.57 | 0.33 | 0.01 | 236 | 40 | 4.3 |
 | 10,000 | 3.79 | 2,090 | 5.07 | 2.93 | 0.02 | 4,112 | 68 | 38.6 |
-<!-- 100k -->
+| 100,000 | 21.41 | 135,731 | 34.95 | 33.65 | 0.02 | 128,799 | 316 | 352.4 |
 
-New events for the dashboard used to take as long as reading everything (96 ms at 1,000 events), because every signature was checked again on each look. Now only new events are, unless something else wrote to the file. Finding the best agent takes under a millisecond at every size here.
+New events for the dashboard used to take as long as reading everything (96 ms at 1,000 events), because every signature was checked again on each look. Now only new events are, unless something else wrote to the file. Finding the best agent takes under a millisecond at every size here, with a handful of agents, and also with 1,000 simulated ones.
+
+Reading everything grows faster than the history. TRACE gives at most 50 events at a time, and looks through the whole history for replaced lessons each time. At 100,000 events that, not checking signatures, is most of the 2 minutes. The fix belongs in TRACE, which is used here unchanged. Up to half of the events in these histories, and at most 4,000, are real jobs. The rest are ordinary messages.
 
 On the shared website, a visitor's sealed network is 0.10 MB at 118 events and 0.74 MB at 1,201, where the site stops. The host accepts 4.5 MB.
 

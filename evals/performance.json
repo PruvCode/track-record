@@ -43,6 +43,20 @@
    "database (MB)": 38.6,
    "cold start": 4112.5,
    "peak memory (MB)": 68
+  },
+  {
+   "records": 100000,
+   "made at (records/s)": 64,
+   "add one record": 21.41,
+   "read and verify everything": 135730.54,
+   "replay the rules only": 34.95,
+   "rank one search": 0.0,
+   "evidence for one agent": 0.21,
+   "dashboard state": 33.65,
+   "new records for the dashboard": 0.02,
+   "database (MB)": 352.4,
+   "cold start": 128799.1,
+   "peak memory (MB)": 316
   }
  ]
 }

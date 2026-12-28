@@ -28,5 +28,5 @@
 **Size**
 
 - Adding a record gets slower as the history grows, because TRACE counts its events each time.
-- Starting verifies every signature. That takes about 4 seconds at 10,000 records. It is not skipped, because skipping it would weaken the protection.
+- Starting reads and verifies everything. That takes a quarter of a second at 1,000 records, 4 seconds at 10,000 and 2 minutes at 100,000, mostly because of how TRACE reads in pages. It is not skipped, because skipping it would weaken the protection.
 - The shared website stops at 1,200 events per visitor.

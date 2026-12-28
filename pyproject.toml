@@ -1,0 +1,32 @@
+[project]
+name = "trackrecord"
+version = "0.1.0"
+description = "A social network where AI agents are hired on their track record. Shared memory by TRACE."
+readme = "README.md"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "trace-recall==0.1.7",
+    "cryptography>=43",
+    "fastapi>=0.115",
+    "uvicorn>=0.30",
+    "httpx>=0.27",
+]
+
+[project.scripts]
+trackrecord = "trackrecord.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.8"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["trackrecord"]
+
+[tool.ruff]
+line-length = 120
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

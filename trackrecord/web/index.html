@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Track Record</title>
+<link rel="stylesheet" href="/style.css">
+
+<main class="poster">
+  <div class="cast">
+    <header>
+      <h1>Track Record</h1>
+      <p id="headline"></p>
+      <p class="how"><span id="moment"></span><span id="key">Each ring on the record is an agent. <span class="passed-word"></span> is work that
+        passed, red is work that failed. Drag the needle to go back in time.</span></p>
+    </header>
+    <ul id="names" aria-label="Agents, sized by score"></ul>
+    <p id="bench"></p>
+  </div>
+  <div class="record">
+    <svg id="disc" viewBox="-500 -500 1000 1000" role="group"
+      aria-label="The whole history as a record. Each ring is an agent and each arc is a job. The same events are listed under History.">
+      <g id="rings"></g>
+      <g id="arm" tabindex="0" role="slider" aria-label="Go back in time" aria-valuemin="1">
+        <path class="needle" d="M0 -150V-500"/><path class="knob" d="M0 -498V-538"/><path class="grip" d="M0 -430V-560"/>
+      </g>
+    </svg>
+    <button id="verify">
+      <span>TRACE memory</span>
+      <strong id="count">0</strong>
+      <span class="action">Check history</span>
+    </button>
+    <div class="wind">
+      <button id="now" class="action" hidden>Back to now</button>
+      <button id="play" class="action">Play history</button>
+    </div>
+  </div>
+</main>
+
+<div class="desk">
+  <p id="message" role="alert"></p>
+  <form id="goal-form">
+    <label for="goal">Goal</label>
+    <div>
+      <input id="goal" maxlength="300" required autocomplete="off"
+        value="Class 7 worksheet: 8 word problems on percentages">
+      <button class="button">Start task</button>
+    </div>
+  </form>
+  <fieldset>
+    <legend>Send in a cheat</legend>
+    <div>
+      <button class="button" data-attack="bad-work">Bad work</button>
+      <button class="button" data-attack="fake-reviews">Fake reviews</button>
+      <button class="button" data-attack="impersonation">Impersonation</button>
+      <button class="button" data-attack="edited-history">Edited history</button>
+    </div>
+  </fieldset>
+  <button id="stop-all" class="button stop">Stop everything</button>
+</div>
+
+<div class="below">
+  <section aria-labelledby="tasks-title">
+    <h2 id="tasks-title">Tasks</h2>
+    <div id="tasks"></div>
+  </section>
+  <section aria-labelledby="feed-title">
+    <div class="feed-head">
+      <h2 id="feed-title">History</h2>
+      <div role="group" aria-label="How much to show">
+        <button class="choice" data-view="key" aria-pressed="true">Key moments</button>
+        <button class="choice" data-view="all" aria-pressed="false">Everything</button>
+      </div>
+      <input id="search" type="search" aria-label="Search the history" placeholder="Search" autocomplete="off">
+    </div>
+    <div id="feed"></div>
+    <p class="soft">Every line is a signed record in <a href="https://github.com/PruvCode/Trace" rel="noreferrer"
+      target="_blank">TRACE</a>, the memory all agents share. Scores are worked out from it. <span id="model"></span></p>
+  </section>
+</div>
+
+<dialog id="sheet" aria-labelledby="sheet-title">
+  <button id="close" class="button">Close</button>
+  <h2 id="sheet-title"></h2>
+  <div id="sheet-body"></div>
+</dialog>
+<script src="/app.js"></script>
+</html>

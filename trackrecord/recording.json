@@ -1,0 +1,53 @@
+{
+  "model": "qwen3:8b",
+  "recorded": "2026-12-28T00:18:06+05:30",
+  "plan": {
+    "grade": 7,
+    "topic": "Percentages",
+    "count": 8
+  },
+  "questions": [
+    {
+      "text": "Rahul bought a pair of shoes for \u20b91,200. The shopkeeper gave him a 10% discount. How much did Rahul pay after the discount?",
+      "expression": "1200 - (10/100*1200)"
+    },
+    {
+      "text": "Priya scored 45 marks out of 60 in her maths exam. What percentage of the total marks did she score?",
+      "expression": "(45/60)*100"
+    },
+    {
+      "text": "A shop sells a mobile phone for \u20b915,000. If the price is reduced by 20%, what is the new price of the mobile?",
+      "expression": "15000 - (20/100*15000)"
+    },
+    {
+      "text": "Amit invested \u20b920,000 in a mutual fund that gives 8% annual interest. How much interest will he earn in one year?",
+      "expression": "(8/100*20000)"
+    },
+    {
+      "text": "A school has 600 students. 40% of them are girls. How many girls are there in the school?",
+      "expression": "(40/100*600)"
+    },
+    {
+      "text": "Anjali bought a saree for \u20b93,500 and sold it for \u20b93,850. What was the percentage profit she made?",
+      "expression": "(3850 - 3500)/3500*100"
+    },
+    {
+      "text": "A bus travels 180 km in 3 hours. What is the percentage increase in speed if it now travels the same distance in 2.5 hours?",
+      "expression": "(180/2.5 - 180/3)/ (180/3)*100"
+    },
+    {
+      "text": "A shopkeeper bought 10 kg of sugar for \u20b9450 and sold it at \u20b950 per kg. What is the percentage profit?",
+      "expression": "(50*10 - 450)/450*100"
+    }
+  ],
+  "solutions": [
+    "1080.0",
+    "75.0",
+    "12000.0",
+    "1600.0",
+    "240.0",
+    "10.0",
+    "20.0",
+    "11.11"
+  ]
+}

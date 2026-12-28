@@ -49,7 +49,11 @@ The red **Stop everything** button is separate. It really stops the agents.
 | 2:36 | 12 Press Start again | **Next**, **Start again**, then **Open the worksheet** | "And the result is a real worksheet, with every answer checked." |
 | 2:50 | 13 Is it safe? | **Next** | "Every attack, and what really happened, including the two tricks that worked. Thank you." |
 
-The attacks take a few seconds each. Keep talking, or cut the waiting.
+Measured with the command above:
+
+- **Scene 3** plays for about 13 seconds. Keep talking. The other attacks take less than a second.
+- **Scene 7** plays for about 18 seconds. You can click **Next** before it ends.
+- **Scene 11: press Stop everything within 4 seconds**, or the agents finish first. For more time, start with `--pace 2`, which also makes scene 3 longer.
 
 ## If something goes wrong
 

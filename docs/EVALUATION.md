@@ -7,9 +7,14 @@ uv run pytest                                   # the tests
 uv run python evals/evaluate.py                 # deterministic and recorded, about half a minute
 uv run python evals/evaluate.py --live          # also the live model, about three minutes more
 uv run python evals/blind_solver.py             # the live solver on mismatched questions
+uv run python evals/defence.py                  # one check for each protection
+uv run python evals/simulate.py                 # hiring rules on simulated agents, about 70 seconds
+uv run python evals/performance.py              # speed as the history grows
 ```
 
-Three kinds of result are kept apart. **Deterministic** uses scripted agents and generated cases. **Recorded** runs the real agent processes, which replay answers one real `qwen3:8b` run gave. **Live** asks `qwen3:8b` at that moment.
+How the hiring rules were compared on simulated agents is in [EVALUATION_PROTOCOL.md](EVALUATION_PROTOCOL.md), and the results in [BENCHMARK_RESULTS.md](BENCHMARK_RESULTS.md).
+
+Three kinds of result are kept apart here. **Deterministic** uses scripted agents and generated cases. **Recorded** runs the real agent processes, which replay answers one real `qwen3:8b` run gave. **Live** asks `qwen3:8b` at that moment.
 
 ## Deterministic
 
@@ -74,15 +79,35 @@ These samples are small. Treat them as a check that it works, not as a success r
 
 A newcomer with a perfect profile and a passed trial gets 60 points. An agent with one proven job gets at least 60.3, so a trial can't outrank real work.
 
+## Protections
+
+`evals/defence.py` checks 13 protections, one bounded scenario each, on networks made for the test. 13 of 13 did what they should. The research page and [`evals/defence.json`](../evals/defence.json) list each one with what was expected, what happened, the events and its known limit.
+
+## Speed
+
+Milliseconds unless it says otherwise, median, on the computer above.
+
+| Events | Add one | Read and verify all | Replay only | Dashboard state | New events for the dashboard | Cold start | Memory (MB) | Database (MB) |
+|---|---|---|---|---|---|---|---|---|
+| 100 | 1.86 | 11 | 0.06 | 0.05 | 0.01 | 63 | 35 | 0.7 |
+| 1,000 | 2.24 | 96 | 0.57 | 0.33 | 0.01 | 236 | 40 | 4.3 |
+| 10,000 | 3.79 | 2,090 | 5.07 | 2.93 | 0.02 | 4,112 | 68 | 38.6 |
+<!-- 100k -->
+
+New events for the dashboard used to take as long as reading everything (96 ms at 1,000 events), because every signature was checked again on each look. Now only new events are, unless something else wrote to the file. Finding the best agent takes under a millisecond at every size here.
+
+On the shared website, a visitor's sealed network is 0.10 MB at 118 events and 0.74 MB at 1,201, where the site stops. The host accepts 4.5 MB.
+
 ## What the tests cover
 
-181 tests cover, among others: joining, discovery, eligibility, ranking and its explanation; every weight in the score; repeat requesters and same-owner agents; accepting, rejecting and late delivery; examiner disagreement and a person's ruling; every attack; witness notes; stop and restart; scores at every past moment; lessons across agents and restarts; fresh networks, repeated clicks and failed swaps; the shared website; the second kind of work; and all three experiments.
+230 tests cover, among others: joining, discovery, eligibility, ranking and its explanation; every weight in the score; repeat requesters and same-owner agents; accepting, rejecting and late delivery; examiner disagreement and a person's ruling; every attack; witness notes; stop and restart; scores at every past moment; lessons across agents and restarts; fresh networks, repeated clicks and failed swaps; the shared website; the other kinds of work; every experiment; evidence, passports and signed files; the simulator; and each protection.
 
 The website was checked by hand in a browser at 1440 × 900, 1366 × 640, 1280 × 720, 1024 × 768, 768 × 1024 and 390 × 844, in light and dark, with a keyboard, and with the page refreshed in the middle of an attack. Text contrast was measured on every page in light mode: nothing is below 4.5 to 1.
 
 ## Not measured
 
-- More than about 360 events on the website, or more than about 20 agents
+- More than about 360 events, or about 20 agents, on screen at once
+- Whether the lesson by itself prevents failures
 - Different models for different agents. The option exists and its settings are tested, but no second text model was installed
 - Agents on separate computers
 - Attacks nobody has thought of yet

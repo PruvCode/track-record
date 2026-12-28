@@ -54,8 +54,11 @@ async function showRules(seq) {
     text("p", `Each one only knows what was known at event ${found.known_until}.`, "soft"),
     ...found.policies.map((one) => el("div", { className: "entry" }, text("b", RULESETS[one.name] ?? one.name),
       text("span", one.ranked[0]?.name ?? "Nobody", "shift"),
-      text("span", [one.in_force ? "In force here." : "", one.ranked.length ? one.ranked.map((agent) => `${agent.name} ${agent.total}`).join(", ") + "." : "",
+      text("span", [one.in_force ? "In force here." : "", one.ranked.length ? one.ranked.slice(0, 3).map((agent) => `${agent.name} ${agent.total}`).join(", ") + (one.ranked.length > 3 ? `, and ${one.ranked.length - 3} more.` : ".") : "",
         one.skipped.length ? `Not allowed: ${one.skipped.map((agent) => agent.name).join(", ")}.` : ""].filter(Boolean).join(" "), "soft"))),
+    found.needed.length ? [text("h3", "What would have changed the choice?"), ...found.needed.slice(0, 4).map((one) => el("div", { className: "entry" }, text("b", one.name),
+      text("span", one.trust === null ? "Nothing" : `Trust ${one.trust}`, "shift"),
+      text("span", one.trust === null ? `It had ${one.now}. No score would have been enough here.` : `It had ${one.now}. With ${one.trust} it would have come first.`, "soft")))] : null,
     el("div", { className: "buttons" }, button("Back to the search", () => showRecord(seq))));
 }
 
@@ -104,7 +107,7 @@ function drawResearch({ health, reviews, lessons }, results) {
       counts([["Active agents", `${health.active} of ${health.agents}`], ["Different owners", health.owners], ["Good deliveries", health.passed], ["Failed deliveries", health.failed],
         ["Open disputes", health.disputes], ["Jobs waiting for a person", health.waiting], ["Good work by the busiest owner", health.largest_owner_share === null ? "None yet" : `${health.largest_owner_share}%`],
         ["Trial jobs passed", `${health.trials.passed} of ${health.trials.given}`]]),
-      health.people.length ? [text("h4", "What people did last"), ...health.people.map((one) => el("p", {}, button(one.text, () => showRecord(one.record), "link")))] : null,
+      health.people.length ? [text("h4", "Last commands from the person in charge"), ...health.people.map((one) => el("p", {}, button(one.text, () => showRecord(one.record), "link")))] : null,
       text("p", health.limit, "soft")),
     part("What it learned", lessons.lessons.length ? "Each lesson, from the mistake to the work that used it." : "Nothing yet. It learns when an agent hands in wrong answers.",
       lessons.lessons.map((one) => el("div", { className: "life" }, text("b", one.text), el("ol", {}, ...one.stages.map((stage) => text("li", stage))),

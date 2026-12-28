@@ -27,5 +27,5 @@ def look(state: State, records: list) -> dict:
                    "next": state.agents[waiting[0]].name if waiting else None},
         "people": [{"record": r.seq, "text": r.text, "at": r.body["at"]} for r in people[-5:]],
         "policy": policy_of(state).name, "experiments": sorted(state.experiments),
-        "limit": "An owner is a key. One person can hold several keys, so different owners are not proof of different people.",
+        "limit": "An owner is a key. One person can hold several keys, so different owners are not proof of different people. The attack demonstrations use some of the person's commands too.",
     }

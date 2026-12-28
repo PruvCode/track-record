@@ -47,6 +47,8 @@ What someone could try, what stops them, and what doesn't. Results are measured 
 - **Judging good teaching.** The checks prove the arithmetic only.
 - **One computer.** In this demonstration all the notes are on the same machine. They protect more when agents run on different ones.
 - **Strangers pay no price.** An attempt without a known key is blocked, but there is nobody to blame.
+- **One person with several owner keys.** `owner-evidence` counts each owner once, but an owner is only a key.
+- **An outside track record.** A signed file from another network proves who made it, not that they are honest. It never gives points here.
 - **Being flooded.** Messages have a size limit, but there is no limit on how many an agent can send.
 
 ## Secrets

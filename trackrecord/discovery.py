@@ -196,7 +196,24 @@ def compare(records, seq: int) -> dict:
     for policy in POLICIES.values():
         ranking = rank(state, skill, query, avoid=avoid, policy=policy)
         rows.append({**asdict(policy), **ranking, "in_force": policy.name == policy_of(state).name})
-    return {"record": seq, "skill": skill, "known_until": seq - 1, "policies": rows}
+    return {"record": seq, "skill": skill, "known_until": seq - 1, "policies": rows, "needed": _needed(state, skill, query, avoid)}
+
+
+def _needed(state: State, skill: str, query: str, avoid: dict[str, str]) -> list[dict]:
+    """What would have changed the choice: the lowest trust at which each other agent would have come first.
+
+    ``None`` means that no score is enough. Someone who may not take the job for another reason is left out.
+    """
+    policy, found = policy_of(state), rank(state, skill, query, avoid=avoid)
+    if not found["ranked"]:
+        return []
+    winner, needed = found["ranked"][0], []
+    for entry in [*found["ranked"][1:], *(entry for entry in found["skipped"] if "because" in entry)]:
+        agent = state.agents[entry["agent"]]
+        match, now = text_match(query, f"{agent.about} {' '.join(agent.skills)}"), entry.get("basis", entry["score"])
+        enough = (score for score in range(max(HIRING_SCORE, round(now)), 101) if round(policy.points(score, match), 1) > winner["total"])
+        needed.append({"name": entry["name"], "now": now, "trust": None if winner.get("turn") else next(enough, None)})
+    return needed
 
 
 __all__ = ["MATCH_SHARE", "POLICIES", "SKILL_PERMISSIONS", "TRIAL_POINTS", "TRUST_SHARE", "Policy", "compare", "next_trial",

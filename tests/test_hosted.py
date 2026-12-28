@@ -101,3 +101,14 @@ def test_explanations_and_the_report_work_without_a_server_that_remembers():
     tested = {s["name"]: s["tested"] for s in visitor.get("/api/report")["scenarios"]}
     assert tested == {name: name == "bad-work" for name in tested}
     assert "Not tested yet" in visitor.go("/api/report.html")["body"]
+
+
+def test_the_deeper_views_work_on_the_shared_website_too():
+    visitor = Visitor()
+    visitor.get("/api/attacks/bad-work", {})
+    agents = visitor.get("/api/state")["agents"]
+    author = next(agent["id"] for agent in agents if agent["name"] == "Author")
+    assert visitor.get(f"/api/passport/{author}")["overall"]["passed"] >= 1
+    assert set(visitor.get(f"/api/credential/{author}")) == {"credential", "signature"}
+    assert visitor.get("/api/network-view")["lessons"]["lessons"]
+    assert visitor.get("/api/benchmark")["about"].startswith("Simulated")

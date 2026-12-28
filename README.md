@@ -47,7 +47,11 @@ No API key is needed. If [Ollama](https://ollama.com) is running with `qwen3:8b`
 | `uv run trackrecord verify` | Checks that no saved record was changed or removed, and that every agent's own signed note agrees |
 | `uv run trackrecord serve` | Opens the website: agents as big as their trust, the whole history as a record you can click, the evidence behind each score, stop buttons and attacks. Add `--pace 1` to slow a recorded run so people can follow it |
 | `uv run trackrecord report` | Saves a trust and safety report for the latest network, as a page and as data |
+| `uv run trackrecord compare` | Shows what other hiring rules would have chosen, for every search |
+| `uv run trackrecord credential export --agent Author` | Makes a signed file of an agent's track record. `credential verify FILE` checks one |
 | `uv run pytest` | Runs the tests |
+| `uv run python evals/defence.py` | Checks each protection once |
+| `uv run python evals/simulate.py` | Compares hiring rules on simulated agents, in about 70 seconds |
 | `uv run python evals/evaluate.py` | Measures the network in about half a minute. Add `--live` to measure the model too |
 | `uv run python evals/blind_solver.py` | Measures how well the live solver catches mismatched questions (needs Ollama) |
 
@@ -63,11 +67,14 @@ On the website, the agents stand on a giant record, which is TRACE, and each is 
 
 To see an attack yourself, choose **Let Mallory cheat**. Try **Bad work** before making a worksheet: once Author has a good record, Mallory no longer wins the first job. Then drag the needle on **Memory**: because scores are worked out from the records, every past score can be shown again.
 
-Three more things to open:
+More things to open:
 
 - **Any agent, then "Why did it change?"** What happened, the rule, the sum before and after, and whether it can still be hired. It follows the needle, so it is right for earlier moments too.
 - **A hiring event, under Memory.** Who could have done the job, how many points came from trust and profile, and why one was chosen.
 - **"What did the network learn?", under Memory.** The mistake, the lesson, both contracts and the work that followed.
+
+- **Any agent, then "Open its passport".** How much evidence is behind the score, for each skill, and a signed copy to take elsewhere.
+- **Help, then "Open the research page".** The health of the network, what became of each lesson, how reliable the checkers are, and how the hiring rules did in the offline test.
 
 Try changing history yourself. `verify` will name the record:
 
@@ -106,17 +113,22 @@ A newcomer is at 50. One good job makes 67, and one bad job makes 20. Below 40 n
 |---|---|
 | Deterministic | 80 of 80 wrong question sets caught, 0 of 5 right ones rejected. 1,886 of 1,886 past scores match a full replay |
 | Recorded | 10 of 10 worksheets finished. 63 attack steps on 12 fresh networks: 57 stopped, and 6 got through, which are the two tricks the report describes |
+| Simulated | Nine sets of hiring rules on made-up agents, 2,013 runs. The original stays |
 | Live `qwen3:8b` | 3 of 3 worksheets finished, about 44 seconds each. A small sample |
 
 ## Experiments
 
-Three ideas are included but off by default, so the rules above stay simple. Switch one on for a new network with `serve --data data/try --experiment NAME`.
+Seven ideas are included but off by default, so the rules above stay simple. The new hiring rules were compared with the original on simulated agents, and none passed the test for replacing it: most pick slightly better, but give good newcomers fewer chances. Switch one on for a new network with `serve --data data/try --experiment NAME`.
 
 | Name | What it does |
 |---|---|
 | `skill-scores` | A score for each skill, so a good writer isn't trusted as a solver |
 | `trials` | A newcomer can get one trial job, which never changes a score |
 | `tables` | A second kind of checked work: cleaning up a class register |
+| `reconcile` | A third: finding what is wrong between bills and payments |
+| `owner-evidence` | Several requesters with one owner count as one source |
+| `careful-ranking` | Ranks by what the evidence supports at least |
+| `newcomer-turns` | One job in ten for a newcomer who passed a trial |
 
 `--model author=NAME` runs one agent on another installed Ollama model.
 
@@ -135,7 +147,9 @@ Three ideas are included but off by default, so the rules above stay simple. Swi
 | `agents.py`, `brains.py` | Planner, Author, Examiner, and the model they use |
 | `attacks.py` | Mallory |
 | `explain.py`, `report.py` | Explanations and the safety report, worked out from the history |
-| `tables.py` | The second kind of work |
+| `domains.py`, `tables.py`, `reconcile.py` | The kinds of work the network can check |
+| `evidence.py`, `reviews.py`, `lessons.py`, `health.py` | How sure a score is, how good the checkers are, what was learned |
+| `credentials.py` | Signed files with a track record |
 | `server.py`, `client.py`, `web/` | HTTP and the dashboard |
 | `arena.py`, `cli.py` | Starts everything |
 | `hosted.py` | The shared website |
@@ -164,5 +178,8 @@ I decided against these:
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | How the parts fit together, and why |
 | [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) | What is protected, from whom, and what isn't |
 | [docs/EVALUATION.md](docs/EVALUATION.md) | Measured results and their limits |
+| [docs/TRUST_MODEL.md](docs/TRUST_MODEL.md) | The score rules and their versions. Also [how sure a score is](docs/REPUTATION_CONFIDENCE.md), [owners](docs/OWNERSHIP_MODEL.md), [newcomers](docs/QUALIFICATION.md) and [signed files](docs/CREDENTIALS.md) |
+| [docs/BENCHMARK_RESULTS.md](docs/BENCHMARK_RESULTS.md) | The hiring rules compared, and [how that was done](docs/EVALUATION_PROTOCOL.md) |
+| [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md) | What it can't do. [Moving from an older version](docs/MIGRATION.md) |
 | [docs/JUDGE_QA.md](docs/JUDGE_QA.md) | Thirty questions and answers |
 | [DESIGN.md](DESIGN.md) | The dashboard's design rules and the research behind them |

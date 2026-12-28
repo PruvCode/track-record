@@ -164,3 +164,17 @@ def test_every_domain_is_complete():
             for nonsense in (None, [], {}, [{}], [None], ["x"], [{"steps": 1, "rows": 2}]):
                 assert domain.problems(nonsense, {**domain.trial(), "checks": []})
     assert {PLAN, SOLVE} <= DOMAINS.keys()
+
+
+def test_it_says_what_would_have_changed_the_choice(world):
+    rival = world.join("Rival", [WRITE], ["write"])
+    task = world.task()
+    world.write(task)
+    world.solve(task)
+    task = world.task()
+    found = world.send(world.planner, "need", task=task, skill=WRITE, query="maths questions")
+    seq = next(r.seq for r in reversed(list(world.network.ledger.verified_records())) if r.kind == "discovery")
+    needed = compare(world.network.ledger.verified_records(), seq)["needed"]
+    assert found["ranked"][0]["name"] == "Author" and rival.id != found["ranked"][0]["agent"]
+    one = next(row for row in needed if row["name"] == "Rival")
+    assert one["now"] == 50 and 50 < one["trust"] <= 100

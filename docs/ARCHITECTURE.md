@@ -48,8 +48,13 @@ sequenceDiagram
 | Witnesses | `witness.py` | Every agent signs a note of the latest hash and keeps it itself |
 | Current picture | `state.py` | Replays the records. Nothing it holds is saved anywhere else |
 | Score | `trust.py` | `100 × (1 + good) ÷ (2 + good + bad)` and what counts as good or bad |
-| Hiring | `discovery.py` | 90% score, 10% profile match, nobody below 40 |
-| Checks | `checker.py`, `tables.py` | Recalculate the work. Model output is read as data and never run as code |
+| Hiring | `discovery.py` | 90% score, 10% profile match, nobody below 40. Also the other versions of the rules, for comparing |
+| Kinds of work | `domains.py` | One entry for each kind the network can check: the checks, the lesson, the trial job. Adding a kind means one file and one entry |
+| Evidence | `evidence.py`, `estimate.py` | How much is behind a score: the range, the strength, each skill, recent work |
+| Checkers and lessons | `reviews.py`, `lessons.py` | How reliable each checker was, and what became of each lesson |
+| Signed files | `credentials.py` | Exports a track record, and checks one |
+| Network health | `health.py` | Counts for the research page |
+| Checks | `checker.py`, `tables.py`, `reconcile.py` | Recalculate the work. Model output is read as data and never run as code |
 | Rules | `network.py` | One method for each kind of message. Every message passes through `submit` |
 | Explanations | `explain.py` | Why a score changed, why an agent was hired, what was learned, who a message went to |
 | Safety report | `report.py` | Counts real records, and compares each attack with what REPORT.md says |
@@ -66,6 +71,8 @@ sequenceDiagram
 
 **A fresh network is a new folder.** It gets new keys, new agents and an empty history behind the same address. The old folder is left alone. If the new one can't start, the old one keeps running.
 
+**Showing is quick, checking is complete.** Verifying every signature takes most of the time, so the dashboard shows records that this process has already verified. If anything else writes to the database, everything is verified again first. Starting up, `verify`, reports and signed files always read and check the whole history. The quick list is only a copy: throw it away and nothing is lost.
+
 **One thing at a time.** Attacks and fresh networks take turns, because two at once would spoil both results. Stopping is never made to wait.
 
 **Experiments are signed too.** Switching one on is a record like any other, so replaying the history always gives the same scores. With none switched on, the rules are exactly the original ones.
@@ -77,6 +84,12 @@ sequenceDiagram
 | `skill-scores` | A separate score for each skill. Cheating still counts everywhere | More numbers to explain, and it matters only for agents with several skills |
 | `trials` | A person can give a newcomer one trial job. Passing helps only against other newcomers, and never changes a score | A second way in to protect |
 | `tables` | A second kind of work: cleaning up a table with a fixed list of steps | The maths worksheet is the demonstration |
+| `reconcile` | A third: comparing a list of bills with a list of payments | The same |
+| `owner-evidence` | Requesters with one owner count as one source | As good as the original in the offline test, but not better |
+| `careful-ranking` | Ranks by what the evidence supports at least | Fewer good newcomers were hired |
+| `newcomer-turns` | One job in ten for a newcomer who passed a trial | Better overall, but worse for newcomers in two of five worlds |
+
+Why each one is off is measured in [BENCHMARK_RESULTS.md](BENCHMARK_RESULTS.md).
 
 `--model author=NAME` gives one agent a different Ollama model. Separate agents are not separate opinions: with one model they can share a blind spot. That is why the network checks the work itself instead of trusting agreement between agents.
 

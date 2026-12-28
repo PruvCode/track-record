@@ -82,9 +82,11 @@ def _cipher() -> Fernet:
 
 
 def seal(root: Path) -> str:
+    """Keys, notes, attack results and the TRACE database, packed and encrypted."""
     packed = io.BytesIO()
     with zipfile.ZipFile(packed, "w", zipfile.ZIP_LZMA) as archive:
         for path in (*sorted((root / "keys").glob("*.key")), *sorted(folder(root).glob("*.json")),
+                     *sorted((root / "attacks").glob("*.json")),
                      root / ".agent-memory" / "memory.db"):
             archive.write(path, path.relative_to(root))
     return _cipher().encrypt(packed.getvalue()).decode()

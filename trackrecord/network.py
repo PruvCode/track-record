@@ -7,15 +7,19 @@ import threading
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-from trackrecord import checker, witness
+from trackrecord import checker, tables, witness
 from trackrecord.discovery import SKILL_PERMISSIONS, rank, unopposed
 from trackrecord.identity import Identity, canonical, digest, id_for, signature_ok
 from trackrecord.ledger import Ledger, Record, Replay, redact
 from trackrecord.state import ACTIVE, Contract, State, Task
 
 WRITE, SOLVE, PLAN = "write-maths-questions", "solve-maths-questions", "plan-worksheets"
+TABLE = "clean-tables"
 PERMISSIONS = {"hire", "write", "examine"}
-OPERATOR_KINDS = {"goal", "approve", "stop", "resume", "remove", "ruling"}
+OPERATOR_KINDS = {"goal", "approve", "stop", "resume", "remove", "ruling", "experiment", "trial"}
+EXPERIMENTS = {"skill-scores": "a separate score for each skill", "trials": "trial jobs for new agents",
+               "tables": "a second kind of work, cleaning up tables"}
+TRIAL_SPEC = {"grade": 7, "topic": "percentages", "count": 8}  # the same small job for every newcomer
 AGENT_KINDS = {"goal", "plan", "need", "offer", "accept", "decline", "delivery", "publish", "give_up", "rating"}
 MAX_MESSAGE_BYTES = 64_000
 MAX_AGE = timedelta(minutes=2)
@@ -98,7 +102,7 @@ class Network:
                 return {"stopped": blocked, "jobs": [], "tasks": [], "history": history}
             jobs = [self._job(c) for c in self.state.contracts.values()
                     if c.worker == agent and c.status in ("offered", "accepted") and c.task not in self.state.stops]
-            tasks = [{"id": t.id, "goal": t.goal, "spec": t.spec, "status": t.status,
+            tasks = [{"id": t.id, "goal": t.goal, "spec": t.spec, "status": t.status, "table": t.table,
                       "contracts": [{"id": c.id, "skill": c.skill, "status": c.status} for c in t.contracts]}
                      for t in self.state.tasks.values()
                      if t.owner == agent and t.status == "open" and t.id not in self.state.stops]
@@ -210,9 +214,13 @@ class Network:
 
     def _on_goal(self, envelope: dict, data: dict, sender: str) -> dict:
         self._require(sender, "hire")
+        need("table" not in data, "not-allowed", "only the operator can ask for a table")
         return self._open_task(envelope, data, sender)
 
     def _operator_goal(self, envelope: dict, data: dict, _sender: None) -> dict:
+        if "table" in data:
+            need("tables" in self.state.experiments, "not-allowed", "the tables experiment is off")
+            need(isinstance(data["table"], str) and data["table"] in tables.JOBS, "malformed", "unknown table")
         found = rank(self.state, PLAN, text_field(data, "text", 300), avoid={})
         need(found["ranked"], "nobody-available", "no planning agent is available")
         return self._open_task(envelope, data, found["ranked"][0]["agent"])
@@ -228,6 +236,11 @@ class Network:
     def _on_plan(self, envelope: dict, data: dict, sender: str) -> dict:
         task, spec = self._own_task(data, sender), data.get("spec")
         need(task.spec is None, "not-allowed", "this task already has a plan")
+        if task.table:
+            need(spec == {"table": task.table}, "malformed", "the plan must name the table that was asked for")
+            record = self._save(envelope, f"{self.name(sender)} planned the job: {tables.JOBS[task.table].ask}",
+                                task=task.id, because=[task.record])
+            return {"record": record.seq}
         need(isinstance(spec, dict) and set(spec) == {"grade", "topic", "count"}, "malformed",
              "a plan needs grade, topic and count")
         need(type(spec["grade"]) is int and 1 <= spec["grade"] <= 12, "malformed", "grade must be 1 to 12")
@@ -274,11 +287,11 @@ class Network:
         self._require(sender, "hire")
         task, skill, worker = self._own_task(data, sender), self._skill(data), data.get("worker")
         need(task.spec, "not-allowed", "plan the task first")
-        need(skill in (WRITE, SOLVE), "malformed", "this skill can't be contracted")
+        need(skill in ((TABLE,) if task.table else (WRITE, SOLVE)), "malformed", "this skill can't be contracted")
         need(not any(c.skill == skill and c.status in (*ACTIVE, "passed") for c in task.contracts),
              "not-allowed", "this job is already taken")
         source = task.latest(WRITE, "delivered") if skill == SOLVE else None
-        need(skill == WRITE or source, "not-allowed", "there are no questions to solve yet")
+        need(skill != SOLVE or source, "not-allowed", "there are no questions to solve yet")
         need(skill in task.searches, "not-allowed", "search for an agent first")
         ranked = rank(self.state, skill, task.searches[skill], avoid=self._unsuitable(task, skill))["ranked"]
         need(worker in [entry["agent"] for entry in ranked], "not-eligible", "that agent can't take this job")
@@ -288,9 +301,12 @@ class Network:
             self._hold(task, "Too many attempts")
             raise Refused("held", "too many attempts; waiting for the operator")
         lessons = self._lessons(skill)
-        checks = [*checker.BASE_CHECKS, *(lesson["check"] for lesson in lessons)] if skill == WRITE else ["matches_answers"]
+        base = {WRITE: checker.BASE_CHECKS, SOLVE: ("matches_answers",), TABLE: tables.CHECKS}[skill]
+        checks = [*base, *(lesson["check"] for lesson in lessons)]
         terms = {"spec": task.spec, "checks": list(dict.fromkeys(checks)), "source": source.id if source else None,
                  "lessons": lessons, "minutes": CONTRACT_TIME.seconds // 60}
+        if task.table:
+            terms |= {"ask": tables.JOBS[task.table].ask, "rows": tables.JOBS[task.table].rows}
         offer = self._save(envelope, f"{self.name(sender)} offered the job to {self.name(worker)}", task=task.id)
         learned = f", with {len(lessons)} lesson from earlier work" if lessons else ""
         record = self._announce(
@@ -335,7 +351,7 @@ class Network:
         text_field(data, "made_by", 60)
         self._save(envelope, f"{self.name(sender)} delivered its work and says it is done", task=contract.task,
                    because=[contract.id])
-        (self._judge_questions if contract.skill == WRITE else self._judge_solutions)(contract)
+        {WRITE: self._judge_questions, SOLVE: self._judge_solutions, TABLE: self._judge_table}[contract.skill](contract)
         return {"status": contract.status, "reasons": contract.reasons}
 
     # Judging
@@ -343,13 +359,18 @@ class Network:
     def _judge_questions(self, contract: Contract) -> None:
         terms = contract.terms
         problems = checker.question_problems(contract.output, terms["spec"]["count"], terms["checks"])
+        if contract.trial:
+            self._verdict(contract, "failed" if problems else "passed",
+                          [p["text"] for p in problems] or ["Every answer in the trial job was recalculated and is correct"])
+            return
         if not problems:
             self._announce("checked", {"contract": contract.id},
                            "Every answer was recalculated and is correct. Next, a second agent must agree",
                            task=contract.task, because=[contract.delivery])
             return
         verdict = self._verdict(contract, "failed", [p["text"] for p in problems])
-        if any(p["code"] == "wrong_answer" for p in problems):
+        known = checker.SHOW_WORKING in (lesson["check"] for lesson in self._lessons(contract.skill))
+        if any(p["code"] == "wrong_answer" for p in problems) and not known:  # learning it once is enough
             self._announce("lesson", {
                 "skill": contract.skill, "check": checker.SHOW_WORKING,
                 "text": "Show the working for every answer. An earlier delivery had wrong answers.",
@@ -370,6 +391,11 @@ class Network:
             self._close(contract, "disputed", f"Different answers for question {numbers}", because=contract.delivery)
             if sum(c.terms["source"] == source.id and c.status == "disputed" for c in task.contracts) >= 2:
                 self._hold(task, f"The solver disagreed twice, most recently on question {numbers}")
+
+    def _judge_table(self, contract: Contract) -> None:
+        problems = tables.table_problems(contract.output, contract.terms["spec"]["table"])
+        self._verdict(contract, "failed" if problems else "passed", [p["text"] for p in problems] or
+                      ["The table was worked out again and matches, and its steps also work on tables the agent never saw"])
 
     def _verdict(self, contract: Contract, result: str, reasons: list[str], evidence: int | None = None) -> Record:
         return self._announce("verdict", {"contract": contract.id, "worker": contract.worker, "result": result,
@@ -396,9 +422,10 @@ class Network:
 
     def _on_publish(self, envelope: dict, data: dict, sender: str) -> dict:
         task = self._own_task(data, sender)
-        need(task.latest(WRITE, "passed"), "not-allowed", "the questions have not passed yet")
-        record = self._save(envelope, f"{self.name(sender)} published the finished worksheet", task=task.id,
-                            because=[task.latest(WRITE, "passed").delivery])
+        finished = task.latest(task.product, "passed")
+        need(finished, "not-allowed", "the work has not passed yet")
+        record = self._save(envelope, f"{self.name(sender)} published the finished {'table' if task.table else 'worksheet'}",
+                            task=task.id, because=[finished.delivery])
         return {"record": record.seq}
 
     def _on_give_up(self, envelope: dict, data: dict, sender: str) -> dict:
@@ -453,6 +480,34 @@ class Network:
             self._verdict(contract, result, ["Decided by the operator"], ruling.seq)
         return {"record": ruling.seq}
 
+    # Experiments. A signed record switches one on, so replaying the history always gives the same scores.
+
+    def _operator_experiment(self, envelope: dict, data: dict, _sender: None) -> dict:
+        name = data.get("name")
+        need(isinstance(name, str) and name in EXPERIMENTS, "malformed", f"choose one of: {', '.join(EXPERIMENTS)}")
+        need(name not in self.state.experiments, "not-allowed", "that experiment is already on")
+        return {"record": self._save(envelope, f"Operator switched on an experiment: {EXPERIMENTS[name]}").seq}
+
+    def _operator_trial(self, envelope: dict, data: dict, _sender: None) -> dict:
+        """One small checked job for a newcomer. It never changes the score, and each agent gets only one."""
+        need("trials" in self.state.experiments, "not-allowed", "the trials experiment is off")
+        agent = self._known_agent(data)
+        blocked, member, standing = self.state.stopped_by(agent), self.state.agents[agent], self.state.trust.of(agent)
+        need(not blocked, "stopped", blocked)
+        need(WRITE in member.skills and SKILL_PERMISSIONS[WRITE] in member.permissions, "not-eligible",
+             "trial jobs are only for agents that write questions")
+        need(not standing.good and not standing.bad, "not-eligible", "trial jobs are only for agents with no record")
+        need(not any(c.trial and c.worker == agent for c in self.state.contracts.values()), "not-allowed",
+             "that agent already had its trial")
+        task = self.ledger.new_task(f"Trial job for {member.name}")
+        first = self._save(envelope, f"Operator gave {member.name} a trial job", task=task)
+        terms = {"spec": TRIAL_SPEC, "checks": list(checker.BASE_CHECKS), "source": None, "lessons": [],
+                 "minutes": CONTRACT_TIME.seconds // 60}
+        record = self._announce("contract", {"requester": self.id, "worker": agent, "skill": WRITE, "terms": terms,
+                                             "unopposed": False, "trial": True},
+                                f"Trial contract opened for {member.name}", task=task, because=[first.seq])
+        return {"contract": record.seq, "task": task}
+
     def _cancel_work(self, agent: str, record: Record) -> None:
         for contract in list(self.state.contracts.values()):
             if contract.worker == agent and contract.status in ("offered", "accepted"):
@@ -499,4 +554,4 @@ class Network:
         return contract
 
 
-__all__ = ["PLAN", "SOLVE", "WRITE", "Network", "Refused"]
+__all__ = ["EXPERIMENTS", "PLAN", "SOLVE", "TABLE", "TRIAL_SPEC", "WRITE", "Network", "Refused"]

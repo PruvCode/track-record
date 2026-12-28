@@ -8,10 +8,11 @@ from collections import Counter
 
 import httpx
 
+from trackrecord import tables
 from trackrecord.brains import ModelError
 from trackrecord.checker import SHOW_WORKING, calculate, question_problems
 from trackrecord.client import Client
-from trackrecord.network import SOLVE, WRITE, Refused
+from trackrecord.network import SOLVE, TABLE, WRITE, Refused
 
 POLL_SECONDS = 0.3
 MODEL_ATTEMPTS = 3
@@ -61,7 +62,9 @@ class Planner(Agent):
     def _advance(self, task: dict) -> None:
         status = {c["skill"]: c["status"] for c in task["contracts"]}  # the latest contract per skill
         writing, solving = status.get(WRITE), status.get(SOLVE)
-        if task["spec"] is None:
+        if task["table"]:
+            self._advance_table(task, status.get(TABLE))
+        elif task["spec"] is None:
             self.client.send("plan", {"task": task["id"], "spec": self._plan(task["goal"])})
         elif writing == "passed":
             self.client.send("publish", {"task": task["id"]})
@@ -71,6 +74,14 @@ class Planner(Agent):
                                     "with a correct answer key")
         elif writing == "delivered" and solving not in ("offered", "accepted", "delivered"):
             self._hire(task, SOLVE, "solve maths word problems without seeing the answers")
+
+    def _advance_table(self, task: dict, cleaning: str | None) -> None:
+        if task["spec"] is None:
+            self.client.send("plan", {"task": task["id"], "spec": {"table": task["table"]}})
+        elif cleaning == "passed":
+            self.client.send("publish", {"task": task["id"]})
+        elif cleaning is None or cleaning in FINISHED:
+            self._hire(task, TABLE, "clean up a table remove repeats keep sort")
 
     def _plan(self, goal: str) -> dict:
         """The model reads the topic. Numbers written in the goal are read by code, because models misread them."""
@@ -140,3 +151,17 @@ class Examiner(Worker):
             except ValueError:
                 continue
         raise ModelError("could not turn the solutions into numbers")
+
+
+class Clerk(Worker):
+    """An experiment: cleans up tables. The model picks the steps, and the agent runs them itself."""
+
+    def work(self, job: dict) -> list[dict]:
+        terms = job["terms"]
+        for _attempt in range(MODEL_ATTEMPTS):
+            steps = self.brain.table_steps(terms["ask"], list(terms["rows"][0]))
+            try:
+                return [{"steps": steps, "rows": tables.run(steps, terms["rows"])}]
+            except ValueError:
+                continue
+        raise ModelError("could not turn the request into steps that work")

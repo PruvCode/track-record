@@ -2,16 +2,20 @@
 
 from __future__ import annotations
 
+import csv
 import html
+import io
 import json
 import secrets
 from pathlib import Path
+from urllib.parse import quote
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.responses import HTMLResponse, JSONResponse, Response
 
+from trackrecord import explain, report, tables
 from trackrecord.ledger import BrokenLedger
-from trackrecord.network import MAX_MESSAGE_BYTES, WRITE, Network, Refused
+from trackrecord.network import MAX_MESSAGE_BYTES, TABLE, WRITE, Network, Refused
 from trackrecord.witness import check, folder
 
 WEB = Path(__file__).parent / "web"
@@ -23,22 +27,27 @@ PAGE_HEADERS = {
 }
 
 
+def add_pages(app: FastAPI, *, hosted: bool = False, demo: bool = False) -> None:
+    """The dashboard's own files. ``hosted`` marks the shared website, and ``demo`` opens it ready to present."""
+    marks = "".join(f"data-{name} " for name, on in (("hosted", hosted), ("demo", demo)) if on)
 
-def add_pages(app: FastAPI, *, hosted: bool = False) -> None:
-    """The dashboard's own files. ``hosted`` tells the page that it is the shared website."""
     @app.get("/")
     @app.get("/{name}")
     def page(name: str = "index.html") -> Response:
         if name not in PAGES:
             raise HTTPException(404, "not found")
         content = (WEB / name).read_text()
-        if hosted and name == "index.html":
-            content = content.replace("<html ", "<html data-hosted ", 1)
+        if name == "index.html":
+            content = content.replace("<html ", f"<html {marks}", 1)
         return Response(content, media_type=PAGES[name], headers=PAGE_HEADERS)
 
 
-def create_app(network: Network, token: str, attack=None, model: str = "") -> FastAPI:
-    """``token`` protects the operator's pages. Agents never receive it, or the solver could read the answers."""
+def create_app(network: Network, token: str, attack=None, model: str = "", *, fresh=None, busy=lambda: "",
+               demo: bool = False) -> FastAPI:
+    """``token`` protects the operator's pages. Agents never receive it, or the solver could read the answers.
+
+    ``fresh`` replaces the network with an empty one, and ``busy`` says what is still running.
+    """
     app = FastAPI(title="Track Record", docs_url=None, redoc_url=None, openapi_url=None)
 
     def operator(x_operator_token: str = Header("")) -> None:
@@ -64,7 +73,7 @@ def create_app(network: Network, token: str, attack=None, model: str = "") -> Fa
     def broken(_request: Request, error: BrokenLedger) -> JSONResponse:
         return JSONResponse({"code": "broken-ledger", "reason": str(error)}, 500)
 
-    add_pages(app)
+    add_pages(app, demo=demo)
 
     @app.get("/api/network")
     def identity() -> dict:
@@ -87,14 +96,32 @@ def create_app(network: Network, token: str, attack=None, model: str = "") -> Fa
     @app.get("/api/state", dependencies=[Depends(operator)])
     def state() -> dict:
         with network.lock:
-            return {**snapshot(network), "model": model}
+            return {**snapshot(network), "model": model, "busy": busy()}
 
     @app.get("/api/records", dependencies=[Depends(operator)])
     def records(after: int = 0) -> list[dict]:
         with network.lock:
             return [{"seq": r.seq, "kind": r.kind, "from": network.name(r.body["agent"]), "at": r.body["at"],
-                     "task": r.task, "text": r.text, "data": r.data, "because": r.because, "envelope": r.envelope, "hash": r.hash}
+                     "task": r.task, "text": r.text, "data": r.data, "because": r.because, "envelope": r.envelope,
+                     "hash": r.hash, "message": explain.message(r, network.state.agents),
+                     **({"hiring": explain.hiring(r)} if r.kind == "discovery" else {})}
                     for r in network.ledger.verified_records() if r.seq > after]
+
+    @app.get("/api/learned", dependencies=[Depends(operator)])
+    def learned(at: int | None = None) -> list[dict]:
+        """``at`` is the moment being looked back at, so a later lesson never shows up early."""
+        with network.lock:
+            return explain.learned(network.ledger.verified_records(), at)
+
+    @app.get("/api/report", dependencies=[Depends(operator)])
+    def safety_report() -> dict:
+        with network.lock:
+            return report.build(network, network.ledger.root)
+
+    @app.get("/api/report.html", dependencies=[Depends(operator)])
+    def safety_page() -> HTMLResponse:
+        with network.lock:
+            return HTMLResponse(report.render(report.build(network, network.ledger.root)))
 
     @app.get("/api/search", dependencies=[Depends(operator)])
     def search(q: str) -> list[dict]:
@@ -110,7 +137,7 @@ def create_app(network: Network, token: str, attack=None, model: str = "") -> Fa
     @app.get("/api/worksheet/{task}", dependencies=[Depends(operator)])
     def worksheet(task: str) -> HTMLResponse:
         with network.lock:
-            page = render_worksheet(network, task)
+            page = render_result(network, task)
         if page is None:
             raise HTTPException(404, "no finished worksheet for that task")
         return HTMLResponse(page)
@@ -124,6 +151,15 @@ def create_app(network: Network, token: str, attack=None, model: str = "") -> Fa
         except (TimeoutError, RuntimeError) as error:
             raise HTTPException(503, f"the attack could not finish: {error}") from error
 
+    @app.post("/api/fresh", dependencies=[Depends(operator)])
+    def start_fresh() -> dict:
+        if fresh is None:
+            raise HTTPException(404, "this server can't start a fresh network")
+        try:
+            return fresh()
+        except (OSError, RuntimeError) as error:
+            raise HTTPException(503, f"a fresh network could not start: {error}") from error
+
     return app
 
 
@@ -135,17 +171,45 @@ def snapshot(network: Network) -> dict:
         agents.append({
             "id": agent.id, "name": agent.name, "owner": agent.owner, "about": agent.about, "skills": agent.skills,
             "permissions": agent.permissions, "score": standing.score, "established": standing.established,
-            "receipts": standing.receipts, "stopped": state.stopped_by(agent.id), "removed": agent.id in state.removed,
+            "receipts": explain.receipts(standing, network.name), "stopped": state.stopped_by(agent.id), "removed": agent.id in state.removed,
             "ratings": [{**rating, "from": network.name(rating["from"])} for rating in agent.ratings],
         })
     tasks = [{"id": t.id, "goal": t.goal, "status": t.status, "owner": network.name(t.owner),
               "stopped": t.id in state.stops, "why": t.held_because if t.status == "held" else "",
-              "planned": t.spec is not None,
-              "contracts": [{"id": c.id, "skill": c.skill, "requester": c.requester, "worker": c.worker, "status": c.status}
+              "planned": t.spec is not None, "table": t.table,
+              "contracts": [{"id": c.id, "skill": c.skill, "requester": c.requester, "worker": c.worker, "status": c.status,
+                             "trial": c.trial}
                             for c in t.contracts],
               "disputed": bool(t.latest(WRITE, "delivered")) and t.status == "held"} for t in state.tasks.values()]
     return {"agents": agents, "tasks": tasks, "network_stopped": "network" in state.stops,
-            "records": network.ledger.count, "head": network.ledger.head}
+            "records": network.ledger.count, "head": network.ledger.head, "network": network.id, "start": explain.start(),
+            "experiments": sorted(state.experiments)}
+
+
+def render_result(network: Network, task_id: str) -> str | None:
+    task = network.state.tasks.get(task_id)
+    return render_table(network, task_id) if task and task.table else render_worksheet(network, task_id)
+
+
+def render_table(network: Network, task_id: str) -> str | None:
+    """The finished table, with the same rows as a CSV file to save."""
+    task = network.state.tasks[task_id]
+    done = task.latest(TABLE, "passed") if task.status == "done" else None
+    if not done:
+        return None
+    job, rows = tables.JOBS[task.table], done.output[0]["rows"]
+    file = io.StringIO()
+    writer = csv.DictWriter(file, list(rows[0]))
+    writer.writeheader()
+    writer.writerows(rows)
+    head = "".join(f"<th>{html.escape(column)}</th>" for column in rows[0])
+    body = "".join("<tr>" + "".join(f"<td>{html.escape(str(value))}</td>" for value in row.values()) + "</tr>" for row in rows)
+    return f"""<!doctype html><html lang=en><meta charset=utf-8><title>{html.escape(job.title)}</title><style>
+body{{font:15px/20px "Helvetica Neue",Helvetica,Arial,sans-serif;max-width:46rem;margin:2.5rem auto;padding:0 1.5rem;color:#000;background:#fff}}
+table{{border-collapse:collapse;margin:24px 0}}th,td{{text-align:left;padding:8px 32px 8px 0;border-bottom:1px solid #b0b0b0}}</style>
+<h1>{html.escape(job.title)}</h1><p>{html.escape(job.ask)}.</p><table><tr>{head}</tr>{body}</table>
+<p><a download="{html.escape(task.table)}.csv" href="data:text/csv;charset=utf-8,{quote(file.getvalue())}">Save as a CSV file</a></p>
+<p><small>Made by {html.escape(network.name(done.worker))}. The network worked the table out again and got the same one.</small></p></html>"""
 
 
 def render_worksheet(network: Network, task_id: str) -> str | None:

@@ -38,6 +38,7 @@ class Contract:
     terms: dict
     offered_at: str
     unopposed: bool = False
+    trial: bool = False
     status: str = "offered"
     output: list | None = None
     delivery: int | None = None
@@ -51,10 +52,16 @@ class Task:
     record: int
     owner: str | None = None
     spec: dict | None = None
+    table: str | None = None  # set when the job is to clean up a table instead of writing a worksheet
     status: str = "open"
     held_because: str = ""
     searches: dict[str, str] = field(default_factory=dict)  # skill -> the latest words searched for
     contracts: list[Contract] = field(default_factory=list)
+
+    @property
+    def product(self) -> str:
+        """The skill whose accepted work finishes this task."""
+        return "clean-tables" if self.table else "write-maths-questions"
 
     def latest(self, skill: str, *statuses: str) -> Contract | None:
         matches = [c for c in self.contracts if c.skill == skill and c.status in statuses]
@@ -69,6 +76,7 @@ class State:
         self.trust = TrustBook()
         self.stops: dict[str, Record] = {}  # what is stopped -> the stop record
         self.removed: set[str] = set()
+        self.experiments: set[str] = set()  # off unless the operator switched them on
         self.resumed_at = ""  # deadlines restart after a resume, so a stop never makes an agent late
 
     def apply(self, record: Record) -> None:
@@ -101,7 +109,7 @@ class State:
         self.trust.approve(data["agent"], record.seq)
 
     def _goal(self, record: Record, data: dict) -> None:
-        self.tasks[record.task] = Task(record.task, data["text"], record.seq)
+        self.tasks[record.task] = Task(record.task, data["text"], record.seq, table=data.get("table"))
 
     def _assigned(self, record: Record, data: dict) -> None:
         self.tasks[record.task].owner = data["agent"]
@@ -115,7 +123,7 @@ class State:
     def _contract(self, record: Record, data: dict) -> None:
         contract = Contract(id=record.seq, task=record.task, requester=data["requester"], worker=data["worker"],
                             skill=data["skill"], terms=data["terms"], offered_at=record.body["at"],
-                            unopposed=data.get("unopposed", False))
+                            unopposed=data.get("unopposed", False), trial=data.get("trial", False))
         self.contracts[contract.id] = contract
         self.tasks[record.task].contracts.append(contract)
 
@@ -130,18 +138,23 @@ class State:
         """Ended without a verdict: declined, expired, cancelled or disputed. Only a no-show affects trust."""
         contract = self.contracts[data["contract"]]
         if data["result"] == "expired" and contract.status == "accepted":
-            self.trust.no_show(contract.worker, contract.requester, record.seq)
+            self.trust.no_show(contract.worker, contract.requester, record.seq, skill=contract.skill)
         contract.status, contract.reasons = data["result"], data["reasons"]
+        if contract.trial:
+            self.tasks[contract.task].status = "ended"
 
     def _verdict(self, record: Record, data: dict) -> None:
         contract = self.contracts[data["contract"]]
         contract.status, contract.reasons = data["result"], data["reasons"]
-        if data["result"] == "passed":
+        if contract.trial:
+            self.trust.tried(contract.worker, record.seq, contract.skill, passed=data["result"] == "passed")
+            self.tasks[contract.task].status = "ended"
+        elif data["result"] == "passed":
             same_owner = self.same_owner(contract.worker, contract.requester)
             self.trust.passed(contract.worker, contract.requester, record.seq, same_owner=same_owner,
-                              unopposed=contract.unopposed)
+                              unopposed=contract.unopposed, skill=contract.skill)
         else:
-            self.trust.failed(contract.worker, contract.requester, record.seq)
+            self.trust.failed(contract.worker, contract.requester, record.seq, skill=contract.skill)
 
     def _held(self, record: Record, data: dict) -> None:
         task = self.tasks[record.task]
@@ -171,6 +184,13 @@ class State:
         task = self.tasks.get(data["target"])
         if task and task.status == "held":
             task.status = "open"
+
+    def _experiment(self, record: Record, data: dict) -> None:
+        self.experiments.add(data["name"])
+
+    def _trial(self, record: Record, data: dict) -> None:
+        self.tasks[record.task] = Task(record.task, f"Trial job for {self.agents[data['agent']].name}", record.seq,
+                                       owner=record.body["network"])
 
     def _remove(self, record: Record, data: dict) -> None:
         self.removed.add(data["agent"])

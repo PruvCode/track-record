@@ -11,14 +11,23 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from trackrecord import attacks
-from trackrecord.arena import CAST, Arena
-from trackrecord.brains import MODEL, RECORDING, make_brain, ollama_ready
+from trackrecord import attacks, tables
+from trackrecord import report as safety
+from trackrecord.arena import CAST, EXTRA_CAST, Arena
+from trackrecord.brains import (
+    MODEL,
+    RECORDING,
+    TABLE_RECORDING,
+    OllamaBrain,
+    installed_models,
+    make_brain,
+    ollama_ready,
+)
 from trackrecord.client import Client
 from trackrecord.identity import Identity
 from trackrecord.ledger import BrokenLedger, Ledger
-from trackrecord.network import SOLVE, WRITE, Refused
-from trackrecord.server import render_worksheet
+from trackrecord.network import EXPERIMENTS, SOLVE, WRITE, Network, Refused
+from trackrecord.server import render_result
 from trackrecord.state import State
 from trackrecord.witness import check, folder
 
@@ -63,22 +72,25 @@ def print_scores(arena: Arena) -> None:
 
 
 def demo(args: argparse.Namespace) -> None:
-    with Arena(new_folder("demo"), choose_brain(args.brain)) as arena:
+    brain, details = choose_brain(args.brain), {"table": args.table} if args.table else {}
+    goal = tables.JOBS[args.table].ask if args.table else args.goal
+    with Arena(new_folder("demo"), brain, experiments=["tables"] if args.table else [],
+               models=choose_models(args.model, brain)) as arena:
         show = follow(arena)
-        task = arena.run_goal(args.goal)
+        task = arena.run_goal(goal, **details)
         show()
         print_scores(arena)
-        page = render_worksheet(arena.network, task)
+        page = render_result(arena.network, task)
         if page is None:
             sys.exit("\nThe task is waiting for a person. Run 'trackrecord serve' to settle tasks like this.")
-        path = arena.root / "worksheet.html"
+        path = arena.root / ("table.html" if args.table else "worksheet.html")
         path.write_text(page)
-        print(f"\nWorksheet: {path}\nCheck the history: uv run trackrecord verify {arena.root}")
+        print(f"\n{'Table' if args.table else 'Worksheet'}: {path}\nCheck the history: uv run trackrecord verify {arena.root}")
 
 
 def attack(args: argparse.Namespace) -> None:
     for name in attacks.ATTACKS if args.name == "all" else [args.name]:
-        with Arena(new_folder(name), "recorded") as arena:
+        with Arena(new_folder(name), "recorded", experiments=["tables"] if name in attacks.EXTRA else []) as arena:
             report = attacks.run(name, arena)
         print(f"\n=== {name} ===")
         for number, step in enumerate(report["steps"], 1):
@@ -93,11 +105,16 @@ def attack(args: argparse.Namespace) -> None:
         print(f"History: {arena.root}")
 
 
-def verify(args: argparse.Namespace) -> None:
-    root = args.folder or max((p for p in DATA.glob("*") if (p / "keys/network.key").exists()),
-                              key=lambda p: p.stat().st_mtime, default=None)
+def find_history(folder: Path | None) -> Path:
+    root = folder or max((p for p in DATA.glob("*") if (p / "keys/network.key").exists()),
+                         key=lambda p: p.stat().st_mtime, default=None)
     if root is None or not (root / "keys/network.key").exists():
         sys.exit("No history found. Run 'trackrecord demo' first.")
+    return root
+
+
+def verify(args: argparse.Namespace) -> None:
+    root = find_history(args.folder)
     try:
         network = Identity.load_or_create(root / "keys/network.key")
         ledger, state = Ledger(root, network), State()
@@ -115,9 +132,33 @@ def verify(args: argparse.Namespace) -> None:
         print(f"  {member.name:<12} {state.trust.of(member.id).score:>3}")
 
 
+def choose_models(wanted: list[str], brain: str) -> dict[str, str]:
+    """Read ``author=some-model``. A model must already be installed, because nothing is downloaded here."""
+    models = dict(item.partition("=")[::2] for item in wanted)
+    if models and brain != "live":
+        sys.exit("--model needs the live model, because a recording can't change models.")
+    if unknown := models.keys() - {*CAST, *EXTRA_CAST}:
+        sys.exit(f"There is no agent called {', '.join(sorted(unknown))}.")
+    if missing := set(models.values()) - installed_models():
+        sys.exit(f"Not installed: {', '.join(sorted(missing))}. Run: ollama pull <model>")
+    return models
+
+
+def report(args: argparse.Namespace) -> None:
+    """Save the trust and safety report for a network that is not running."""
+    network = Network(find_history(args.folder))
+    made = safety.build(network, network.ledger.root)
+    page = network.ledger.root / "safety-report"
+    page.with_suffix(".json").write_text(json.dumps(made, indent=2) + "\n")
+    page.with_suffix(".html").write_text(safety.render(made))
+    print(f"Saved {page}.html and {page}.json")
+
+
 def serve(args: argparse.Namespace) -> None:
     signal.signal(signal.SIGTERM, signal.default_int_handler)  # shut the agents down on a normal kill too
-    with Arena(args.data, choose_brain(args.brain), port=args.port, attack=attacks.run, pace=args.pace) as arena:
+    data, brain = args.data or (new_folder("show") if args.demo_mode else DATA / "live"), choose_brain(args.brain)
+    with Arena(data, brain, port=args.port, attack=attacks.run, pace=args.pace, experiments=args.experiment,
+               models=choose_models(args.model, brain), demo=args.demo_mode) as arena:
         print(f"Dashboard: {arena.dashboard}\nThis link gives full control, so keep it private. Press Ctrl+C to stop.",
               flush=True)
         try:
@@ -130,13 +171,16 @@ def serve(args: argparse.Namespace) -> None:
 def agent(args: argparse.Namespace) -> None:
     client = Client(args.url, Identity.load_or_create(args.key), args.notes)
     try:
-        CAST[args.role][0](client, make_brain(args.brain, args.pace)).run()
+        brain = make_brain(args.brain, args.pace, args.model, alone=not args.shared_computer)
+        {**CAST, **EXTRA_CAST}[args.role][0](client, brain).run()
     except KeyboardInterrupt:
         pass
 
 
 def record(args: argparse.Namespace) -> None:
     """Save a real model run so that others can replay it."""
+    if args.tables:
+        return record_tables()
     with Arena(new_folder("record"), choose_brain("live")) as arena:
         show = follow(arena)
         task = arena.network.state.tasks[arena.run_goal(attacks.GOAL)]
@@ -151,6 +195,21 @@ def record(args: argparse.Namespace) -> None:
     print(f"\nSaved {RECORDING}")
 
 
+def record_tables() -> None:
+    """Save the steps the live model chose for each table. Every answer is saved, including any that fails the checks."""
+    choose_brain("live")
+    steps = {job.ask: OllamaBrain().table_steps(job.ask, list(job.rows[0])) for job in tables.JOBS.values()}
+    TABLE_RECORDING.write_text(json.dumps({
+        "model": MODEL, "recorded": datetime.now().astimezone().isoformat(timespec="seconds"), "steps": steps}, indent=2) + "\n")
+    for name, job in tables.JOBS.items():
+        try:
+            problems = tables.table_problems([{"steps": steps[job.ask], "rows": tables.run(steps[job.ask], job.rows)}], name)
+        except ValueError as error:
+            problems = [{"text": str(error)}]
+        print(f"{name}: {'; '.join(p['text'] for p in problems) or 'passes every check'}")
+    print(f"Saved {TABLE_RECORDING}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="trackrecord", description="Agents hired on their track record.")
     commands = parser.add_subparsers(required=True, metavar="command")
@@ -158,14 +217,18 @@ def main() -> None:
              "help": "live uses Ollama, recorded replays a saved run, auto uses Ollama if it is ready"}
 
     pace = {"type": float, "default": 0, "help": "seconds each recorded answer takes, so people can follow along"}
+    model = {"action": "append", "default": [], "metavar": "AGENT=MODEL",
+             "help": "use another installed Ollama model for one agent, such as author=llama3.1:8b"}
 
     command = commands.add_parser("demo", help="three agents make a worksheet together")
     command.add_argument("--goal", default=attacks.GOAL)
+    command.add_argument("--table", choices=list(tables.JOBS), help="an experiment: clean up a table instead")
+    command.add_argument("--model", **model)
     command.add_argument("--brain", **brain)
     command.set_defaults(run=demo)
 
     command = commands.add_parser("attack", help="run an attack on a fresh network")
-    command.add_argument("name", choices=[*attacks.ATTACKS, "all"])
+    command.add_argument("name", choices=[*attacks.ATTACKS, *attacks.EXTRA, "all"])
     command.set_defaults(run=attack)
 
     command = commands.add_parser("verify", help="check that no record was changed or removed")
@@ -173,22 +236,33 @@ def main() -> None:
     command.add_argument("--head", help="the latest hash you saved earlier")
     command.set_defaults(run=verify)
 
+    command = commands.add_parser("report", help="save a trust and safety report")
+    command.add_argument("folder", type=Path, nargs="?", help="a folder in data/ (default: the newest)")
+    command.set_defaults(run=report)
+
     command = commands.add_parser("serve", help="open the dashboard")
-    command.add_argument("--data", type=Path, default=DATA / "live")
+    command.add_argument("--data", type=Path, help="where to keep the history (default: data/live)")
+    command.add_argument("--demo-mode", action="store_true", help="start an empty network, ready to present")
+    command.add_argument("--experiment", action="append", choices=list(EXPERIMENTS), default=[],
+                         help="switch on an experiment for this network, for good")
+    command.add_argument("--model", **model)
     command.add_argument("--port", type=int, default=8700)
     command.add_argument("--brain", **brain)
     command.add_argument("--pace", **pace)
     command.set_defaults(run=serve)
 
     command = commands.add_parser("record", help="save a real model run for replay")
+    command.add_argument("--tables", action="store_true", help="record the tables experiment instead")
     command.set_defaults(run=record)
 
     command = commands.add_parser("agent", help="run one agent (started for you by the other commands)")
-    command.add_argument("role", choices=list(CAST))
+    command.add_argument("role", choices=[*CAST, *EXTRA_CAST])
     command.add_argument("--url", required=True)
     command.add_argument("--key", type=Path, required=True)
     command.add_argument("--notes", type=Path, help="where the agent keeps its own signed note of the history")
     command.add_argument("--brain", choices=["live", "recorded"], required=True)
+    command.add_argument("--model", default=MODEL)
+    command.add_argument("--shared-computer", action="store_true", help="unload the model after each answer")
     command.add_argument("--pace", **pace)
     command.set_defaults(run=agent)
 

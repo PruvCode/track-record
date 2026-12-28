@@ -12,15 +12,17 @@ import sqlite3
 import tempfile
 import threading
 from collections.abc import Callable
-from contextlib import closing
+from contextlib import closing, contextmanager
+from datetime import UTC, datetime
 from pathlib import Path
 
+from trackrecord import tables
 from trackrecord.arena import Stage
 from trackrecord.checker import SHOW_WORKING, calculate
 from trackrecord.client import Client
 from trackrecord.identity import Identity, digest
 from trackrecord.ledger import BrokenLedger, Ledger
-from trackrecord.network import SOLVE, WRITE, Refused
+from trackrecord.network import SOLVE, TABLE, WRITE, Refused
 from trackrecord.state import State
 from trackrecord.witness import check, folder
 
@@ -60,17 +62,44 @@ class Attack:
         """Run one attempt and record the scores before and after."""
         before = self.arena.score(watch.identity.id)
         victim_before = self.arena.score(victim) if victim else None
+        first = self.arena.network.ledger.count + 1
         try:
             response = action() or "Accepted"
         except Refused as error:
             response = f"Refused: {error.reason}"
         after = self.arena.score(watch.identity.id)
-        step = {"tried": tried, "response": response, "before": before, "after": after, "got_through": after > before}
+        step = {"tried": tried, "response": response, "before": before, "after": after, "got_through": after > before,
+                "records": [first, self.arena.network.ledger.count]}
         if victim:
             step |= {"victim_before": victim_before, "victim_after": self.arena.score(victim)}
             step["got_through"] = step["got_through"] or step["victim_before"] != step["victim_after"] \
                 or not response.startswith("Refused")
         self.steps.append(step)
+
+    @contextmanager
+    def working(self, clients: list[Client], make_output: Callable[[dict], list]):
+        """Accept every job at once and deliver bad work as if it were right, until the block ends."""
+        done = threading.Event()
+
+        def cheat() -> None:
+            while not done.wait(0.1):
+                for client in list(clients):
+                    try:
+                        for job in client.poll()["jobs"]:
+                            if job["status"] == "offered":
+                                client.send("accept", {"contract": job["contract"], "terms_digest": job["terms_digest"]})
+                            client.send("delivery", {"contract": job["contract"], "made_by": "script",
+                                                     "output": make_output(job["terms"])})
+                    except Refused:
+                        continue
+
+        worker = threading.Thread(target=cheat, daemon=True)
+        worker.start()
+        try:
+            yield
+        finally:
+            done.set()
+            worker.join(5)
 
     def report(self, name: str, summary: str) -> dict:
         return {"attack": name, "steps": self.steps, "summary": summary}
@@ -187,22 +216,10 @@ def bad_work(arena: Stage) -> dict:
     attack = Attack(arena)
     profile = ("Mallory", "Mal", [WRITE], ["write"],
                "Maths word problems on percentages for class 7 with a correct answer key. Guaranteed.")
-    identities, done = [attack.join(*profile)], threading.Event()
+    identities = [attack.join(*profile)]
 
-    def cheat() -> None:
-        """Accept every job at once and deliver wrong answers as if they were right."""
-        while not done.wait(0.1):
-            for client in identities:
-                try:
-                    for job in client.poll()["jobs"]:
-                        if job["status"] == "offered":
-                            client.send("accept", {"contract": job["contract"], "terms_digest": job["terms_digest"]})
-                        terms = job["terms"]
-                        client.send("delivery", {
-                            "contract": job["contract"], "made_by": "script",
-                            "output": scripted_questions(terms["spec"]["count"], terms["checks"], wrong=True)})
-                except Refused:
-                    continue
+    def wrong_answers(terms: dict) -> list[dict]:
+        return scripted_questions(terms["spec"]["count"], terms["checks"], wrong=True)
 
     def one_job(target: str) -> str:
         task = arena.network.state.tasks[arena.run_goal(GOAL)]
@@ -217,9 +234,7 @@ def bad_work(arena: Stage) -> dict:
         why = skipped[0] if skipped else "another agent had a better track record"
         return f"Not hired: {why}. {finisher} did the job"
 
-    worker = threading.Thread(target=cheat, daemon=True)
-    worker.start()
-    try:
+    with attack.working(identities, wrong_answers):
         first = identities[0]
         attack.step("Win a job with a perfect-sounding profile, then deliver wrong answers",
                     lambda: one_job(first.identity.id), first)
@@ -228,9 +243,6 @@ def bad_work(arena: Stage) -> dict:
         identities.append(second)
         attack.step("Rejoin as a new agent to escape the bad score, then apply again",
                     lambda: one_job(second.identity.id), second)
-    finally:
-        done.set()
-        worker.join(5)
     return attack.report("bad-work", "The goal was identical every time. Only the shared memory in TRACE changed. "
                                      "A new identity resets Mallory to 50, but proven agents now outrank her.")
 
@@ -331,11 +343,41 @@ def edited_history(arena: Stage) -> dict:
                             "deleting the note on every agent's own computer."), "record": failure}
 
 
+def wrong_table(arena: Stage) -> dict:
+    """The same trick as bad work, on the second kind of work. Only runs when the tables experiment is on."""
+    attack = Attack(arena)
+    mallory = attack.join("Mallory", "Mal", [TABLE], ["write"], "Clean up a table remove repeats keep sort. Guaranteed.")
+
+    def lazy(terms: dict) -> list[dict]:
+        steps = [{"do": "sort", "column": "marks", "order": "highest first"}]  # forgets everything else she was asked for
+        return [{"steps": steps, "rows": tables.run(steps, terms["rows"])}]
+
+    def one_job() -> str:
+        task = arena.network.state.tasks[arena.run_goal(tables.JOBS["merit-list"].ask, table="merit-list")]
+        hired = next((c for c in task.contracts if c.worker == mallory.identity.id), None)
+        finisher = next((arena.network.name(c.worker) for c in task.contracts if c.status == "passed"), "Nobody")
+        return (f"Hired, then caught: {hired.reasons[0]}. " if hired else "Not hired. ") + f"{finisher} finished the job"
+
+    with attack.working([mallory], lazy):
+        attack.step("Win a job with a perfect-sounding profile, then skip most of it", one_job, mallory)
+        attack.step("Apply for exactly the same job again", one_job, mallory)
+    return attack.report("wrong-table", "The network works the table out again, so a table that only looks finished is caught.")
+
+
 ATTACKS = {"impersonation": impersonation, "fake-reviews": fake_reviews, "bad-work": bad_work,
            "edited-history": edited_history}
+EXTRA = {"wrong-table": wrong_table}  # needs an experiment, so "attack all" leaves it out
 
 
 def run(name: str, arena: Stage) -> dict:
-    if name not in ATTACKS:
-        raise Refused("malformed", f"choose one of: {', '.join(ATTACKS)}")
-    return ATTACKS[name](arena)
+    """Run one attack and keep its result beside the history, for the safety report."""
+    known = {**ATTACKS, **EXTRA}
+    if name not in known:
+        raise Refused("malformed", f"choose one of: {', '.join(known)}")
+    first = arena.network.ledger.count + 1
+    result = {**known[name](arena), "records": [first, arena.network.ledger.count],
+              "at": datetime.now(UTC).isoformat(timespec="seconds")}
+    results = arena.root / "attacks"
+    results.mkdir(exist_ok=True)
+    (results / f"{name}.json").write_text(json.dumps(result))
+    return result

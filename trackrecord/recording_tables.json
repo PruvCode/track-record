@@ -1,0 +1,34 @@
+{
+  "model": "qwen3:8b",
+  "recorded": "2026-12-28T12:07:39+05:30",
+  "steps": {
+    "Remove repeated students (same roll), keep those with attendance of at least 75, and sort by marks with the highest first": [
+      {
+        "do": "remove repeats",
+        "column": "roll"
+      },
+      {
+        "do": "keep",
+        "column": "attendance",
+        "compare": "at least",
+        "value": 75
+      },
+      {
+        "do": "sort",
+        "column": "marks",
+        "order": "highest first"
+      }
+    ],
+    "Remove repeated students (same roll), then give the average marks for each section": [
+      {
+        "do": "remove repeats",
+        "column": "roll"
+      },
+      {
+        "do": "average",
+        "column": "marks",
+        "group": "section"
+      }
+    ]
+  }
+}

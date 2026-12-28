@@ -62,6 +62,8 @@ const PLAIN = {
   ruling: ({ data }) => `A person decided that the ${data.fault === "solver" ? "checker" : "writer"} was wrong`,
   stop: ({ data }) => `A person stopped ${targetOf(data.target)}`,
   resume: ({ data }) => `A person restarted ${targetOf(data.target)}`,
+  experiment: ({ data }) => `A person switched on an experiment: ${{ "skill-scores": "a separate score for each skill", trials: "trial jobs for new agents", tables: "cleaning up tables" }[data.name]}`,
+  trial: ({ data }) => `A person gave ${nameOf(data.agent)} a trial job`,
   remove: ({ data }) => `A person removed ${nameOf(data.agent)} for good`,
 };
 
@@ -88,6 +90,8 @@ const REASONS = {
   "Failed, but the requester is not established": "Handed in wrong work, but for an agent that isn't trusted yet",
   "Accepted a job and never delivered": "Took a job and never finished it",
   "Never delivered, but the requester is not established": "Never finished a job, but for an agent that isn't trusted yet",
+  "Passed a trial job, which doesn't change the score": "Passed a trial job. Trials don't change trust",
+  "Failed a trial job, which doesn't change the score": "Failed a trial job. Trials don't change trust",
   "Signed a message while claiming to be another agent": "Caught pretending to be another agent",
 };
 

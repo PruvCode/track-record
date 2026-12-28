@@ -1,0 +1,105 @@
+{
+ "model": "qwen3:8b",
+ "lesson": "Show the working for every answer. An earlier delivery had wrong answers.",
+ "sets": 8,
+ "without": {
+  "usable first time": 8,
+  "wrong answers": 0,
+  "median seconds": 32.75,
+  "rows": [
+   {
+    "topic": "percentages",
+    "problems": [],
+    "seconds": 32.0
+   },
+   {
+    "topic": "fractions",
+    "problems": [],
+    "seconds": 27.9
+   },
+   {
+    "topic": "area and perimeter",
+    "problems": [],
+    "seconds": 33.3
+   },
+   {
+    "topic": "simple interest",
+    "problems": [],
+    "seconds": 32.7
+   },
+   {
+    "topic": "averages",
+    "problems": [],
+    "seconds": 42.0
+   },
+   {
+    "topic": "ratios",
+    "problems": [],
+    "seconds": 32.8
+   },
+   {
+    "topic": "profit and loss",
+    "problems": [],
+    "seconds": 35.7
+   },
+   {
+    "topic": "speed and distance",
+    "problems": [],
+    "seconds": 32.2
+   }
+  ]
+ },
+ "with": {
+  "usable first time": 7,
+  "wrong answers": 0,
+  "median seconds": 36.45,
+  "rows": [
+   {
+    "topic": "percentages",
+    "problems": [],
+    "seconds": 38.3
+   },
+   {
+    "topic": "fractions",
+    "problems": [],
+    "seconds": 26.7
+   },
+   {
+    "topic": "area and perimeter",
+    "problems": [],
+    "seconds": 42.3
+   },
+   {
+    "topic": "simple interest",
+    "problems": [],
+    "seconds": 34.6
+   },
+   {
+    "topic": "averages",
+    "problems": [],
+    "seconds": 42.9
+   },
+   {
+    "topic": "ratios",
+    "problems": [
+     "bad_calculation",
+     "bad_calculation",
+     "bad_calculation",
+     "bad_calculation",
+     "bad_calculation"
+    ],
+    "seconds": 48.4
+   },
+   {
+    "topic": "profit and loss",
+    "problems": [],
+    "seconds": 32.6
+   },
+   {
+    "topic": "speed and distance",
+    "problems": [],
+    "seconds": 28.0
+   }
+  ]
+ }
+}

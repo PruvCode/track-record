@@ -16,7 +16,7 @@
 
 **Learning**
 
-- Fewer failures after a lesson don't prove that the lesson caused it: the agent that failed is also hired less. We did not measure the effect of the lesson by itself, so we don't claim one.
+- Fewer failures after a lesson don't prove that the lesson caused it: the agent that failed is also hired less. In a small live test of the lesson by itself, it made no difference: 8 of 8 question sets were usable first time without it, and 7 of 8 with it. Author works out its answers with code, so the lesson makes work easier to check, not more accurate.
 - Lessons exist only for mistakes the network can detect by calculation.
 
 **Evidence**

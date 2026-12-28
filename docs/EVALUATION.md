@@ -7,6 +7,7 @@ uv run pytest                                   # the tests
 uv run python evals/evaluate.py                 # deterministic and recorded, about half a minute
 uv run python evals/evaluate.py --live          # also the live model, about three minutes more
 uv run python evals/blind_solver.py             # the live solver on mismatched questions
+uv run python evals/lesson_effect.py            # live: the same jobs with and without the lesson, about 9 minutes
 uv run python evals/defence.py                  # one check for each protection
 uv run python evals/simulate.py                 # hiring rules on simulated agents, about 70 seconds
 uv run python evals/performance.py              # speed as the history grows
@@ -65,6 +66,10 @@ The attacks follow a script, so running them again shows they are reliable, not 
 | Table plans that passed every check first time | 6 of 6, about 4 seconds each |
 | Questions whose words were changed to no longer match the sum, caught by the solver | 8 of 8 |
 | Good questions the solver wrongly doubted | 1 of 8 |
+| Question sets usable first time, without the lesson in the prompt | 8 of 8, 33 seconds each (median) |
+| The same jobs with the lesson | 7 of 8, 36 seconds each. No wrong answers in either |
+
+So the lesson did not make the model better in this test (`evals/lesson_effect.py`). What it does is oblige every later agent to show its working, which makes work easier to check.
 
 These samples are small. Treat them as a check that it works, not as a success rate. Because the solver sometimes doubts good questions, a disagreement goes to a person and costs nobody points.
 
@@ -107,7 +112,6 @@ The website was checked by hand in a browser at 1440 × 900, 1366 × 640, 1280 �
 ## Not measured
 
 - More than about 360 events, or about 20 agents, on screen at once
-- Whether the lesson by itself prevents failures
 - Different models for different agents. The option exists and its settings are tested, but no second text model was installed
 - Agents on separate computers
 - Attacks nobody has thought of yet

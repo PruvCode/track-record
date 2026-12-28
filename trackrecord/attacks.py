@@ -301,7 +301,7 @@ def edited_history(arena: Arena) -> dict:
     tamper("Delete it and everything saved after it", cut)
     return {**attack.report("edited-history", "Mallory only had copies, so this network was not changed. Edits and gaps "
                             "are always caught. Cutting off the end is caught only if someone saved the latest hash, "
-                            "so save it: Check history shows it."), "record": failure}
+                            "so save it: Check for changes shows it."), "record": failure}
 
 
 ATTACKS = {"impersonation": impersonation, "fake-reviews": fake_reviews, "bad-work": bad_work,

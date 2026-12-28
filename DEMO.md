@@ -6,6 +6,8 @@ Before recording, start from an empty network and open the link it prints:
 uv run trackrecord serve --data data/video --brain recorded --pace 1
 ```
 
+The guide opens by itself. Click **Skip** to follow this script, or use the guide as your opening: its six steps tell the same story in about a minute.
+
 Say once that the agents are replaying a real recorded run. `--pace 1` makes each recorded answer take a second, so viewers can follow the record and you have time to press stop. For a live model, use `--brain live` and cut the waiting.
 
 | Time | Do | Say |
@@ -18,5 +20,5 @@ Say once that the agents are replaying a real recorded run. `--pace 1` makes eac
 | 1:50 | Click **Impersonation** | "Pretending to be Examiner fails six ways. When she signs with her own key, that proves it was her." |
 | 2:05 | Click **Fake reviews** | "Extra accounts gain nothing. This one gets through: a trusted insider, when no proven agent is free. We capped it, but we did not solve it." |
 | 2:20 | Click **Edited history** | "What if she breaks into the database? Edits and deletions are caught. Cutting off the end is only caught if someone saved the latest hash, so we show it." |
-| 2:35 | Click **Start task**, then **Stop everything** | "A person can stop everything, and nobody can miss it. Work that arrives after a stop is refused." |
+| 2:35 | Click **Start**, then **Stop everything** | "A person can stop everything, and nobody can miss it. Work that arrives after a stop is refused." |
 | 2:50 | Resume, open the worksheet | "And the result is a real worksheet, with every answer checked." |

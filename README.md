@@ -41,7 +41,9 @@ The history is ordinary TRACE memory, so TRACE's own command can read it too:
 uv run trace events data/demo-* --query "Author passed"
 ```
 
-On the dashboard, run **Bad work** first. Once Author has a good record, Mallory no longer wins the first job. Then drag the needle, or click **Play history**: because scores are worked out from the records, every past score can be shown again.
+The dashboard starts with a six-step guide for people who have never seen an AI agent. Everything on screen is in plain words. The exact records, calculations and signatures are under **Technical details**, and **What the words mean** explains every term twice: once for everyone, once for engineers.
+
+If you skip the guide, run **Bad work** first. Once Author has a good record, Mallory no longer wins the first job. Then drag the needle, or click **Play the story**: because scores are worked out from the records, every past score can be shown again.
 
 Try changing history yourself. `verify` will name the record:
 

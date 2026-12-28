@@ -43,12 +43,22 @@ An automated check of 1,590 projects launched on Hacker News found four or more 
 | Check history sat beside Stop everything, though unrelated | Each control sits with the thing it affects |
 | The goal was cut off in its box | The goal is shown in full |
 
+## Two readers
+
+A teacher and an engineer should both understand the same screen.
+
+- **Say what to look at.** The first visit starts a six-step guide. It shows one thing at a time and fades the rest, and it uses what really happened on this network, not a mock-up.
+- **Plain words first.** The network writes exact records, such as "Best match is Author (score 71, profile match 31%)". The page says "Author was the best choice to write the questions, with a trust score of 71". `web/words.js` holds this wording, and a test fails if a new kind of record has none.
+- **Technical details second.** The exact record, calculation and signature are one click away on every detail page.
+- **Always say what is happening.** While agents work, the headline reports each step. When they finish, it says so and offers the worksheet.
+- **Every name has a job title and a score**, so nobody has to guess who Planner is.
+
 ## Rules
 
 1. **Hierarchy.** Names and the record come first. The controls come next, in one black bar. Tasks and history sit below.
 2. **Type.** Helvetica in two weights. Text is 15 pixels, or 22 when it matters more, such as a verdict in the history. Finished steps of a task are set large and fill in as the work moves on.
 3. **Alignment.** Text starts at the left with an uneven right edge. Only the label at the centre of the disc is centred.
-4. **Proximity.** Each control sits with what it affects: Stop beside each name, Check history on the record it checks.
+4. **Proximity.** Each control sits with what it affects: Stop beside each name, Check for changes on the record it checks.
 5. **Similarity.** A solid box does something. Red stops everything. Underlined text opens something.
 6. **Common region.** Only the control bar and the disc have a background. Nothing else is boxed.
 7. **Colour.** Red always means failed, cheated or stopped, and words say so too.

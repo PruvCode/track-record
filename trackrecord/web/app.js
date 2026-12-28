@@ -47,6 +47,7 @@ async function attempt(action) {
 
 const command = (kind, data) => attempt(async () => {
   wind(null);
+  finished = null;
   await api("/api/operator", { kind, data });
   await refresh();
 });
@@ -82,19 +83,19 @@ function drawNames() {
     const past = at !== null, score = past ? scoreAt(agent, at) : agent.score;
     row.className = past && joinedAt(agent) > at ? "absent" : !past && (alone || agent.removed) ? "gone" : "";
     name.classList.toggle("low", score < 40);
-    side.replaceChildren(text("b", String(score)), ...(past ? [] : agent.removed ? [text("span", "Removed")] : state.network_stopped ? []
-      : [button(agent.stopped ? "Resume" : "Stop", () => command(agent.stopped ? "resume" : "stop", { target: agent.id }), "")]));
+    side.replaceChildren(text("b", `Trust ${score}`), text("span", role(agent, score)), ...(past ? [] : agent.removed ? [text("span", "Removed")] : state.network_stopped ? []
+      : [button(agent.stopped ? "Restart" : "Stop", () => command(agent.stopped ? "resume" : "stop", { target: agent.id }), "")]));
   }
-  $("bench").replaceChildren(...(bench.length ? ["Not hired yet", ...bench.map((agent) => button(agent.name, () => showAgent(agent.id), ""))] : []));
+  $("bench").replaceChildren(...(bench.length ? ["Waiting for a first job", ...bench.map((agent) => button(agent.name, () => showAgent(agent.id), ""))] : []));
 
   $("bench").className = at === null ? "" : "absent";
 
   // The largest type that fits both the column and the height
-  const narrow = matchMedia("(max-width: 820px)").matches, wide = list.clientWidth - 64;
+  const narrow = matchMedia("(max-width: 820px)").matches, wide = list.clientWidth - (narrow ? 130 : 165);
   const tall = narrow ? 420 : list.clientHeight - 16;
   const height = (seq) => cast.reduce((sum, agent) => sum + Math.max(scoreAt(agent, seq), 40), 0);
   const total = Math.max(height(Infinity), at === null ? 0 : height(at));
-  const unit = Math.max(0.4, Math.min(2.4, tall / total / 0.94, ...cast.map((agent) => wide / (Math.max(agent.score, 72) * agent.name.length * 0.56))));
+  const unit = Math.max(0.4, Math.min(2.4, tall / total / 0.94, ...cast.map((agent) => wide / (Math.max(agent.score, 72) * agent.name.length * 0.52))));
   for (const agent of cast) rows.get(agent.id).name.style.fontSize = `${(scoreAt(agent, at ?? Infinity) * unit).toFixed(1)}px`;
   // Settle the first sizes before switching the animation on, so only later changes of score move
   if (!list.classList.contains("placed")) { void list.offsetHeight; list.classList.add("placed"); }
@@ -133,7 +134,7 @@ function drawDisc() {
     d: `M${point(r, from)}A${r} ${r} 0 ${to - from > 180 ? 1 : 0} 1 ${point(r, Math.max(to, from + 0.1))}` });
   const spoke = (className, from, to, turn) => svg("path", { class: className, d: `M${point(from, turn)}L${point(to, turn)}` });
   const clickable = (node, seq) => {
-    node.append(svg("title", {}, `Record ${seq}: ${recordAt(seq)?.text ?? ""}`));
+    node.append(svg("title", {}, recordAt(seq) ? plain(recordAt(seq)) : ""));
     node.onclick = () => showRecord(seq);
     return node;
   };
@@ -190,13 +191,13 @@ function moveTo(seq) {
   drawNames(); drawMoment(); turn();
 }
 
-function playback() {
+function playback(until = Infinity) {
   if (playing) { wind(at); return; }
   const pause = (r) => LOUD.has(r?.kind) ? 1000 : KEY_MOMENTS.has(r?.kind) ? 350 : 50;
   const hurry = Math.min(1, 35000 / records.reduce((sum, r) => sum + pause(r), 0));  // never longer than 35 seconds
   const next = () => {
-    if (at === null) { wind(null); return; }
-    playing = setTimeout(() => { moveTo(at + 1); next(); }, pause(recordAt(at)) * hurry);
+    if (at === null || at >= until) { wind(at); return; }
+    playing = setTimeout(() => { moveTo(at + 1); next(); if (guide) drawGuide(); }, pause(recordAt(at)) * hurry);
   };
   if (at === null) { moveTo(1); playing = setTimeout(next, 1200); }  // let the needle travel back first
   else next();
@@ -204,20 +205,30 @@ function playback() {
 }
 
 function drawPlayer() {
-  $("play").textContent = playing ? "Pause" : at === null ? "Play history" : "Play";
+  $("play").textContent = playing ? "Pause" : at === null ? "Play the story" : "Play";
   $("now").hidden = at === null || Boolean(playing);
+  if (guide) drawGuide();
 }
 
 function drawMoment() {
   const past = at !== null, seq = at ?? state.records;
   const latest = past ? records.findLast((r) => r.seq <= at && KEY_MOMENTS.has(r.kind)) ?? recordAt(at) : null;
-  $("headline").textContent = past ? latest?.text ?? "" : "Agents grow when their work checks out, and shrink when it doesn't.";
-  $("headline").classList.toggle("low", Boolean(latest) && isBad(latest));
-  $("moment").textContent = past ? `Record ${at} of ${state.records}, ${new Date(recordAt(at)?.at).toLocaleTimeString()}` : "";
-  $("key").hidden = past;
+  // While the agents are busy, say what they are doing. Otherwise, say what this page is
+  const busy = !past && !guide && (attacking || state.tasks.some((task) => task.status === "open" && !task.stopped)) && !state.network_stopped;
+  const news = busy ? records.findLast((r) => KEY_MOMENTS.has(r.kind) && r.kind !== "lesson") : latest;
+  const done = finished && !past && !busy && !guide;
+  $("headline").textContent = !guide && news ? plain(news) : done ? finished.text
+    : state.network_stopped ? "You stopped everything. The agents can't do anything until you let them."
+      : "AI agents hire each other here. The bigger the name, the more it can be trusted.";
+  $("headline").classList.toggle("low", !guide && Boolean(news) && isBad(news));
+  $("moment").textContent = past && !guide ? `Event ${at} of ${state.records}, ${new Date(recordAt(at)?.at).toLocaleTimeString()}`
+    : busy ? "Happening now. Watch the names and the circle." : "";
+  $("key").hidden = Boolean($("moment").textContent);
+  $("next").hidden = !done;
+  if (done) $("next").textContent = finished.label;
   $("arm").setAttribute("aria-valuemax", state.records);
   $("arm").setAttribute("aria-valuenow", seq);
-  $("arm").setAttribute("aria-valuetext", past ? `Record ${at}: ${recordAt(at)?.text ?? ""}` : `Now, record ${seq}`);
+  $("arm").setAttribute("aria-valuetext", past && recordAt(at) ? `Event ${at}: ${plain(recordAt(at))}` : `Now, event ${seq}`);
 }
 
 let grip = 0, pulled = 0;  // where the pointer was, and how far round it has pulled the needle
@@ -251,13 +262,13 @@ $("arm").onkeydown = (event) => {
   event.preventDefault();
   wind(moves[event.key] >= state.records ? null : Math.max(1, moves[event.key]));
 };
-$("play").onclick = () => { if (state) playback(); };
+$("play").onclick = () => { if (state) { endGuide(); playback(); } };
 $("now").onclick = () => wind(null);
 
 // Tasks
 
 const WRITE = "write-maths-questions", SOLVE = "solve-maths-questions";
-const STEPS = ["Planned", "Writer hired", "Answers checked", "Solver agrees", "Published"];
+const STEPS = ["Planned", "Writer hired", "Answers checked", "Second check", "Ready"];
 
 function progress(task) {
   const latest = (skill) => task.contracts.filter((c) => c.skill === skill).at(-1)?.status;
@@ -271,22 +282,22 @@ function progress(task) {
 
 function drawTasks() {
   if (!state.tasks.length) {
-    $("tasks").replaceChildren(text("p", "None yet. Start one, and the agents will find each other.", "empty"));
+    $("tasks").replaceChildren(text("p", "None yet. Give the agents a job, and they will find each other.", "empty"));
     return;
   }
   $("tasks").replaceChildren(...[...state.tasks].reverse().slice(0, 5).map((task, n) => {
     const reached = progress(task), open = task.status === "open";
     const status = open && (task.stopped || state.network_stopped) ? "Stopped by you" : { open: "In progress", done: "Finished", held: "Waiting for you" }[task.status];
     return el("article", { className: "task" }, text("h3", task.goal),
-      el("p", { className: "status" }, text("b", status), task.why ? `. ${task.why}` : `. Run by ${task.owner}`),
+      el("p", { className: "status" }, text("b", status), task.why ? `. ${task.why}` : `. ${task.owner} is in charge`),
       n ? null : el("ol", { className: "steps" }, ...STEPS.map((label, step) =>
         el("li", { textContent: label, className: step < reached ? "done" : step === reached && open ? "now" : "",
           ariaLabel: `${label}: ${step < reached ? "done" : "not yet"}` }))),
       el("div", { className: "buttons" },
         task.status === "done" ? button("Open worksheet", () => openWorksheet(task.id), "button") : null,
-        open ? button(task.stopped ? "Resume task" : "Stop task", () => command(task.stopped ? "resume" : "stop", { target: task.id })) : null,
+        open ? button(task.stopped ? "Restart job" : "Stop job", () => command(task.stopped ? "resume" : "stop", { target: task.id })) : null,
         task.disputed ? button("The writer was wrong", () => command("ruling", { task: task.id, fault: "writer" })) : null,
-        task.disputed ? button("The solver was wrong", () => command("ruling", { task: task.id, fault: "solver" })) : null,
+        task.disputed ? button("The checker was wrong", () => command("ruling", { task: task.id, fault: "solver" })) : null,
         task.status === "held" ? button("Try again", () => command("resume", { target: task.id })) : null));
   }));
 }
@@ -317,12 +328,12 @@ function drawFeed() {
     if (groups.at(-1)?.task !== task) groups.push({ task, rows: [] });
     groups.at(-1).rows.push(el("li", { className: `${isBad(record) ? "bad" : ""} ${LOUD.has(record?.kind) ? "big" : ""}` },
       el("button", { type: "button", onclick: () => showRecord(item.seq) },
-        text("span", String(item.seq), "seq"), text("span", item.text))));
+        text("span", String(item.seq), "seq"), text("span", record ? plain(record) : item.text))));
   }
   $("feed").replaceChildren(...groups.map(({ task, rows }) =>
-    el("div", { className: "moment" }, text("h3", goals.get(task) ?? "Network"), el("ol", {}, ...rows))));
+    el("div", { className: "moment" }, text("h3", goals.get(task) ?? "Not part of a job"), el("ol", {}, ...rows))));
   if (!items.length) {
-    $("feed").append(text("p", found ? "No records match. Try a name, such as Mallory." : "Nothing yet. Every action will appear here with its reason.", "empty"));
+    $("feed").append(text("p", found ? "Nothing found. Try a name, such as Mallory." : "Nothing yet. Everything the agents do will appear here.", "empty"));
   }
 }
 
@@ -356,33 +367,35 @@ function shift(before, after) {
   return text("span", before === after ? `Stays ${after}` : `${before} to ${after}`, `shift ${direction}`);
 }
 
+const technical = (...content) => el("details", {}, text("summary", "Technical details"), ...content.flat().filter(Boolean));
+
 function showAgent(id) {
   const agent = state.agents.find((item) => item.id === id);
   let before = 50;
   const history = agent.receipts.map((receipt) => {
-    const row = el("div", { className: "entry" }, text("span", receipt.reason), shift(before, receipt.score),
-      button(`Remembered by TRACE in record ${receipt.record}`, () => showRecord(receipt.record), "link"));
+    const row = el("div", { className: "entry" }, text("span", REASONS[receipt.reason] ?? receipt.reason), shift(before, receipt.score),
+      button("See what happened", () => showRecord(receipt.record), "link"));
     before = receipt.score;
     return row;
   });
   pick(id, null);
-  show(agent.name, text("p", agent.about, "lead"),
-    facts([["Score", `${agent.score} out of 100`], ["Owner", agent.owner], ["Can do", agent.skills.join(", ") || "Nothing listed"],
-      ["Allowed to", agent.permissions.join(", ") || "Nothing"],
-      ["Jobs it gives", agent.established ? "Count towards other agents' scores" : "Don't count towards other agents' scores yet"],
-      ["ID", agent.id]]),
+  show(agent.name, text("p", `${role(agent, agent.score)}. Trust: ${agent.score} out of 100.`, "lead"),
+    facts([["Belongs to", agent.owner], ["Says about itself", agent.about]]),
     agent.removed ? null : el("div", { className: "buttons" },
-      state.network_stopped ? null : button(agent.stopped ? "Resume agent" : "Stop agent", async () => {
+      state.network_stopped ? null : button(agent.stopped ? "Restart this agent" : "Stop this agent", async () => {
         await command(agent.stopped ? "resume" : "stop", { target: id }); showAgent(id);
       }),
       button("Remove for good", async () => {
         if (!confirm(`Remove ${agent.name} from the network for good?`)) return;
         await command("remove", { agent: id }); showAgent(id);
       })),
-    text("h3", `Why the score is ${agent.score}`), text("p", "Every agent starts at 50.", "soft"), history,
-    agent.ratings.length ? [text("h3", "Star ratings"), text("p", "Shown, but never counted. Anyone can make extra accounts.", "soft"),
+    text("h3", `Why its trust is ${agent.score}`), text("p", "Everyone starts at 50.", "soft"), history,
+    agent.ratings.length ? [text("h3", "Stars from other agents"), text("p", "These don't change trust, because anyone can make fake friends.", "soft"),
       ...agent.ratings.map((r) => el("div", { className: "entry" }, text("span", r.comment), text("span", `${r.stars} stars`, "shift"),
-        text("span", `From ${r.from}`, "soft")))] : null);
+        text("span", `From ${r.from}`, "soft")))] : null,
+    technical(facts([["Skills", agent.skills.join(", ") || "None"], ["Permissions", agent.permissions.join(", ") || "None"],
+      ["Requester", agent.established ? "Established, so its verdicts change other agents' scores" : "Not established, so its verdicts change nobody's score"],
+      ["Agent ID", agent.id]])));
 }
 
 function showRecord(seq) {
@@ -390,28 +403,32 @@ function showRecord(seq) {
   if (!record) return;
   const list = (title, items) => items.length ? [text("h3", title), ...items.map((item) =>
     el("button", { type: "button", className: "cause", onclick: () => showRecord(item.seq) },
-      text("span", String(item.seq)), text("span", item.text)))] : [];
-  const ranking = record.kind !== "discovery" ? [] : [text("h3", "How they ranked"),
-    text("p", "Worked out by the network: 90% score, 10% profile match.", "soft"),
-    ...record.data.ranked.map((r, n) => el("div", { className: "entry" }, text("span", n ? r.name : `${r.name}, best match`),
-      text("span", `${r.total} points`, "shift"), text("span", `Score ${r.score}, profile match ${r.match}%`, "soft"))),
-    ...record.data.skipped.map((r) => el("div", { className: "entry" }, text("span", r.name), text("span", "Skipped", "shift down"),
-      text("span", r.reason, "soft")))];
+      text("span", String(item.seq)), text("span", plain(item))))] : [];
+  const ranking = record.kind !== "discovery" ? [] : [text("h3", "How the agents compared"),
+    text("p", "Trust decides almost everything. What an agent says about itself counts for very little.", "soft"),
+    ...record.data.ranked.map((r, n) => el("div", { className: "entry" }, text("span", n ? r.name : `${r.name}, the best choice`),
+      text("span", `Trust ${r.score}`, "shift"))),
+    ...record.data.skipped.map((r) => el("div", { className: "entry" }, text("span", r.name), text("span", "Not allowed", "shift down"),
+      text("span", /below/.test(r.reason) ? `Trust is ${r.score}, and the lowest allowed is 40` : r.reason, "soft")))];
   pick(null, seq);
-  show(`Record ${seq}`, text("p", record.text, "lead"),
-    text("p", `Signed by ${record.from} on ${new Date(record.at).toLocaleString()}`, "soft"),
-    ranking, list("Why this happened", record.because.map(recordAt).filter(Boolean)),
-    list("What it led to", records.filter((item) => item.because.includes(seq))),
-    el("details", {}, text("summary", "Signed message"),
+  show(`Event ${seq}`, text("p", plain(record), "lead"),
+    text("p", `Written down by ${record.from === "Network" ? "the network" : record.from === "Operator" ? "a person" : record.from}, ${new Date(record.at).toLocaleString()}`, "soft"),
+    ranking, list("What led to this", record.because.map(recordAt).filter(Boolean)),
+    list("What happened next because of it", records.filter((item) => item.because.includes(seq))),
+    technical(text("p", record.text), record.kind === "discovery" ? record.data.ranked.map((r) =>
+      text("p", `${r.name}: ${r.total} points, from score ${r.score} (90%) and profile match ${r.match}% (10%)`, "soft")) : null,
+      text("p", `Record ${seq}, signed by ${record.from}`, "soft"),
       text("pre", JSON.stringify({ hash: record.hash, message: record.envelope }, null, 2))));
 }
 
 function showReport(name, report) {
+  const words = ATTACKS[report.attack];
   pick(null, report.record ?? null);
-  show(name, text("p", report.summary, "lead"),
-    text("h3", "What Mallory tried"), text("p", "The number on the right is Mallory's score, before and after.", "soft"),
-    report.steps.map((step) => el("div", { className: "entry" }, text("b", step.tried), shift(step.before, step.after),
-      text("span", step.response, "soft"), step.got_through ? text("span", "This got through", "through") : null)));
+  show(name, text("p", words.summary, "lead"), text("h3", "What Mallory tried"),
+    report.steps.map((step, n) => el("div", { className: "entry" }, text("span", words.steps[n]),
+      text("span", step.got_through ? "It worked" : step.after < step.before ? "Caught" : words.blocked, step.got_through ? "shift down" : "shift"),
+      text("span", step.before === step.after ? `Mallory's trust stayed at ${step.after}` : `Mallory's trust went from ${step.before} to ${step.after}`, "soft"))),
+    technical(text("p", report.summary), report.steps.map((step) => [text("h3", step.tried), text("p", step.response, "soft")]).flat()));
 }
 
 // Keeping up with the network
@@ -424,14 +441,139 @@ async function refresh() {
     const fresh = await (await api(`/api/records?after=${last}`)).json();
     records.push(...fresh.filter((record) => record.seq > (records.at(-1)?.seq ?? 0)));
   }
+  const ended = state && next.tasks.find((task) => task.status !== "open" && state.tasks.some((old) => old.id === task.id && old.status === "open"));
+  if (ended?.status === "done") finished = { text: "Done. The agents made a worksheet, and every answer was checked.", label: "Open the worksheet", go: () => openWorksheet(ended.id) };
+  if (ended?.status === "held") finished = { text: "The agents couldn't agree, so they need you to decide.", label: "See the job", go: () => $("tasks-title").scrollIntoView({ block: "start" }) };
   state = next;
   $("model").textContent = `The agents use ${/^recorded/.test(state.model) ? "a " : ""}${state.model}.`;
-  $("stop-all").textContent = state.network_stopped ? "Resume everything" : "Stop everything";
+  $("stop-all").textContent = state.network_stopped ? "Restart everything" : "Stop everything";
   document.documentElement.classList.toggle("halted", state.network_stopped);
   draw();
+  if (!welcomed) { welcomed = true; welcome(); }
 }
 
-function draw() { drawNames(); drawMoment(); turn(); drawTasks(); drawFeed(); }
+let welcomed = false;
+function welcome() {
+  let seen = null;
+  try { seen = localStorage.getItem("seen-guide"); } catch { /* private browsing */ }
+  if (!seen) goTo(0);
+}
+
+function draw() { drawNames(); drawMoment(); turn(); drawTasks(); drawFeed(); if (guide) drawGuide(); }
+
+async function attack(name) {
+  hide();
+  wind(null);
+  const buttons = document.querySelectorAll("[data-attack]");
+  buttons.forEach((node) => { node.disabled = true; });
+  attacking = true;
+  finished = null;
+  try {
+    const report = await (await api(`/api/attacks/${name}`, {})).json();
+    await refresh();
+    return report;
+  } finally {
+    attacking = false;
+    finished = null;
+    buttons.forEach((node) => { node.disabled = false; });
+    drawMoment();
+  }
+}
+
+// The guide: a short story for first-time visitors, told with what really happened here
+
+let guide = null, attacking = false, finished = null;
+const latestFail = () => state.agents.flatMap((agent) => agent.receipts.filter((r) => r.change < 0).map((r) => ({ ...r, name: agent.name })))
+  .sort((a, b) => a.record - b.record).at(-1);
+const passNear = (seq) => {
+  // Only the three honest agents. A cheat's friends can also earn passes, and those aren't an example to follow
+  const passes = state.agents.slice(0, 3).flatMap((agent) => agent.receipts.filter((r) => r.change > 0)).map((r) => r.record).sort((a, b) => a - b);
+  return passes.find((record) => record > seq) ?? passes.at(-1);
+};
+
+const STORY = [
+  () => ({ look: "names", title: "These are AI agents", text: "An AI agent is a computer program that can do a job by itself. "
+    + "Here, Planner hands out the work, Author writes maths questions, and Examiner checks the answers." }),
+  () => ({ look: "names", title: "The bigger the name, the more you can trust it", text: "Everyone starts at 50 out of 100. "
+    + "Good work makes a name grow. Cheating makes it shrink, and an agent below 40 can't get hired." }),
+  () => ({ look: "record", title: "The circle remembers everything", text: "It's a diary all the agents share, called TRACE. Each ring is one agent. "
+    + "Time runs clockwise from the top. " + (state.tasks.length ? `${matchMedia("(prefers-color-scheme: dark)").matches && !state.network_stopped ? "Black" : "White"} blocks are good work. Red is cheating or wrong work.` : "It's almost empty, because nobody has had a job yet.") }),
+  () => {
+    const fail = latestFail();
+    if (attacking) return { title: "Watch what happens", text: plain(records.findLast((r) => KEY_MOMENTS.has(r.kind)) ?? records.at(-1)), busy: true };
+    if (guide.shown && playing) return { title: `Watch ${fail?.name ?? "Mallory"}'s name`, text: plain(recordAt(at) ?? records.at(-1)), busy: true };
+    if (guide.shown && fail) return { title: `${fail.name} got caught`, text: `${plain(recordAt(fail.record))}. See how small the name is now.` };
+    return { title: "Now meet a cheat", text: "Mallory is an agent that lies to get ahead. Let's see if the others fall for it.",
+      next: fail ? "Show me" : "Send in Mallory", action: () => catchMallory(fail) };
+  },
+  () => {
+    const pass = passNear(latestFail()?.record ?? 0);
+    if (!pass) return { title: "Good work is remembered too", text: "When an agent's work is checked and correct, its name grows. That's how it gets hired again." };
+    return { at: pass, title: "Honest work gets rewarded", text: `${plain(recordAt(pass))}. That's how an agent gets hired again.` };
+  },
+  () => ({ title: "You're in charge", text: "The red button stops every agent at once. Click any name or block to see why something happened. "
+    + "Now give the agents a job, or send in a cheat yourself.", next: "Start exploring" }),
+];
+
+async function catchMallory(fail) {
+  if (!fail) {
+    // A newcomer only wins the first job while no writer has proven itself
+    const proven = state.agents.some((agent) => agent.skills.includes(WRITE) && agent.score > 50);
+    await attempt(async () => { const run = attack(proven ? "impersonation" : "bad-work"); drawGuide(); await run; });
+    if (!guide || !latestFail()) { if (guide) drawGuide(); return; }
+  }
+  guide.shown = true;
+  const { record } = latestFail();
+  wind(Math.max(1, record - 8));
+  playback(record);
+  drawGuide();
+}
+
+function goTo(step) {
+  if (step >= STORY.length) { endGuide(); return; }
+  hide();
+  finished = null;
+  guide = { step, shown: false };
+  document.documentElement.classList.add("guiding");
+  $("goal-form").hidden = document.querySelector(".desk fieldset").hidden = true;
+  $("guide").hidden = false;
+  const { look, at: moment } = STORY[step]();
+  wind(moment ?? null);
+  document.querySelector(".poster").dataset.look = look ?? "";
+  if (matchMedia("(max-width: 820px)").matches) document.querySelector(look === "names" ? ".poster" : ".record").scrollIntoView({ block: "start" });
+  drawGuide();
+  drawMoment();
+}
+
+function drawGuide() {
+  const { title, text: words, next, action, busy } = STORY[guide.step]();
+  if ($("guide-title").textContent !== title) $("guide-title").textContent = title;
+  if ($("guide-text").textContent !== words) $("guide-text").textContent = words;
+  $("guide-count").textContent = `${guide.step + 1} of ${STORY.length}`;
+  $("guide-next").textContent = busy ? "Working…" : next ?? "Next";
+  $("guide-next").disabled = $("guide-back").disabled = Boolean(busy);
+  $("guide-next").onclick = action ?? (() => goTo(guide.step + 1));
+  $("guide-back").hidden = guide.step === 0;
+  $("guide-skip").hidden = guide.step === STORY.length - 1;
+}
+
+function endGuide() {
+  if (!guide) return;
+  guide = null;
+  document.documentElement.classList.remove("guiding");
+  document.querySelector(".poster").dataset.look = "";
+  $("goal-form").hidden = document.querySelector(".desk fieldset").hidden = false;
+  $("guide").hidden = true;
+  try { localStorage.setItem("seen-guide", "yes"); } catch { /* private browsing: it will show again */ }
+  wind(null);
+  drawMoment();
+}
+
+$("start-guide").onclick = () => { if (state) goTo(0); };
+$("guide-back").onclick = () => goTo(guide.step - 1);
+$("guide-skip").onclick = endGuide;
+$("see-words").onclick = () => $("words").scrollIntoView({ block: "start" });
+$("next").onclick = () => finished?.go();
 
 $("close").onclick = hide;
 addEventListener("keydown", (event) => { if (event.key === "Escape") hide(); });
@@ -439,9 +581,9 @@ $("stop-all").onclick = () => command(state?.network_stopped ? "resume" : "stop"
 $("goal-form").onsubmit = (event) => { event.preventDefault(); command("goal", { text: $("goal").value }); };
 $("verify").onclick = () => attempt(async () => {
   const result = await (await api("/api/verify")).json();
-  show("History is intact", text("p", `All ${result.records} records are signed, unchanged and in order.`, "lead"),
-    text("h3", "Latest hash"), text("pre", result.head),
-    text("p", "Save it. It lets you prove later that no recent records were removed.", "soft"));
+  show("Nothing was changed", text("p", `All ${result.records} events are exactly as they were written, and in order.`, "lead"),
+    text("h3", "Want to be extra sure?"), text("p", "Write this code down. If someone later cuts off the end of the history, the code won't match."), text("pre", result.head),
+    technical(text("p", "Checked every Ed25519 signature and the SHA-256 hash chain. The code is the hash of the latest record. In a terminal: trackrecord verify --head followed by the code.")));
 });
 for (const node of document.querySelectorAll("[data-view]")) {
   node.onclick = () => {
@@ -460,16 +602,13 @@ $("search").oninput = () => {
   }), 250);
 };
 for (const node of document.querySelectorAll("[data-attack]")) {
+  const explain = (on) => { $("cheat").textContent = on ? ATTACKS[node.dataset.attack].hint : "Send in a cheat"; };
+  node.onpointerenter = node.onfocus = () => explain(true);
+  node.onpointerleave = node.onblur = () => explain(false);
   node.onclick = () => attempt(async () => {
-    wind(null);
-    const buttons = document.querySelectorAll("[data-attack]"), label = node.textContent;
-    buttons.forEach((b) => { b.disabled = true; });
-    node.textContent = "Attacking…";
-    try {
-      const report = await (await api(`/api/attacks/${node.dataset.attack}`, {})).json();
-      await refresh();
-      showReport(label, report);
-    } finally { buttons.forEach((b) => { b.disabled = false; }); node.textContent = label; }
+    const label = node.textContent;
+    node.textContent = "Watch…";
+    try { showReport(label, await attack(node.dataset.attack)); } finally { node.textContent = label; }
   });
 }
 const fit = () => {

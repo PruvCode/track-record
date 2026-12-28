@@ -14,7 +14,7 @@ from trackrecord.ledger import BrokenLedger
 from trackrecord.network import MAX_MESSAGE_BYTES, WRITE, Network, Refused
 
 WEB = Path(__file__).parent / "web"
-PAGES = {"index.html": "text/html", "app.js": "text/javascript", "style.css": "text/css"}
+PAGES = {"index.html": "text/html", "app.js": "text/javascript", "words.js": "text/javascript", "style.css": "text/css"}
 PAGE_HEADERS = {
     "Cache-Control": "no-store", "Referrer-Policy": "no-referrer",
     "Content-Security-Policy": "default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; "

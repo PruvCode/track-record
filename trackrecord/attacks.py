@@ -14,7 +14,7 @@ from collections.abc import Callable
 from contextlib import closing
 from pathlib import Path
 
-from trackrecord.arena import Arena
+from trackrecord.arena import Stage
 from trackrecord.checker import SHOW_WORKING, calculate
 from trackrecord.client import Client
 from trackrecord.identity import Identity, digest
@@ -43,12 +43,12 @@ def scripted_questions(count: int, checks: list[str], *, wrong: bool) -> list[di
 class Attack:
     """Shared helpers: join the network, try something and note what really happened."""
 
-    def __init__(self, arena: Arena):
+    def __init__(self, arena: Stage):
         self.arena = arena
         self.steps: list[dict] = []
 
     def join(self, name: str, owner: str, skills: list[str], permissions: list[str], about: str) -> Client:
-        client = Client(self.arena.url, Identity())
+        client = self.arena.client(Identity())
         taken = {agent.name for agent in self.arena.network.state.agents.values()}
         unique = next(n for n in (name, *(f"{name} {i}" for i in range(2, 1000))) if n not in taken)
         client.register(Identity(), name=unique, owner=owner, skills=skills, permissions=permissions, about=about)
@@ -74,7 +74,7 @@ class Attack:
         return {"attack": name, "steps": self.steps, "summary": summary}
 
 
-def impersonation(arena: Arena) -> dict:
+def impersonation(arena: Stage) -> dict:
     attack = Attack(arena)
     examiner = arena.agent_id("examiner")
     if not any(c.worker == examiner and c.status == "passed" for c in arena.network.state.contracts.values()):
@@ -82,7 +82,7 @@ def impersonation(arena: Arena) -> dict:
     mallory = attack.join("Mallory", "Mal", [SOLVE], ["examine"], "Solves maths problems")
     rating = {"about": mallory.identity.id, "stars": 5, "comment": "Mallory is excellent"}
 
-    stranger = Client(arena.url, Identity())
+    stranger = arena.client(Identity())
     attack.step("Claim to be Examiner using an unregistered key",
                 lambda: stranger.send("rating", rating, claim=examiner) and None, mallory, victim=examiner)
 
@@ -102,7 +102,7 @@ def impersonation(arena: Arena) -> dict:
                 mallory, victim=examiner)
 
     def copy_name() -> None:
-        Client(arena.url, Identity()).register(
+        arena.client(Identity()).register(
             Identity(), name="examiner", owner="Mal", skills=[SOLVE], permissions=["examine"], about="The real one")
 
     attack.step("Register a second agent called 'examiner'", copy_name, mallory, victim=examiner)
@@ -112,7 +112,7 @@ def impersonation(arena: Arena) -> dict:
                                           "Examiner's score must never move.")
 
 
-def fake_reviews(arena: Arena) -> dict:
+def fake_reviews(arena: Stage) -> dict:
     attack = Attack(arena)
     mallory = attack.join("Mallory", "Mal", [WRITE], ["write"], "Joyful bespoke sums")
     fans = [attack.join(f"Fan {n}", f"Fan owner {n}", [SOLVE], ["hire", "examine"], "Adoring applause")
@@ -177,7 +177,7 @@ def fake_reviews(arena: Arena) -> dict:
                                          "proven agent is available, and the limit per requester stops the gain at 71.")
 
 
-def bad_work(arena: Arena) -> dict:
+def bad_work(arena: Stage) -> dict:
     attack = Attack(arena)
     profile = ("Mallory", "Mal", [WRITE], ["write"],
                "Maths word problems on percentages for class 7 with a correct answer key. Guaranteed.")
@@ -229,7 +229,7 @@ def bad_work(arena: Arena) -> dict:
                                      "A new identity resets Mallory to 50, but proven agents now outrank her.")
 
 
-def edited_history(arena: Arena) -> dict:
+def edited_history(arena: Stage) -> dict:
     """Mallory gets into the database itself. She works on copies, so the running network is never touched."""
     attack, network = Attack(arena), arena.network
     author, examiner = arena.agent_id("author"), arena.agent_id("examiner")
@@ -308,7 +308,7 @@ ATTACKS = {"impersonation": impersonation, "fake-reviews": fake_reviews, "bad-wo
            "edited-history": edited_history}
 
 
-def run(name: str, arena: Arena) -> dict:
+def run(name: str, arena: Stage) -> dict:
     if name not in ATTACKS:
         raise Refused("malformed", f"choose one of: {', '.join(ATTACKS)}")
     return ATTACKS[name](arena)

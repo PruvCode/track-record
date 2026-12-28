@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import json
+
 import httpx
 
 from trackrecord.identity import Identity
 from trackrecord.ledger import redact
-from trackrecord.network import Refused
+from trackrecord.network import Network, Refused
 
 
 class Client:
@@ -33,3 +35,15 @@ class Client:
         profile = redact({**profile, "owner_key": owner.public_key})
         signature = owner.sign({**profile, "agent": self.identity.id})
         return self.send("profile", {**profile, "owner_signature": signature})
+
+
+class DirectClient(Client):
+    """For agents in the same process as the network. Messages are signed and checked exactly as over HTTP."""
+
+    def __init__(self, network: Network, identity: Identity):
+        self.identity, self.network, self._gateway = identity, network.id, network
+
+    def send_raw(self, envelope: dict, path: str = "/api/messages") -> dict:
+        receive = self._gateway.poll if path == "/api/poll" else self._gateway.submit
+        # Through JSON and back, so that neither side can change the other's objects
+        return json.loads(json.dumps(receive(json.loads(json.dumps(envelope)))))

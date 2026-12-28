@@ -8,7 +8,7 @@ import secrets
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse, Response
 
 from trackrecord.ledger import BrokenLedger
 from trackrecord.network import MAX_MESSAGE_BYTES, WRITE, Network, Refused
@@ -20,6 +20,20 @@ PAGE_HEADERS = {
     "Content-Security-Policy": "default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; "
                                "connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
 }
+
+
+
+def add_pages(app: FastAPI, *, hosted: bool = False) -> None:
+    """The dashboard's own files. ``hosted`` tells the page that it is the shared website."""
+    @app.get("/")
+    @app.get("/{name}")
+    def page(name: str = "index.html") -> Response:
+        if name not in PAGES:
+            raise HTTPException(404, "not found")
+        content = (WEB / name).read_text()
+        if hosted and name == "index.html":
+            content = content.replace("<html ", "<html data-hosted ", 1)
+        return Response(content, media_type=PAGES[name], headers=PAGE_HEADERS)
 
 
 def create_app(network: Network, token: str, attack=None, model: str = "") -> FastAPI:
@@ -49,12 +63,7 @@ def create_app(network: Network, token: str, attack=None, model: str = "") -> Fa
     def broken(_request: Request, error: BrokenLedger) -> JSONResponse:
         return JSONResponse({"code": "broken-ledger", "reason": str(error)}, 500)
 
-    @app.get("/")
-    @app.get("/{name}")
-    def page(name: str = "index.html") -> FileResponse:
-        if name not in PAGES:
-            raise HTTPException(404, "not found")
-        return FileResponse(WEB / name, media_type=PAGES[name], headers=PAGE_HEADERS)
+    add_pages(app)
 
     @app.get("/api/network")
     def identity() -> dict:

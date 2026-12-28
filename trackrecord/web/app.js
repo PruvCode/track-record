@@ -26,12 +26,39 @@ function button(label, onclick, className = "button") {
 const text = (tag, textContent, className = "") => el(tag, { textContent, className });
 const recordAt = (seq) => records.find((record) => record.seq === seq);
 
-async function api(path, body) {
-  const response = await fetch(path, {
+// On the shared website, every visitor has a network of their own. This browser keeps it, sealed so that it
+// can't be read or edited here, and sends it along with each request. One request at a time, so none is lost.
+const hosted = "hosted" in document.documentElement.dataset;
+let room = null, queue = Promise.resolve();
+try { room = localStorage.getItem("room"); } catch { /* private browsing */ }
+
+function keepRoom(next) {
+  room = next;
+  try { if (next) localStorage.setItem("room", next); else localStorage.removeItem("room"); } catch { /* kept until the page closes */ }
+}
+
+async function visit(path, body) {
+  const response = await fetch("/api/room", {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ path, body, room }),
+  });
+  if (response.status === 410) { keepRoom(null); location.reload(); }
+  if (!response.ok) return response;
+  const reply = await response.json();
+  if (reply.room) keepRoom(reply.room);
+  return new Response(reply.body, { status: reply.status, headers: { "Content-Type": reply.type } });
+}
+
+function send(path, body) {
+  if (hosted) return queue = queue.catch(() => {}).then(() => visit(path, body));
+  return fetch(path, {
     method: body === undefined ? "GET" : "POST",
     headers: { "X-Operator-Token": token },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
+}
+
+async function api(path, body) {
+  const response = await send(path, body);
   if (!response.ok) {
     const error = await response.json().catch(() => ({}));
     throw new Error(error.reason || error.detail || "The network did not answer.");
@@ -583,7 +610,7 @@ $("verify").onclick = () => attempt(async () => {
   const result = await (await api("/api/verify")).json();
   show("Nothing was changed", text("p", `All ${result.records} events are exactly as they were written, and in order.`, "lead"),
     text("h3", "Want to be extra sure?"), text("p", "Write this code down. If someone later cuts off the end of the history, the code won't match."), text("pre", result.head),
-    technical(text("p", "Checked every Ed25519 signature and the SHA-256 hash chain. The code is the hash of the latest record. In a terminal: trackrecord verify --head followed by the code.")));
+    technical(text("p", "Checked every Ed25519 signature and the SHA-256 hash chain. The code is the hash of the latest record." + (hosted ? "" : " In a terminal: trackrecord verify --head followed by the code."))));
 });
 for (const node of document.querySelectorAll("[data-view]")) {
   node.onclick = () => {
@@ -618,10 +645,23 @@ const fit = () => {
 };
 for (const node of [document.querySelector(".record"), $("names")]) new ResizeObserver(fit).observe(node);
 
+if (hosted) {
+  $("goal").readOnly = true;
+  $("goal-label").textContent = "Give the agents a job (this website has one ready)";
+  $("hosted-note").hidden = $("start-over").hidden = false;
+  $("start-over").onclick = () => { keepRoom(null); location.reload(); };
+}
+
 let offline = false;
 async function loop() {
-  try { await refresh(); if (offline) say(""); offline = false; }
-  catch (error) { offline = true; say(error.message === "Failed to fetch" ? "The network is not running. Start it again with trackrecord serve." : error.message); }
-  setTimeout(loop, 700);
+  // On the shared website the agents only work while someone is watching, and nothing changes when they are idle
+  const idle = hosted && state && !offline && (state.network_stopped || !state.tasks.some((task) => task.status === "open" && !task.stopped));
+  try { if (!idle) await refresh(); if (offline) say(""); offline = false; }
+  catch (error) {
+    offline = true;
+    const unreachable = hosted ? "The website did not answer. Check your internet connection." : "The network is not running. Start it again with trackrecord serve.";
+    say(error instanceof TypeError ? unreachable : error.message);
+  }
+  setTimeout(loop, hosted && offline ? 3000 : 700);
 }
 loop();

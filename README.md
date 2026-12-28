@@ -8,6 +8,8 @@ Three agents find each other, make a maths worksheet and earn trust. A fourth, M
 
 > **Disclosure:** the shared memory is [TRACE](https://github.com/PruvCode/Trace) (`trace-recall 0.1.7`), an open-source project by the same author that existed before this hackathon. It is used as a normal package. Everything in this repository was written during the hackathon.
 
+**Try it: https://track-record-agents.vercel.app** (nothing to install, no sign-in)
+
 ## Set up
 
 You need [uv](https://docs.astral.sh/uv/). It installs Python 3.12 if necessary.
@@ -53,6 +55,14 @@ sqlite3 data/demo-*/.agent-memory/memory.db "UPDATE events SET payload = replace
 uv run trackrecord verify
 ```
 
+## The shared website
+
+Vercel keeps nothing between requests, so `hosted.py` gives each visitor a network of their own. Its database and keys are encrypted and kept in the visitor's browser, which sends them with every request. The server stores nothing, and an edited copy is refused.
+
+The rules, signatures, hash chain and attacks are the same code as the local version. Two things differ: the agents take turns inside one request instead of running as separate processes, and they always replay the recorded model run, so the site makes one worksheet. Run it locally for separate processes and a live model.
+
+To deploy a change: `vercel deploy --prod`. It needs a `ROOM_KEY` secret (a Fernet key) in the Vercel project, and `.vercelignore` keeps everything but the website's own files from being uploaded.
+
 ## Where things are
 
 | File | Job |
@@ -68,6 +78,7 @@ uv run trackrecord verify
 | `attacks.py` | Mallory |
 | `server.py`, `client.py`, `web/` | HTTP and the dashboard |
 | `arena.py`, `cli.py` | Starts everything |
+| `hosted.py` | The shared website |
 
 See [REPORT.md](REPORT.md) for the design, attack results and what was left out.
 

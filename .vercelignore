@@ -1,0 +1,8 @@
+# Upload only what the website needs. Everything else, including data/ and its keys, stays here
+/*
+!/trackrecord
+!/pyproject.toml
+!/uv.lock
+!/README.md
+!/vercel.json
+__pycache__

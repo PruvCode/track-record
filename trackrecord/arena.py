@@ -37,50 +37,26 @@ CAST = {
 }
 
 
-class Arena:
-    def __init__(self, root: Path, brain: str, port: int = 0, attack=None, pace: float = 0):
-        self.root, self.brain, self.pace = root, brain, pace
-        self.network = Network(root)
-        self.token = secrets.token_urlsafe(24)
-        self._socket = socket.socket()
-        self._socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-        self._socket.bind(("127.0.0.1", port))
-        self.url = f"http://127.0.0.1:{self._socket.getsockname()[1]}"
-        self.dashboard = f"{self.url}/#{self.token}"
-        run_attack = (lambda name: attack(name, self)) if attack else None
-        app = create_app(self.network, self.token, run_attack, make_brain(brain).label)
-        self._server = uvicorn.Server(uvicorn.Config(app, log_level="warning"))
-        self._thread = threading.Thread(target=self._server.run, args=([self._socket],), daemon=True)
-        self._agents: list[subprocess.Popen] = []
-        self.on_wait = lambda: None  # lets the command line print progress
+class Stage:
+    """A network and its three honest agents. Subclasses decide how messages travel and when the agents work."""
 
-    def __enter__(self) -> Self:
-        self._thread.start()
-        while not self._server.started:
-            if not self._thread.is_alive():
-                raise RuntimeError("the gateway did not start")
-            time.sleep(0.02)
+    def __init__(self, root: Path):
+        self.root, self.network = root, Network(root)
+
+    def client(self, identity: Identity) -> Client:
+        raise NotImplementedError
+
+    def wait(self, condition, timeout: float) -> None:
+        raise NotImplementedError
+
+    def enrol(self) -> None:
+        """Register the honest agents that have not joined yet."""
         for role, (_type, profile) in CAST.items():
-            client = Client(self.url, self.key(role))
+            client = self.client(self.key(role))
             if client.identity.id not in self.network.state.agents:
                 client.register(self.key(f"owner-{role}"), **profile)
                 if role == "planner":
                     self.network.command("approve", {"agent": client.identity.id})
-        self._agents = [
-            subprocess.Popen([sys.executable, "-m", "trackrecord.cli", "agent", role, "--url", self.url,
-                              "--key", str(self._key_path(role)), "--brain", self.brain,
-                              "--pace", str(self.pace)])
-            for role in CAST
-        ]
-        return self
-
-    def __exit__(self, *_error) -> None:
-        for process in self._agents:
-            process.terminate()
-        for process in self._agents:
-            process.wait(10)
-        self._server.should_exit = True
-        self._thread.join(10)
 
     def _key_path(self, name: str) -> Path:
         return self.root / "keys" / f"{name}.key"
@@ -100,6 +76,52 @@ class Arena:
         task = self.network.command("goal", {"text": text})["task"]
         self.wait(lambda: self.network.state.tasks[task].status != "open", timeout)
         return task
+
+
+class Arena(Stage):
+    """Runs on this computer: a gateway over HTTP, and each agent in its own process."""
+
+    def __init__(self, root: Path, brain: str, port: int = 0, attack=None, pace: float = 0):
+        super().__init__(root)
+        self.brain, self.pace = brain, pace
+        self.token = secrets.token_urlsafe(24)
+        self._socket = socket.socket()
+        self._socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        self._socket.bind(("127.0.0.1", port))
+        self.url = f"http://127.0.0.1:{self._socket.getsockname()[1]}"
+        self.dashboard = f"{self.url}/#{self.token}"
+        run_attack = (lambda name: attack(name, self)) if attack else None
+        app = create_app(self.network, self.token, run_attack, make_brain(brain).label)
+        self._server = uvicorn.Server(uvicorn.Config(app, log_level="warning"))
+        self._thread = threading.Thread(target=self._server.run, args=([self._socket],), daemon=True)
+        self._agents: list[subprocess.Popen] = []
+        self.on_wait = lambda: None  # lets the command line print progress
+
+    def __enter__(self) -> Self:
+        self._thread.start()
+        while not self._server.started:
+            if not self._thread.is_alive():
+                raise RuntimeError("the gateway did not start")
+            time.sleep(0.02)
+        self.enrol()
+        self._agents = [
+            subprocess.Popen([sys.executable, "-m", "trackrecord.cli", "agent", role, "--url", self.url,
+                              "--key", str(self._key_path(role)), "--brain", self.brain,
+                              "--pace", str(self.pace)])
+            for role in CAST
+        ]
+        return self
+
+    def __exit__(self, *_error) -> None:
+        for process in self._agents:
+            process.terminate()
+        for process in self._agents:
+            process.wait(10)
+        self._server.should_exit = True
+        self._thread.join(10)
+
+    def client(self, identity: Identity) -> Client:
+        return Client(self.url, identity)
 
     def wait(self, condition, timeout: float) -> None:
         deadline = time.monotonic() + timeout

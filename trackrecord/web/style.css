@@ -116,6 +116,7 @@ html,body,header{transition:background-color .35s}
 #actions .start::before{content:"";border:solid transparent;border-width:17px 0 17px 28px;border-left-color:currentColor}
 #actions,#controls{left:0;right:0;bottom:0;padding:14px var(--edge) clamp(14px,2.2vh,24px);background:var(--disc)}
 #actions:empty{display:none}
+#actions:has(.start){background:none}
 #controls .button{height:56px;background:transparent;color:var(--arc)}
 #controls .main{min-width:150px;text-align:center;font-size:22px;background:var(--arc);color:var(--disc)}
 #controls .button:hover:enabled{background:#ffc400;color:#000}

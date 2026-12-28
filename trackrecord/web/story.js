@@ -160,6 +160,7 @@ function carryOn() {
 }
 async function tellStory(from = 0) {
   if (!state) return;
+  if (presenting) present(false);  // one set of buttons at a time
   skipAhead();
   await caughtUp();
   if (document.documentElement.dataset.view !== "home") go("home");

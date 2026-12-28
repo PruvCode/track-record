@@ -73,6 +73,7 @@ function present(on) {
   presenting = on;
   document.documentElement.classList.toggle("presenting", on);
   $("presenter").hidden = !on;
+  if (state) drawHome();
   if (on) playScene(scene);
   else { rememberScene(null); scene = 0; }
 }

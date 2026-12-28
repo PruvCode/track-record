@@ -287,8 +287,8 @@ function story() {
   if (attacking) return { title: "Mallory is up to something…", actions: [] };
   if (acting || working()) return { title: "They're working on it…", actions: [] };
   if (finished) return finished;
-  if (!state.tasks.length) return { title: "AI agents that remember who\u00a0cheated.", actions: [{ label: "Watch", play: true, go: () => tellStory() }] };
-  return { title: "What should happen next?", actions: [makeWorksheet, cheat, { label: "Watch the story", quiet: true, go: () => tellStory() }] };
+  if (!state.tasks.length) return { title: "AI agents that remember who\u00a0cheated.", actions: presenting ? [] : [{ label: "Watch", play: true, go: () => tellStory() }] };
+  return { title: "What should happen next?", actions: presenting ? [] : [makeWorksheet, cheat, { label: "Watch the story", quiet: true, go: () => tellStory() }] };
 }
 
 function drawHome() {
@@ -665,5 +665,7 @@ async function loop() {
   }
   setTimeout(loop, hosted && offline ? 3000 : 700);
 }
+// A new link opened in the same tab only changes the end of the address, which browsers don't load again
+addEventListener("hashchange", () => { rememberScene(null); location.reload(); });
 go(pageInAddress(), true);
 addEventListener("DOMContentLoaded", loop);  // once every script is here

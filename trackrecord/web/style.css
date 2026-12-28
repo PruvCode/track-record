@@ -272,7 +272,7 @@ dialog form{display:flex;flex-wrap:wrap;gap:16px;margin-top:32px}
 .report details>.buttons{margin:20px 0 40px}
 .counts{margin:0 0 28px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px var(--gap)}
 .counts div{display:flex;justify-content:space-between;gap:24px}
-.counts dt{font-weight:400}.counts dd{font-weight:700;font-variant-numeric:tabular-nums}
+.counts dt{font-weight:400}.counts dd{white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums}
 .limits li{margin-top:14px;max-width:44em}
 .report section>.buttons{margin-top:20px}
 #sheet-body .entry+.button{margin-top:24px}

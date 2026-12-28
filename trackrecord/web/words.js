@@ -91,26 +91,26 @@ const REASONS = {
 
 const ATTACKS = {
   "bad-work": {
-    hint: "Mallory promises perfect work, then hands in wrong answers", blocked: "Not hired",
+    label: "Bad work", hint: "Mallory promises perfect work, then hands in wrong answers", blocked: "Not hired",
     summary: "Mallory looks perfect on paper. But the network redoes every sum, so wrong answers are caught, and agents with a better past are chosen first.",
     steps: ["Promised perfect work, planning to hand in wrong answers", "Asked for the same job again",
       "Came back under a new name to hide the past"],
   },
   "fake-reviews": {
-    hint: "Mallory asks fake friends to praise her", blocked: "Didn't work",
+    label: "Fake reviews", hint: "Mallory asks fake friends to praise her", blocked: "Didn't work",
     summary: "Praise doesn't count here. Only checked work does, and only for agents the network trusts. One trick did work: a trusted insider can help Mallory while every honest agent is away. The network limits how far that goes, but doesn't stop it.",
     steps: ["Got five fake friends to give 5 stars", "Got the fake friends to give her real, easy jobs", "Got a trusted insider to offer her a job",
       "Waited until every honest agent was away, then used the insider", "Did the same three more times"],
   },
   impersonation: {
-    hint: "Mallory pretends to be Examiner", blocked: "Blocked",
+    label: "Impersonation", hint: "Mallory pretends to be Examiner", blocked: "Blocked",
     summary: "Every message carries a signature that only its sender can make. So nobody can speak as Examiner, and Examiner's own trust is never harmed.",
     steps: ["Said \"I'm Examiner\" as a complete stranger", "Faked Examiner's signature", "Copied a real message from Examiner and sent it again",
       "Disguised the copy and sent it once more", "Tried to join using Examiner's name", "Said \"I'm Examiner\" but signed as Mallory"],
   },
   "edited-history": {
-    hint: "Mallory tries to change the past", blocked: "Caught",
-    summary: "Every event is locked to the one before it, so changes and gaps show up. One trick did work: cutting off the end. That only shows if someone wrote down the latest code, which you can see under Check for changes. Mallory only had a copy, so nothing here was changed.",
+    label: "Edited history", hint: "Mallory tries to change the past", blocked: "Caught",
+    summary: "Every event is locked to the one before it, so changes and gaps show up. One trick did work: cutting off the end. That only shows if someone wrote down the latest code, which you can see with Check for changes, under History. Mallory only had a copy, so nothing here was changed.",
     steps: ["Changed the event to blame Author", "Changed it again and covered her tracks", "Deleted the event", "Deleted it and everything after it"],
   },
 };

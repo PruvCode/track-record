@@ -7,7 +7,7 @@ In Swiss design, size shows what matters most. Here the network decides what mat
 - **Names.** Each agent's name is as big as its score. When Mallory cheats, her name shrinks on screen.
 - **The record.** The whole history is one disc, after Josef Müller-Brockmann's concert posters of thick arcs. Each ring is an agent, each arc is a job, and the needle is the latest event. A ring gets thicker as its agent earns trust. A thin line across the rings shows who hired whom.
 - **Going back.** The end of the needle is a handle. Drag it and the names, rings and story return to that moment. This also shows how the system works: scores are never stored, so any past score can be worked out again.
-- **The label.** The centre of the disc is TRACE, the shared memory, with its record count and the button that checks it.
+- **The label.** The centre of the disc counts the events in TRACE, the shared memory, and opens the history.
 - **Stop.** Stopping the network turns the whole page red, so nobody can miss it.
 
 The rest is quiet so these can be loud. The look follows Swiss design (the International Typographic Style), and things are grouped by Gestalt principles. Below are the habits that make a site look AI-generated, how our first version measured up, and the rules we follow.
@@ -43,27 +43,37 @@ An automated check of 1,590 projects launched on Hacker News found four or more 
 | Check history sat beside Stop everything, though unrelated | Each control sits with the thing it affects |
 | The goal was cut off in its box | The goal is shown in full |
 
+## One thing at a time
+
+The version before this one put everything on the first screen: the names, the record, a key, a job form, four attacks and the controls. That was 20 things to click, above nearly five screens of jobs, history and definitions. Each part was readable, but a visitor couldn't tell what mattered.
+
+- **Four pages, one disc.** Home, Agents, History and Help each do one job. The disc stays in place on the first three, so moving between them never feels like leaving.
+- **Home is one sentence.** It says what is happening now, or what this is when nothing is. Under it are at most two actions, chosen for that moment: make a worksheet, open it, send in a cheat, let the agents work again.
+- **Choices appear when they are needed.** The four attacks are behind **Send in a cheat**, each with a line saying what it does. Stopping one agent is on that agent's page.
+- **Jobs and history are one list.** Each job is a line that opens. Only the newest starts open.
+- **Space separates things.** There are no lines or boxes to do it, so the gaps are large, and largest between things that aren't related.
+
 ## Two readers
 
 A teacher and an engineer should both understand the same screen.
 
-- **Say what to look at.** The first visit starts a six-step guide. It shows one thing at a time and fades the rest, and it uses what really happened on this network, not a mock-up.
+- **Say what to look at.** A first visit offers a six-step guide. It uses what really happened on this network, not a mock-up.
 - **Plain words first.** The network writes exact records, such as "Best match is Author (score 71, profile match 31%)". The page says "Author was the best choice to write the questions, with a trust score of 71". `web/words.js` holds this wording, and a test fails if a new kind of record has none.
 - **Technical details second.** The exact record, calculation and signature are one click away on every detail page.
-- **Always say what is happening.** While agents work, the headline reports each step. When they finish, it says so and offers the worksheet.
+- **Always say what is happening.** While agents work, the headline reports each step. Playing back the past stops on each event that matters, for long enough to read it.
 - **Every name has a job title and a score**, so nobody has to guess who Planner is.
 
 ## Rules
 
-1. **Hierarchy.** Names and the record come first. The controls come next, in one black bar. Tasks and history sit below.
-2. **Type.** Helvetica in two weights. Text is 15 pixels, or 22 when it matters more, such as a verdict in the history. Finished steps of a task are set large and fill in as the work moves on.
+1. **Hierarchy.** One headline and the record come first, then one line of explanation, then the actions. **Stop everything** is in the same corner on every page.
+2. **Type.** Helvetica in two weights. Headlines are about three times the size of the text under them. Text is 17 pixels, and nothing people need to read is below 14.
 3. **Alignment.** Text starts at the left with an uneven right edge. Only the label at the centre of the disc is centred.
-4. **Proximity.** Each control sits with what it affects: Stop beside each name, Check for changes on the record it checks.
-5. **Similarity.** A solid box does something. Red stops everything. Underlined text opens something.
-6. **Common region.** Only the control bar and the disc have a background. Nothing else is boxed.
+4. **Proximity.** Each control sits with what it affects: stopping an agent on its page, Check for changes on the history it checks.
+5. **Similarity.** A black box is the suggested next step, and a grey one is the alternative. Red stops everything. Underlined text opens something.
+6. **Common region.** Only buttons and the disc have a background. Nothing else is boxed.
 7. **Colour.** Red always means failed, cheated or stopped, and words say so too.
 8. **Motion.** Things move only when the data does: names change size and the needle turns. Playing the history only starts when someone asks. People who ask for reduced motion get none.
-9. **Focus.** Point at a name and the other rings fade. Details open over the names, so the record stays in view.
+9. **Focus.** Point at a name and the other rings fade. Details open over the words, so the record stays in view.
 
 ## Sources
 

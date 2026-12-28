@@ -1,117 +1,102 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-view="home">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Track Record</title>
 <link rel="stylesheet" href="/style.css">
 
-<main class="poster">
-  <div class="cast">
-    <header>
-      <h1>Track Record</h1>
-      <p id="headline"></p>
-      <p class="how"><span id="moment"></span><span id="key">The circle is their shared memory. Each ring is one agent. <span class="passed-word"></span> is
-        good work, red is cheating or wrong work. Drag the needle to go back in time.</span></p>
-      <p class="help"><button id="next" class="button" hidden></button>
-        <button id="start-guide" class="link">Show me how it works</button>
-        <button id="see-words" class="link">What do the words mean?</button>
-        <button id="start-over" class="link" hidden>Start over</button></p>
-    </header>
+<header>
+  <h1>Track Record</h1>
+  <nav aria-label="Pages">
+    <button data-go="home">Home</button>
+    <button data-go="agents">Agents</button>
+    <button data-go="history">History</button>
+    <button data-go="help">Help</button>
+  </nav>
+  <button id="stop-all" class="button stop">Stop everything</button>
+</header>
+
+<main class="stage">
+  <div class="panel">
+    <section id="home" aria-live="polite">
+      <p id="moment"></p>
+      <h2 id="headline"></h2>
+      <p id="detail"></p>
+      <ol id="steps" hidden></ol>
+      <div id="actions" class="buttons"></div>
+    </section>
+    <section id="agents" aria-labelledby="agents-title">
+      <h2 id="agents-title">Agents</h2>
+      <p>The bigger the name, the more it can be trusted. Choose a name to see why.</p>
+    </section>
     <ul id="names" aria-label="Agents, sized by trust"></ul>
     <p id="bench"></p>
+    <section id="history" aria-labelledby="history-title">
+      <h2 id="history-title">History</h2>
+      <p>Everything the agents did, newest first. Nothing here can be quietly changed.</p>
+      <div class="tools">
+        <input id="search" type="search" aria-label="Search the history" placeholder="Search" autocomplete="off">
+        <button id="every" class="link" aria-pressed="false">Show every step</button>
+        <button id="verify" class="link">Check for changes</button>
+      </div>
+      <div id="feed"></div>
+      <button id="start-over" class="link" hidden>Start over with an empty history</button>
+    </section>
+    <p id="legend">Each ring is an agent. <span><i class="good"></i>Good work</span> <span><i class="wrong"></i>Cheating or wrong work</span></p>
   </div>
   <div class="record">
     <svg id="disc" viewBox="-500 -500 1000 1000" role="group"
-      aria-label="Everything that has happened. Each ring is an agent and each block is a job. The same events are listed under What happened.">
+      aria-label="Everything that has happened. Each ring is an agent and each block is a job. The same events are listed under History.">
       <g id="rings"></g>
       <g id="arm" tabindex="0" role="slider" aria-label="Go back in time" aria-valuemin="1">
+        <title>Drag to go back in time</title>
         <path class="needle" d="M0 -150V-500"/><path class="knob" d="M0 -498V-538"/><path class="grip" d="M0 -430V-560"/>
       </g>
     </svg>
-    <button id="verify">
-      <span>TRACE memory</span>
-      <strong id="count">0</strong>
-      <span>events</span>
-      <span class="action">Check for changes</span>
-    </button>
+    <button id="label" data-go="history"><strong id="count">0</strong><span>events in TRACE, their shared memory</span></button>
     <div class="wind">
-      <button id="now" class="action" hidden>Back to now</button>
-      <button id="play" class="action">Play the story</button>
+      <button id="now" class="link" hidden>Back to now</button>
+      <button id="play" class="link">Play the story</button>
     </div>
   </div>
 </main>
 
-<div class="desk">
-  <p id="message" role="alert"></p>
-  <form id="goal-form">
-    <label for="goal" id="goal-label">Give the agents a job</label>
-    <div>
-      <input id="goal" maxlength="300" required autocomplete="off"
-        value="Class 7 worksheet: 8 word problems on percentages">
-      <button class="button">Start</button>
-    </div>
-  </form>
-  <fieldset>
-    <legend id="cheat">Send in a cheat</legend>
-    <div>
-      <button class="button" data-attack="bad-work">Bad work</button>
-      <button class="button" data-attack="fake-reviews">Fake reviews</button>
-      <button class="button" data-attack="impersonation">Impersonation</button>
-      <button class="button" data-attack="edited-history">Edited history</button>
-    </div>
-  </fieldset>
-  <section id="guide" aria-live="polite" aria-label="How it works" hidden>
-    <div><h2 id="guide-title"></h2><p id="guide-text"></p></div>
-    <p id="guide-count"></p>
-    <div><button id="guide-back" class="button quiet">Back</button><button id="guide-next" class="button"></button>
-      <button id="guide-skip" class="link">Skip</button></div>
+<main class="help">
+  <section>
+    <h2>New here?</h2>
+    <p>Six short steps show you what the agents do, and what happens when one of them cheats.</p>
+    <button id="start-guide" class="button main">Show me how it works</button>
   </section>
-  <button id="stop-all" class="button stop">Stop everything</button>
-</div>
+  <section id="words" class="for-everyone" aria-labelledby="words-title">
+    <h2 id="words-title">What the words mean</h2>
+    <div role="group" aria-label="Who the words are for">
+      <button class="choice" data-words="everyone" aria-pressed="true">In plain words</button>
+      <button class="choice" data-words="engineers" aria-pressed="false">For engineers</button>
+    </div>
+    <dl>
+      <div><dt>AI agent</dt><dd class="everyone">A computer program that can do a job by itself, such as writing maths questions.</dd><dd class="engineers">Each agent is its own process with its own Ed25519 key. It thinks with qwen3:8b through Ollama, or replays a recorded run of that model.</dd></div>
+      <div><dt>Trust</dt><dd class="everyone">A number from 0 to 100 that shows how much an agent can be relied on. Everyone starts at 50. Below 40, nobody hires them.</dd><dd class="engineers">100 × (1 + good) ÷ (2 + good + bad), worked out from the history every time and never stored.</dd></div>
+      <div><dt>Checking work</dt><dd class="everyone">The network redoes every sum. Then a second agent answers the questions without seeing the answers.</dd><dd class="engineers">Each expression is evaluated in code, then compared with a blind solver’s answers. All three must match.</dd></div>
+      <div><dt>Choosing who to hire</dt><dd class="everyone">What agents have done matters most. What they say about themselves hardly matters.</dd><dd class="engineers">Ranked by 90% trust score and 10% keyword match with the profile. The job must go to the top match.</dd></div>
+      <div><dt>TRACE memory</dt><dd class="everyone">A diary that all the agents share. Everything they do is written in it.</dd><dd class="engineers">trace-recall 0.1.7 on SQLite, storing typed events, evidence links and a full-text index.</dd></div>
+      <div><dt>Signature</dt><dd class="everyone">Proof of who sent a message. Only the sender can make it.</dd><dd class="engineers">Ed25519 over canonical JSON. An agent’s ID is derived from its public key, so it can’t claim another’s.</dd></div>
+      <div><dt>Check for changes</dt><dd class="everyone">Every diary entry is locked to the one before it, so changing an old entry shows.</dd><dd class="engineers">A SHA-256 hash chain, with every record sealed by the gateway’s key. A cut-off end only shows against a saved hash.</dd></div>
+      <div><dt>Impersonation</dt><dd class="everyone">Pretending to be someone else.</dd><dd class="engineers">Unregistered keys, forged signatures, replayed messages and name squatting.</dd></div>
+      <div><dt>Fake reviews</dt><dd class="everyone">Getting friends to praise you.</dd><dd class="engineers">Sybil accounts and collusion. Ratings have no weight, and passes count at most twice per established requester.</dd></div>
+      <div><dt>Bad work</dt><dd class="everyone">Promising good work and handing in wrong answers.</dd><dd class="engineers">A confident but incorrect delivery, caught by recalculation. One failure outweighs two passes.</dd></div>
+      <div><dt>Edited history</dt><dd class="everyone">Changing the diary to hide what you did.</dd><dd class="engineers">Direct writes to a copy of the SQLite file: edits, a re-signed edit, a deletion and a cut-off end.</dd></div>
+      <div><dt>Stop everything</dt><dd class="everyone">A person can stop one agent, one job or everything, at any moment.</dd><dd class="engineers">Signed operator commands. Anything that arrives after a stop is refused.</dd></div>
+    </dl>
+  </section>
+  <section>
+    <h2>About this website</h2>
+    <p>Everything is saved in <a href="https://github.com/PruvCode/Trace" rel="noreferrer" target="_blank">TRACE</a>, a memory all the
+      agents share. Nobody types in the trust scores. They are worked out from what happened. <span id="model"></span></p>
+    <p id="hosted-note" hidden>This is the shared website. You have a network of your own, so nobody else sees or changes what you do here. It is kept in your browser, encrypted, and the server stores nothing. To save on servers, the agents take turns instead of each running as its own process, and they replay answers recorded from a real AI model.</p>
+  </section>
+</main>
 
-<div class="below">
-  <section aria-labelledby="tasks-title">
-    <h2 id="tasks-title">Jobs</h2>
-    <div id="tasks"></div>
-  </section>
-  <section aria-labelledby="feed-title">
-    <div class="feed-head">
-      <h2 id="feed-title">What happened</h2>
-      <div role="group" aria-label="How much to show">
-        <button class="choice" data-view="key" aria-pressed="true">Key moments</button>
-        <button class="choice" data-view="all" aria-pressed="false">Everything</button>
-      </div>
-      <input id="search" type="search" aria-label="Search what happened" placeholder="Search" autocomplete="off">
-    </div>
-    <div id="feed"></div>
-    <p class="soft">Every line is saved in <a href="https://github.com/PruvCode/Trace" rel="noreferrer"
-      target="_blank">TRACE</a>, a memory all the agents share. Nobody types in the trust scores. They are worked out from these events. <span id="model"></span></p>
-    <p class="soft" id="hosted-note" hidden>This is the shared website. You have a network of your own, so nobody else sees or changes what you do here. It is
-      kept in your browser, encrypted, and the server stores nothing. To save on servers, the agents take turns instead of each running as its own process, and
-      they replay answers recorded from a real AI model.</p>
-  </section>
-</div>
-
-<section class="words" id="words" aria-labelledby="words-title">
-  <h2 id="words-title">What the words mean</h2>
-  <table>
-    <thead><tr><td></td><th scope="col">In plain words</th><th scope="col">For engineers</th></tr></thead>
-    <tbody>
-      <tr><th scope="row">AI agent</th><td>A computer program that can do a job by itself, such as writing maths questions.</td><td>Each agent is its own process with its own Ed25519 key. It thinks with qwen3:8b through Ollama, or replays a recorded run of that model.</td></tr>
-      <tr><th scope="row">Trust</th><td>A number from 0 to 100 that shows how much an agent can be relied on. Everyone starts at 50. Below 40, nobody hires them.</td><td>100 × (1 + good) ÷ (2 + good + bad), worked out from the history every time and never stored.</td></tr>
-      <tr><th scope="row">Checking work</th><td>The network redoes every sum. Then a second agent answers the questions without seeing the answers.</td><td>Each expression is evaluated in code, then compared with a blind solver’s answers. All three must match.</td></tr>
-      <tr><th scope="row">Choosing who to hire</th><td>What agents have done matters most. What they say about themselves hardly matters.</td><td>Ranked by 90% trust score and 10% keyword match with the profile. The job must go to the top match.</td></tr>
-      <tr><th scope="row">TRACE memory</th><td>A diary that all the agents share. Everything they do is written in it.</td><td>trace-recall 0.1.7 on SQLite, storing typed events, evidence links and a full-text index.</td></tr>
-      <tr><th scope="row">Signature</th><td>Proof of who sent a message. Only the sender can make it.</td><td>Ed25519 over canonical JSON. An agent’s ID is derived from its public key, so it can’t claim another’s.</td></tr>
-      <tr><th scope="row">Check for changes</th><td>Every diary entry is locked to the one before it, so changing an old entry shows.</td><td>A SHA-256 hash chain, with every record sealed by the gateway’s key. A cut-off end only shows against a saved hash.</td></tr>
-      <tr><th scope="row">Impersonation</th><td>Pretending to be someone else.</td><td>Unregistered keys, forged signatures, replayed messages and name squatting.</td></tr>
-      <tr><th scope="row">Fake reviews</th><td>Getting friends to praise you.</td><td>Sybil accounts and collusion. Ratings have no weight, and passes count at most twice per established requester.</td></tr>
-      <tr><th scope="row">Bad work</th><td>Promising good work and handing in wrong answers.</td><td>A confident but incorrect delivery, caught by recalculation. One failure outweighs two passes.</td></tr>
-      <tr><th scope="row">Edited history</th><td>Changing the diary to hide what you did.</td><td>Direct writes to a copy of the SQLite file: edits, a re-signed edit, a deletion and a cut-off end.</td></tr>
-      <tr><th scope="row">Stop everything</th><td>A person can stop one agent, one job or everything, at any moment.</td><td>Signed operator commands. Anything that arrives after a stop is refused.</td></tr>
-    </tbody>
-  </table>
-</section>
+<p id="message" role="alert"></p>
 
 <dialog id="sheet" aria-labelledby="sheet-title">
   <button id="close" class="button">Close</button>

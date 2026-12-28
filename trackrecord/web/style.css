@@ -63,7 +63,8 @@ nav [aria-current=page]{text-decoration:underline;text-decoration-thickness:3px;
 html:not([data-view=agents]) #agents,html:not([data-view=history]) #history,html:not([data-view=agents]) :is(#names,#bench){display:none}
 /* Opening a detail from the stage swaps the stage for the record, so there is one thing to look at */
 html:not([data-view=home]) .show,[data-view=home].reading .show,[data-view=home]:not(.reading) .stage{display:none}
-main{animation:arrive .35s ease-out}
+/* The first screen is there at once. Only the other pages fade in */
+main:not(.show){animation:arrive .35s ease-out}
 @keyframes arrive{from{opacity:0}}
 
 /* The stage. The page itself changes colour: red for cheating, and lights out while TRACE remembers */

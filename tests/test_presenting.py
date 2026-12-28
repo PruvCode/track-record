@@ -67,8 +67,8 @@ def test_other_models_need_the_live_model_an_agent_and_an_installed_model(monkey
 
 def test_demo_mode_never_opens_an_old_history(monkeypatch):
     opened = []
-    monkeypatch.setattr(cli, "Arena", lambda data, *a, **k: opened.append((data.name, k["demo"])) or (_ for _ in ()).throw(SystemExit))
+    monkeypatch.setattr(cli, "Arena", lambda data, *a, **k: opened.append((data.name, k["pace"])) or (_ for _ in ()).throw(SystemExit))
     for demo in (True, False):
         with pytest.raises(SystemExit):
             cli.serve(argparse.Namespace(data=None, demo_mode=demo, brain="recorded", port=0, pace=0, experiment=[], model=[]))
-    assert opened[0][0].startswith("show-") and opened[1] == ("live", False)
+    assert opened[0][0].startswith("show-") and opened[0][1] > 0 and opened[1] == ("live", 0)

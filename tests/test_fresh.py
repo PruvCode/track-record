@@ -12,7 +12,7 @@ from trackrecord.arena import Arena
 
 @pytest.fixture
 def arena(tmp_path):
-    with Arena(tmp_path / "first", "recorded", attack=attacks.run, demo=True) as arena:
+    with Arena(tmp_path / "first", "recorded", attack=attacks.run) as arena:
         yield arena
 
 
@@ -64,8 +64,7 @@ def test_a_failed_swap_keeps_the_old_network_running(arena, monkeypatch):
     arena.run_goal(attacks.GOAL, timeout=60)
 
 
-def test_demo_mode_is_marked_on_the_page_and_changes_nothing_else(arena):
-    assert "<html data-demo " in httpx.get(arena.url).text
+def test_a_new_network_has_no_experiments_and_only_the_operator_can_replace_it(arena):
     state = call(arena, "/api/state").json()
     assert state["experiments"] == [] and state["model"].startswith("recorded")
     assert httpx.post(f"{arena.url}/api/fresh").status_code == 401

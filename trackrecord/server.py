@@ -29,23 +29,20 @@ PAGE_HEADERS = {
 }
 
 
-def add_pages(app: FastAPI, *, hosted: bool = False, demo: bool = False) -> None:
-    """The dashboard's own files. ``hosted`` marks the shared website, and ``demo`` opens it ready to present."""
-    marks = "".join(f"data-{name} " for name, on in (("hosted", hosted), ("demo", demo)) if on)
-
+def add_pages(app: FastAPI, *, hosted: bool = False) -> None:
+    """The dashboard's own files. ``hosted`` marks the shared website."""
     @app.get("/")
     @app.get("/{name}")
     def page(name: str = "index.html") -> Response:
         if name not in PAGES:
             raise HTTPException(404, "not found")
         content = (WEB / name).read_text()
-        if name == "index.html":
-            content = content.replace("<html ", f"<html {marks}", 1)
+        if name == "index.html" and hosted:
+            content = content.replace("<html ", "<html data-hosted ", 1)
         return Response(content, media_type=PAGES[name], headers=PAGE_HEADERS)
 
 
-def create_app(network: Network, token: str, attack=None, model: str = "", *, fresh=None, busy=lambda: "",
-               demo: bool = False) -> FastAPI:
+def create_app(network: Network, token: str, attack=None, model: str = "", *, fresh=None, busy=lambda: "") -> FastAPI:
     """``token`` protects the operator's pages. Agents never receive it, or the solver could read the answers.
 
     ``fresh`` replaces the network with an empty one, and ``busy`` says what is still running.
@@ -75,7 +72,7 @@ def create_app(network: Network, token: str, attack=None, model: str = "", *, fr
     def broken(_request: Request, error: BrokenLedger) -> JSONResponse:
         return JSONResponse({"code": "broken-ledger", "reason": str(error)}, 500)
 
-    add_pages(app, demo=demo)
+    add_pages(app)
 
     @app.get("/api/network")
     def identity() -> dict:

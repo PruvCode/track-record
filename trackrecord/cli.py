@@ -159,7 +159,7 @@ def serve(args: argparse.Namespace) -> None:
     pace = args.pace or (3 if args.demo_mode else 0)  # slow enough to follow, and to stop halfway
     data, brain = args.data or (new_folder("show") if args.demo_mode else DATA / "live"), choose_brain(args.brain)
     with Arena(data, brain, port=args.port, attack=attacks.run, pace=pace, experiments=args.experiment,
-               models=choose_models(args.model, brain), demo=args.demo_mode) as arena:
+               models=choose_models(args.model, brain)) as arena:
         print(f"Dashboard: {arena.dashboard}\nThis link gives full control, so keep it private. Press Ctrl+C to stop.",
               flush=True)
         try:
@@ -243,7 +243,7 @@ def main() -> None:
 
     command = commands.add_parser("serve", help="open the dashboard")
     command.add_argument("--data", type=Path, help="where to keep the history (default: data/live)")
-    command.add_argument("--demo-mode", action="store_true", help="start an empty network, ready to present")
+    command.add_argument("--demo-mode", action="store_true", help="start an empty network, slow enough to follow")
     command.add_argument("--experiment", action="append", choices=list(EXPERIMENTS), default=[],
                          help="switch on an experiment for this network, for good")
     command.add_argument("--model", **model)

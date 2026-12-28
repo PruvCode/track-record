@@ -1,7 +1,6 @@
 // Presenting mode: one button moves the demonstration on. Every scene really runs on this network, so nothing here
 // says how it will end. These controls only change what is shown. Stopping the agents stays with the red button.
 
-const demo = "demo" in document.documentElement.dataset;
 let presenting = false, scene = 0, moving = false, failed = false;
 
 const latestSkip = () => records.findLast((record) => record.kind === "discovery" && record.hiring.candidates.some((one) => !one.eligible && one.evidence));
@@ -110,7 +109,7 @@ addEventListener("keydown", (event) => {
 // A refresh goes back to the same scene
 let remembered = null;
 try { remembered = sessionStorage.getItem("scene"); } catch { /* private browsing */ }
-if (demo || remembered !== null) {
-  scene = Math.min(Number(remembered) || 0, SCENES.length - 1);
+if (remembered !== null) {
+  scene = Math.min(Number(remembered), SCENES.length - 1);
   const wait = setInterval(() => { if (state) { clearInterval(wait); present(true); } }, 50);
 }

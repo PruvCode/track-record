@@ -108,8 +108,8 @@ class Arena(Stage):
     """Runs on this computer: a gateway over HTTP, and each agent in its own process."""
 
     def __init__(self, root: Path, brain: str, port: int = 0, attack=None, pace: float = 0, *,
-                 experiments: Iterable[str] = (), models: dict[str, str] | None = None, demo: bool = False):
-        self.brain, self.pace, self.experiments, self.demo = brain, pace, tuple(experiments), demo
+                 experiments: Iterable[str] = (), models: dict[str, str] | None = None):
+        self.brain, self.pace, self.experiments = brain, pace, tuple(experiments)
         self.models, self._attack = models or {}, attack
         self.busy = ""  # what the operator started that hasn't finished
         self._turn = threading.Lock()
@@ -154,7 +154,7 @@ class Arena(Stage):
     def _make_app(self):
         attack = (lambda name: self._one_at_a_time(f"attack:{name}", lambda: self._attack(name, self))) if self._attack else None
         return create_app(self.network, self.token, attack, self._model_label(), fresh=self.fresh,
-                          busy=lambda: self.busy, demo=self.demo)
+                          busy=lambda: self.busy)
 
     def _model_label(self) -> str:
         label = make_brain(self.brain).label

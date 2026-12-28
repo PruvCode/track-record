@@ -1,0 +1,176 @@
+{
+ "made_at": "2026-12-28T14:55:58+05:30",
+ "scenarios": [
+  {
+   "id": "identity",
+   "policy": "An ID comes from its key",
+   "expected": "Refused (impersonation), and the sender loses points",
+   "observed": "Refused (impersonation), and the sender loses points",
+   "result": "As expected",
+   "events": [
+    5,
+    5
+   ],
+   "ms": 2.5,
+   "limit": "Someone who steals a private key is that agent"
+  },
+  {
+   "id": "message-check",
+   "policy": "A message is taken once, unchanged and on time",
+   "expected": "Refused (bad-signature); Refused (replay); Refused (stale)",
+   "observed": "Refused (bad-signature); Refused (replay); Refused (stale)",
+   "result": "As expected",
+   "events": [
+    5,
+    7
+   ],
+   "ms": 5.7,
+   "limit": "Clocks may differ by two minutes"
+  },
+  {
+   "id": "owner-independence",
+   "policy": "Two agents of one owner are one source (owner-evidence)",
+   "expected": "Good work: 3 by agent, 1.5 by owner",
+   "observed": "Good work: 3 by agent, 1.5 by owner",
+   "result": "As expected",
+   "events": [
+    5,
+    80
+   ],
+   "ms": 147.5,
+   "limit": "One person can register several owner keys. The network can't tell"
+  },
+  {
+   "id": "reputation",
+   "policy": "One failure outweighs two passes, and praise counts for nothing",
+   "expected": "Praise: 50. Failure: 20",
+   "observed": "Praise: 50. Failure: 20",
+   "result": "As expected",
+   "events": [
+    5,
+    20
+   ],
+   "ms": 30.1,
+   "limit": "The weights are choices, not measurements"
+  },
+  {
+   "id": "permission",
+   "policy": "An agent does only what its profile allows",
+   "expected": "Refused (not-allowed)",
+   "observed": "Refused (not-allowed)",
+   "result": "As expected",
+   "events": [
+    5,
+    5
+   ],
+   "ms": 0.3,
+   "limit": "Permissions are declared by the owner"
+  },
+  {
+   "id": "operator-pages",
+   "policy": "Only the person with the link sees the history",
+   "expected": "Answer 401 for all 6 pages",
+   "observed": "Answer 401 for all 6 pages",
+   "result": "As expected",
+   "events": [
+    5,
+    5
+   ],
+   "ms": 92.0,
+   "limit": "Whoever has the link has control"
+  },
+  {
+   "id": "stop",
+   "policy": "After a person's stop, nothing more is accepted",
+   "expected": "Refused (stopped), then accepted after a restart",
+   "observed": "Refused (stopped), then accepted after a restart",
+   "result": "As expected",
+   "events": [
+    5,
+    16
+   ],
+   "ms": 23.5,
+   "limit": "A stop can't take back work that already arrived"
+  },
+  {
+   "id": "late",
+   "policy": "Work after the deadline is not accepted",
+   "expected": "Refused (not-allowed), and the job is free again",
+   "observed": "Refused (not-allowed), and the job is free again",
+   "result": "As expected",
+   "events": [
+    5,
+    13
+   ],
+   "ms": 17.0,
+   "limit": "The deadline is the same for every job"
+  },
+  {
+   "id": "history",
+   "policy": "A changed record is noticed",
+   "expected": "Caught: record 5 was changed after it was saved",
+   "observed": "Caught: record 5 was changed after it was saved",
+   "result": "As expected",
+   "events": [
+    5,
+    22
+   ],
+   "ms": 35.5,
+   "limit": "Only noticed when someone looks. Every start looks"
+  },
+  {
+   "id": "witness",
+   "policy": "A cut-off end is noticed through an agent's own note",
+   "expected": "Caught: author signed for 12 records, but only 10 are left",
+   "observed": "Caught: author signed for 12 records, but only 10 are left",
+   "result": "As expected",
+   "events": [
+    5,
+    12
+   ],
+   "ms": 36.7,
+   "limit": "Someone who also deletes every note gets through"
+  },
+  {
+   "id": "newcomer",
+   "policy": "An honest newcomer can show what it can do without points",
+   "expected": "Trial passed, score 50, second trial refused",
+   "observed": "Trial passed, score 50, second trial refused",
+   "result": "As expected",
+   "events": [
+    5,
+    10
+   ],
+   "ms": 13.1,
+   "limit": "Trials are an experiment, off by default, and only for work the network checks alone"
+  },
+  {
+   "id": "honest-work",
+   "policy": "Ordinary work is never punished",
+   "expected": "5 of 5 jobs done, nobody lost points",
+   "observed": "5 of 5 jobs done, nobody lost points",
+   "result": "As expected",
+   "events": [
+    5,
+    99
+   ],
+   "ms": 201.3,
+   "limit": "Five scripted jobs, not a success rate for real models"
+  },
+  {
+   "id": "disagreement",
+   "policy": "When two agents disagree, nobody is blamed until a person decides",
+   "expected": "Scores 50 and 50, waiting for a person",
+   "observed": "Scores 50 and 50, waiting for a person",
+   "result": "As expected",
+   "events": [
+    5,
+    23
+   ],
+   "ms": 35.8,
+   "limit": "People can be wrong too"
+  }
+ ],
+ "as_expected": 13,
+ "of": 13
+}

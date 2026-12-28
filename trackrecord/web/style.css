@@ -59,7 +59,7 @@ nav [aria-current=page]{text-decoration:underline;text-decoration-thickness:3px;
 /* The words on the left change from page to page. The disc on the right stays */
 .stage{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--gap);height:calc(100svh - var(--head) - var(--foot));min-height:420px;padding:0 var(--edge) var(--edge)}
 .panel{display:flex;flex-direction:column;min-width:0;min-height:0}
-:is([data-view=help],[data-view=safety]) .stage,html:not([data-view=help]) .help,html:not([data-view=safety]) .safety{display:none}
+:is([data-view=help],[data-view=safety],[data-view=research]) .stage,html:not([data-view=help]) .help,html:not([data-view=safety]) .safety:not(.research),html:not([data-view=research]) .research{display:none}
 html:not([data-view=agents]) #agents,html:not([data-view=history]) #history,html:not([data-view=agents]) :is(#names,#bench){display:none}
 /* Opening a detail from the stage swaps the stage for the record, so there is one thing to look at */
 html:not([data-view=home]) .show,[data-view=home].reading .show,[data-view=home]:not(.reading) .stage{display:none}
@@ -259,23 +259,46 @@ dialog form{display:flex;flex-wrap:wrap;gap:16px;margin-top:32px}
 /* Safety: a page for reading, like Help */
 .safety{padding:calc(var(--edge)*.6) var(--edge) 120px}
 .safety>h2{font-size:var(--title);line-height:1;letter-spacing:-.045em;margin-left:-.05em}
-#report section{margin-top:72px;max-width:62em}
-#report h3{font-size:24px;letter-spacing:-.02em;margin-bottom:16px}
-#report summary{list-style:none;display:grid;grid-template-columns:minmax(0,1fr) auto 28px;gap:0 24px;padding:12px 0;font-size:20px;line-height:28px}
-#report summary::-webkit-details-marker{display:none}
-#report summary::after{content:"+";font-size:28px;text-align:right}
-#report [open]>summary::after{content:"–"}
-#report summary:hover b{text-decoration:underline;text-underline-offset:4px}
+.report section{margin-top:72px;max-width:62em}
+.report h3{font-size:24px;letter-spacing:-.02em;margin-bottom:16px}
+.report summary{list-style:none;display:grid;grid-template-columns:minmax(0,1fr) auto 28px;gap:0 24px;padding:12px 0;font-size:20px;line-height:28px}
+.report summary::-webkit-details-marker{display:none}
+.report summary::after{content:"+";font-size:28px;text-align:right}
+.report [open]>summary::after{content:"–"}
+.report summary:hover b{text-decoration:underline;text-underline-offset:4px}
 .trick{display:grid;grid-template-columns:minmax(0,1fr) 170px 210px;gap:2px 24px;margin-top:20px}
 .trick p{grid-column:1;font-size:15px;line-height:22px;overflow-wrap:anywhere}
 .limit{margin:28px 0 12px;max-width:44em}
-#report details>.buttons{margin:20px 0 40px}
+.report details>.buttons{margin:20px 0 40px}
 .counts{margin:0 0 28px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px var(--gap)}
 .counts div{display:flex;justify-content:space-between;gap:24px}
 .counts dt{font-weight:400}.counts dd{font-weight:700;font-variant-numeric:tabular-nums}
 .limits li{margin-top:14px;max-width:44em}
-#report section>.buttons{margin-top:20px}
+.report section>.buttons{margin-top:20px}
 #sheet-body .entry+.button{margin-top:24px}
+
+/* Research: how sure a score is, as a band with a mark on it */
+.range{position:relative;height:16px;margin:22px 0;max-width:32em;background:var(--grey)}
+.range i{position:absolute;top:0;bottom:0;background:var(--mid)}
+.range u{position:absolute;top:-5px;bottom:-5px;width:6px;margin-left:-3px;background:var(--ink)}
+.entry>.range{grid-column:1/-1;margin:8px 0}
+.report section>p{max-width:44em;margin-top:14px}
+.report h4{margin:44px 0 8px;font-size:17px}
+.report .counts{margin-top:24px}
+.report .lead{margin:28px 0 0;font-size:20px}
+.wide{overflow-x:auto;margin-top:24px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;vertical-align:top;padding:10px 28px 10px 0;font-size:16px;line-height:22px}
+tbody th{font-weight:400;min-width:200px}thead th{color:var(--soft);font-weight:400}
+.life{margin-top:32px}.life ol{display:flex;flex-wrap:wrap;gap:6px 0;margin:14px 0}
+.life li{padding:6px 14px 6px 0}.life li+li::before{content:"";display:inline-block;width:22px;height:2px;margin-right:14px;vertical-align:middle;background:var(--ink)}
+.life li:last-child{font-weight:700}
+.gains{margin:32px 0 8px;max-width:52em}
+.gains>div{display:grid;grid-template-columns:minmax(0,270px) minmax(0,1fr) 56px;gap:20px;align-items:center;min-height:40px}
+.scale{position:relative;height:40px;background:linear-gradient(var(--mid),var(--mid)) 50% 0/2px 100% no-repeat}
+.scale i{position:absolute;top:18px;height:4px;background:var(--soft)}
+.scale b{position:absolute;top:12px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--ink)}
+.number{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
 
 /* Presenting: larger words, and one bar that moves the demonstration on */
 .presenting{--foot:84px;--title:clamp(40px,min(5vw,9vh),88px)}
@@ -302,10 +325,11 @@ dialog form{display:flex;flex-wrap:wrap;gap:16px;margin-top:32px}
   #actions .button{height:56px}#actions .start{height:68px;font-size:28px}#controls .button{height:48px}}
 @media(max-width:1200px) and (min-width:821px){#presenter{gap:14px}#presenter .link{font-size:15px}#scene-technical,#presenter [data-fresh]{display:none}nav{gap:24px}header{gap:24px}}
 @media(max-width:820px){
+  .gains>div{grid-template-columns:minmax(0,1fr) 56px;gap:0 16px;margin-top:14px}.gains .scale{grid-area:2/1/auto/-1}
   .presenting{--foot:120px}#presenter{flex-wrap:wrap;gap:8px 16px;align-content:center}#presenter p{flex:1 0 100%}
   #presenter .link:not(#scene-leave){display:none}#presenter .button{height:44px}#scene-back{margin-left:auto}
   .trick{grid-template-columns:minmax(0,1fr) auto}.trick .soft{grid-column:1/-1}.trick p{grid-column:1/-1}
-  #report summary{grid-template-columns:minmax(0,1fr) 28px}#report summary span{grid-area:2/1;font-size:17px}#report summary::after{grid-area:1/2}
+  .report summary{grid-template-columns:minmax(0,1fr) 28px}.report summary span{grid-area:2/1;font-size:17px}.report summary::after{grid-area:1/2}
   :root{--head:112px;--title:42px}
   header{flex-wrap:wrap;gap:0 20px;align-content:center}nav{order:3;flex:1 0 100%;justify-content:space-between;gap:8px;font-size:16px}.stop{height:40px;padding:0 14px}
   .stage{display:block;height:auto;min-height:0;padding-top:20px}

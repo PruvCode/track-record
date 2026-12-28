@@ -105,8 +105,9 @@ function go(view, visited = false) {
   if (view === "home" && at !== null) wind(null);
   if (state) draw();
   if (view === "safety") loadReport();
+  if (view === "research") loadResearch();
 }
-const pageInAddress = () => ["agents", "history", "safety", "help"].find((view) => location.search === `?${view}`) ?? "home";
+const pageInAddress = () => ["agents", "history", "safety", "help", "research"].find((view) => location.search === `?${view}`) ?? "home";
 for (const node of document.querySelectorAll("[data-go]")) node.onclick = () => go(node.dataset.go);
 addEventListener("popstate", () => go(pageInAddress(), true));
 
@@ -482,7 +483,7 @@ function showRecord(seq) {
   pick(null, seq);
   show(`Event ${seq}`, text("p", plain(record), "lead"),
     text("p", `Written down by ${record.from === "Network" ? "the network" : record.from === "Operator" ? "a person" : record.from}, ${new Date(record.at).toLocaleString()}`, "soft"),
-    record.hiring ? comparison(record) : null,
+    record.hiring ? [comparison(record), button("Would other rules choose differently?", () => attempt(() => showRules(seq)))].flat() : null,
     record.kind === "lesson" ? button("See what the network learned", showLearned) : null,
     list("What led to this", record.because.map(recordAt).filter(Boolean)),
     list("What happened next because of it", records.filter((item) => item.because.includes(seq))),

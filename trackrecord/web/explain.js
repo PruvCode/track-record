@@ -43,6 +43,7 @@ function showAgent(id) {
         if (!confirm(`Remove ${agent.name} from the network for good?`)) return;
         await command("remove", { agent: id }); showAgent(id);
       })),
+    el("div", { className: "buttons" }, button("Open its passport", () => attempt(() => showPassport(id)))),
     text("h3", `Why its trust is ${now.score}`), counted.length ? counted.map(row) : text("p", "Nothing has changed it yet, so it is still at 50.", "soft"),
     ignored.length ? [text("h3", "What didn't count"), ignored.map(row)] : null,
     !past && agent.ratings.length ? [text("h3", "Stars from other agents"), text("p", "These don't change trust, because anyone can make fake friends.", "soft"),

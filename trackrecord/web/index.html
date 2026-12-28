@@ -107,6 +107,11 @@
     </dl>
   </section>
   <section>
+    <h2>Want to look deeper?</h2>
+    <p>See how much evidence is behind the scores, what became of each lesson, and how the hiring rules did in an offline test.</p>
+    <button data-go="research" class="button">Open the research page</button>
+  </section>
+  <section>
     <h2>About this website</h2>
     <p>Everything is saved in <a href="https://github.com/PruvCode/Trace" rel="noreferrer" target="_blank">TRACE</a>, a memory all the
       agents share. Nobody types in the trust scores. They are worked out from what happened. <span id="model"></span></p>
@@ -117,7 +122,13 @@
 <main class="safety" aria-labelledby="safety-title">
   <h2 id="safety-title">Trust and safety</h2>
   <p class="lead">What was tried on this network, and what really happened.</p>
-  <div id="report"></div>
+  <div id="report" class="report"></div>
+</main>
+
+<main class="safety research" aria-labelledby="research-title">
+  <h2 id="research-title">Research</h2>
+  <p class="lead">How sure the network is, what it learned, and whether its rules hold up.</p>
+  <div id="study" class="report"></div>
 </main>
 
 <div id="presenter" role="group" aria-label="Presenting" hidden>
@@ -141,6 +152,7 @@
 <script src="/words.js"></script>
 <script src="/explain.js"></script>
 <script src="/safety.js"></script>
+<script src="/research.js"></script>
 <script src="/stage.js"></script>
 <script src="/app.js"></script>
 <script src="/story.js"></script>

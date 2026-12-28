@@ -23,7 +23,7 @@ from trackrecord.witness import check, folder
 WEB = Path(__file__).parent / "web"
 BENCHMARK = Path(__file__).parent / "benchmark.json"
 PAGES = {"index.html": "text/html", "style.css": "text/css",
-         **dict.fromkeys(("app.js", "words.js", "explain.js", "stage.js", "story.js", "safety.js", "present.js"), "text/javascript")}
+         **dict.fromkeys(("app.js", "words.js", "explain.js", "stage.js", "story.js", "safety.js", "research.js", "present.js"), "text/javascript")}
 PAGE_HEADERS = {
     "Cache-Control": "no-store", "Referrer-Policy": "no-referrer",
     "Content-Security-Policy": "default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; "

@@ -54,7 +54,7 @@ sequenceDiagram
 | Explanations | `explain.py` | Why a score changed, why an agent was hired, what was learned, who a message went to |
 | Safety report | `report.py` | Counts real records, and compares each attack with what REPORT.md says |
 | Running it | `arena.py`, `server.py`, `hosted.py` | Separate processes on a computer, or one visitor per request on the shared website |
-| Dashboard | `web/` | Only shows things. A test checks that it holds no copy of the score rules |
+| Website | `web/` | Only shows things. `stage.js` acts out records one at a time, and `story.js` finds the moments for the story in them. A test checks that it holds no copy of the score rules |
 
 ## Decisions that matter
 

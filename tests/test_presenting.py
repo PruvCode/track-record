@@ -31,9 +31,25 @@ def test_presenting_controls_cannot_stop_or_remove_an_agent():
 
 
 def test_the_dashboard_has_no_copy_of_the_score_rules():
-    code = "".join(script(name) for name in ("app", "explain", "messages", "safety", "present"))
+    code = "".join(script(name) for name in ("app", "stage", "story", "explain", "safety", "present"))
     for rule in (r"\bgood\s*\+\s*1\b", r"1\s*\+\s*\w*\.?good", r"0\.9\s*\*", r"score\s*[<>]=?\s*(40|75)\b"):
         assert not re.search(rule, code)
+
+
+def test_the_stage_only_acts_out_real_kinds_of_event_and_never_writes_html():
+    from trackrecord.network import Network
+    code = script("stage")
+    acts = re.findall(r"^  (\w+): async", code[code.index("const ACTS"):code.index("const TAKES")], re.MULTILINE)
+    handled = {name.removeprefix("_on_").removeprefix("on_") for name in dir(Network)} | set(re.findall(r'"(\w+)"', (WEB.parent / "network.py").read_text()))
+    assert len(acts) > 8 and set(acts) <= handled
+    assert "innerHTML" not in code + script("story")
+
+
+def test_every_trick_has_a_caption():
+    words = script("words")
+    tries, steps = (re.findall(rf"^    {name}: \[(.*?)\],?$", words, re.MULTILINE | re.DOTALL) for name in ("tries", "steps"))
+    count = [len(re.findall(r'"(?:[^"\\]|\\.)*"', one)) for one in tries]
+    assert count == [3, 6, 6, 6] == [len(re.findall(r'"(?:[^"\\]|\\.)*"', one)) for one in steps]
 
 
 def options(**changes):

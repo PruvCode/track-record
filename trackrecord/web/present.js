@@ -22,24 +22,22 @@ const SCENES = [
   { title: "Meet the agents", run: () => go("agents") },
   { title: "A cheat arrives", run: () => { go("home"); return runOnce("bad-work"); } },
   { title: "Why Mallory lost trust", run: () => {
-    go("home");
+    go("agents");
     const fail = latestFail();
     if (!fail) throw new Error("Nobody has failed on this network yet. Go back one step and let Mallory try.");
     showChange(state.agents.find((agent) => agent.name === fail.name).id, fail.record);
   } },
   { title: "Why Mallory isn't hired again", run: () => {
-    go("home");
+    go("agents");
     const search = latestSkip();
     if (!search) throw new Error("Nobody has been turned away on this network yet. Go back two steps and let Mallory try.");
     showRecord(search.seq);
   } },
-  { title: "What the network learned", run: () => { go("home"); return showLearned(); } },
-  { title: "Who talked to whom", talk: true, run: () => {
+  { title: "What the network learned", run: () => { go("agents"); return showLearned(); } },
+  { title: "One job, from start to finish", run: () => {
+    const task = state.tasks.findLast((one) => one.status === "done"), own = records.filter((record) => record.task === task?.id);
     go("home");
-    const task = state.tasks.findLast((one) => one.status === "done"), end = records.findLast((record) => record.task === task?.id)?.seq;
-    if (!task) return;
-    wind(Math.max(1, records.find((record) => record.task === task.id).seq));
-    playback(end, 20000);
+    if (own.length) replay(own[0].seq, own.at(-1).seq);
   } },
   { title: "Pretending to be someone else", run: () => { go("home"); return runOnce("impersonation"); } },
   { title: "Fake reviews", run: () => { go("home"); return runOnce("fake-reviews"); } },
@@ -61,10 +59,10 @@ async function playScene(number) {
   scene = Math.max(0, Math.min(SCENES.length - 1, number));
   rememberScene(scene);
   moving = true;
-  ending = null;
+  if (telling) endStory();
+  skipAhead();
   wind(null);
   finished = null;
-  if (talking !== Boolean(SCENES[scene].talk)) toggleTalk(Boolean(SCENES[scene].talk));
   drawPresenter();
   failed = !await attempt(() => SCENES[scene].run());
   moving = false;
@@ -76,9 +74,8 @@ function present(on) {
   presenting = on;
   document.documentElement.classList.toggle("presenting", on);
   $("presenter").hidden = !on;
-  if (guide) endGuide();
   if (on) playScene(scene);
-  else { rememberScene(null); scene = 0; if (talking) toggleTalk(false); }
+  else { rememberScene(null); scene = 0; }
 }
 
 function drawPresenter() {
@@ -87,19 +84,16 @@ function drawPresenter() {
   put("scene-number", `${scene + 1} of ${SCENES.length}`);
   put("scene-title", SCENES[scene].title);
   put("scene-next", moving ? "Working…" : failed ? "Try again" : "Next");
-  put("scene-pause", playing ? "Pause" : "Play");
   $("scene-next").disabled = moving || !failed && scene === SCENES.length - 1;
   $("scene-back").disabled = moving || !scene;
   $("scene-now").hidden = at === null;
-  $("scene-pause").hidden = !state?.tasks.length || moving;
 }
 
 $("present").onclick = () => present(true);
 $("scene-leave").onclick = () => { present(false); go("home"); };
 $("scene-next").onclick = () => playScene(failed ? scene : scene + 1);
 $("scene-back").onclick = () => playScene(scene - 1);
-$("scene-pause").onclick = () => { if (state) playback(); };
-$("scene-now").onclick = () => { ending = null; wind(null); };
+$("scene-now").onclick = () => wind(null);
 $("scene-evidence").onclick = () => { if (records.length) showRecord(at ?? picked ?? records.at(-1).seq); };
 $("scene-technical").onclick = () => {
   technicalOpen = !technicalOpen;

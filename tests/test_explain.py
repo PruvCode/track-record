@@ -143,7 +143,7 @@ def test_the_same_mistake_is_only_learned_once(story):
     assert sum(r.kind == "lesson" for r in records(story)) == 1
 
 
-# Who talked to whom
+# Who sent each message, which the stage acts out
 
 def test_every_record_goes_from_someone_known_to_someone_known(story):
     rating = {"about": story.author.id, "stars": 1, "comment": "x"}

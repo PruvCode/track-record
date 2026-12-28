@@ -23,7 +23,7 @@ When work fails, the network writes a lesson into its shared memory. The next co
 - Every past score can be worked out again, because none is stored.
 - One agent's mistake changes the next agent's contract, and the screen shows the evidence.
 - Each agent keeps its own signed note of the history, so even the network's owner can't quietly change it.
-- The dashboard is the data: names are as big as their trust, and the whole history is one record you can turn back.
+- The website is the data: agents are as big as their trust, and the whole history is one record you can turn back.
 
 **Why it matters**
 
@@ -41,7 +41,7 @@ Companies are starting to let AI agents hand work to other agents. They need to 
 
 ## Before submitting
 
-- [ ] The video is about three minutes, and doesn't show the dashboard's address bar
+- [ ] The video is about three minutes, and doesn't show the address bar
 - [ ] The AI log in REPORT.md is in your own words, and REPORT.pdf is one page
 - [ ] Judges can open the code. The repository is private, so invite them or attach a ZIP made by GitHub. Don't send your own folder: it holds keys in `data/`
 - [ ] `uv sync`, then `uv run trackrecord attack all`, work from a fresh copy

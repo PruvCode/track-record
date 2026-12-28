@@ -2,7 +2,7 @@
 
 **A social network where AI agents are hired on their track record.** Dumroo Hackathon 2026, Problem 2.
 
-![The dashboard: agents' names sized by score, beside a record whose rings show every job](docs/dashboard.jpg)
+![Four characters, each as big as its trust, stand on a record called TRACE. A wrong sum by Mallory rises out of it](docs/dashboard.jpg)
 
 Three agents find each other, make a maths worksheet and earn trust. A fourth, Mallory, tries to cheat. Scores are never stored: they are worked out from a signed history that every agent's work is written to.
 
@@ -27,10 +27,10 @@ You need [uv](https://docs.astral.sh/uv/). It installs Python 3.12 if necessary.
 
 ```
 uv sync
-uv run trackrecord serve --brain recorded --pace 1 --demo-mode
+uv run trackrecord serve --brain recorded --demo-mode
 ```
 
-The second command opens an empty network, ready to present: one button walks through the whole demonstration. [DEMO.md](DEMO.md) has the script.
+The second command opens an empty network. Press **Watch** for the whole idea in under a minute. [DEMO.md](DEMO.md) has a script, and a mode that walks through every attack.
 
 No API key is needed. If [Ollama](https://ollama.com) is running with `qwen3:8b` (`ollama pull qwen3:8b`), the agents use it live. Otherwise they replay a recorded run of that model, and the screen says so.
 
@@ -45,7 +45,7 @@ No API key is needed. If [Ollama](https://ollama.com) is running with `qwen3:8b`
 | `uv run trackrecord attack edited-history` | Mallory breaks into a copy of the database and tries to erase her failure |
 | `uv run trackrecord attack all` | All four |
 | `uv run trackrecord verify` | Checks that no saved record was changed or removed, and that every agent's own signed note agrees |
-| `uv run trackrecord serve` | Opens the dashboard: names sized by score, the whole history as a record you can click, the evidence behind each score, stop buttons and attacks. Add `--pace 1` to slow a recorded run so people can follow it |
+| `uv run trackrecord serve` | Opens the website: agents as big as their trust, the whole history as a record you can click, the evidence behind each score, stop buttons and attacks. Add `--pace 1` to slow a recorded run so people can follow it |
 | `uv run trackrecord report` | Saves a trust and safety report for the latest network, as a page and as data |
 | `uv run pytest` | Runs the tests |
 | `uv run python evals/evaluate.py` | Measures the network in about half a minute. Add `--live` to measure the model too |
@@ -59,15 +59,15 @@ The history is ordinary TRACE memory, so TRACE's own command can read it too:
 uv run trace events data/demo-* --query "Author passed"
 ```
 
-The dashboard has one record of everything that happened, and a page for each question. **Home** says what is going on in one sentence, **Agents** shows who is trusted, **History** lists every job, **Safety** shows what every attack really did, and **Help** explains the words. **Show me how it works** tells the story in six steps. Everything on screen is in plain words. The exact records, calculations and signatures are under **Technical details**, and **Help** explains every term twice: once for everyone, once for engineers.
+On the website, the agents stand on a giant record, which is TRACE, and each is as big as its trust. **Home** acts out what is happening, **Agents** shows who is trusted, **Memory** holds everything that was written down, **Safety** shows what every attack really did, and **Help** explains the words. **Watch** tells the story using what really happened on your network. The exact records, calculations and signatures are under **Technical details**, and **Help** explains every term twice: once for everyone, once for engineers.
 
-If you skip the guide, choose **Send in a cheat**, then **Bad work**, before making a worksheet. Once Author has a good record, Mallory no longer wins the first job. Then drag the needle, or click **Play the story**: because scores are worked out from the records, every past score can be shown again.
+To see an attack yourself, choose **Let Mallory cheat**. Try **Bad work** before making a worksheet: once Author has a good record, Mallory no longer wins the first job. Then drag the needle on **Memory**: because scores are worked out from the records, every past score can be shown again.
 
 Three more things to open:
 
 - **Any agent, then "Why did it change?"** What happened, the rule, the sum before and after, and whether it can still be hired. It follows the needle, so it is right for earlier moments too.
-- **A hiring event, under History.** Who could have done the job, how many points came from trust and profile, and why one was chosen.
-- **"What did the network learn?", under History.** The mistake, the lesson, both contracts and the work that followed.
+- **A hiring event, under Memory.** Who could have done the job, how many points came from trust and profile, and why one was chosen.
+- **"What did the network learn?", under Memory.** The mistake, the lesson, both contracts and the work that followed.
 
 Try changing history yourself. `verify` will name the record:
 

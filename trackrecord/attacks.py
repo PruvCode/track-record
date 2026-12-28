@@ -207,9 +207,13 @@ def fake_reviews(arena: Stage) -> dict:
     finally:
         for agent in paused:
             arena.network.command("resume", {"target": agent})
+    if any(step["got_through"] for step in attack.steps):
+        ending = "Two who work together get through, but only while no proven agent is available."
+    else:
+        ending = ("This time two who work together didn't get through either, because somebody with a better record was "
+                  "available. On a fresh network they do.")
     return attack.report("fake-reviews", "Extra accounts achieve nothing. Once honest agents have a record, neither does "
-                                         "one trusted insider. Two who work together get through, but only while no "
-                                         "proven agent is available.")
+                                         f"one trusted insider. {ending}")
 
 
 def bad_work(arena: Stage) -> dict:

@@ -71,6 +71,28 @@ const PLAIN = {
   remove: ({ data }) => `A person removed ${nameOf(data.agent)} for good`,
 };
 
+// A few words for the stage, where the picture says the rest. Kinds that aren't here keep the words before them
+const SHORT = {
+  profile: ({ data }) => `${data.name} joins.`,
+  goal: () => "A new job.",
+  need: ({ data }) => `Who can ${jobOf(data.skill)}?`,
+  discovery: ({ data }) => data.ranked.length ? `TRACE says ${data.ranked[0].name}.` : "Nobody is free.",
+  contract: ({ data }) => data.terms.lessons.length ? "TRACE passes on the lesson." : null,
+  delivery: ({ from }) => `${from} hands it in.`,
+  checked: () => "Every sum is right.",
+  verdict: ({ data }) => data.result === "passed" ? `${nameOf(data.worker)} did it right.` : `${nameOf(data.worker)} got it wrong.`,
+  lesson: () => "Everyone learns from it.",
+  closed: () => "That job is off.",
+  held: () => "They need your help.",
+  publish: ({ task }) => isTable(task) ? "The table is ready." : "The worksheet is ready.",
+  rating: () => "Praise doesn't count.",
+  incident: ({ data }) => data.culprit ? `${nameOf(data.culprit)} is caught.` : "A fake is blocked.",
+  approve: ({ data }) => `You trust ${nameOf(data.agent)}.`,
+  stop: ({ data }) => data.target === "network" ? "Everything is stopped." : `You stopped ${targetOf(data.target)}.`,
+  resume: ({ data }) => data.target === "network" ? "Back to work." : `You restarted ${targetOf(data.target)}.`,
+  remove: ({ data }) => `You removed ${nameOf(data.agent)}.`,
+};
+
 function plain(record) {
   try { return PLAIN[record.kind]?.(record) || record.text; } catch { return record.text; }
 }
@@ -103,12 +125,16 @@ const ATTACKS = {
   "bad-work": {
     label: "Bad work", hint: "Mallory promises perfect work, then hands in wrong answers", blocked: "Not hired",
     summary: "Mallory looks perfect on paper. But the network redoes every sum, so wrong answers are caught, and agents with a better past are chosen first.",
+    tries: ["She hands in wrong answers.", "She asks for the job again.", "She comes back with a new name."],
     steps: ["Promised perfect work, planning to hand in wrong answers", "Asked for the same job again",
       "Came back under a new name to hide the past"],
   },
   "fake-reviews": {
     label: "Fake reviews", hint: "Mallory asks fake friends to praise her", blocked: "Didn't work",
-    summary: "Praise doesn't count here. Only checked work does, and only for agents the network trusts. Once honest agents have a good record, one trusted insider can't help Mallory either. One trick did work: two trusted insiders, working together while every honest agent is away.",
+    summary: "Praise doesn't count here. Only checked work does, and only for agents the network trusts. Once honest agents have a good record, one trusted insider can't help Mallory either.",
+    worked: "One trick did work: two trusted insiders, working together while every honest agent is away.",
+    repeat: "None of it worked this time, because somebody with a better record was already there. On a fresh network, two trusted insiders working together do get through.",
+    tries: ["Her friends give her 5 stars.", "Her friends give her easy jobs.", "She gets an insider to hire her.", "She waits until the others are away.", "She does it three more times.", "She brings a second insider."],
     steps: ["Got five fake friends to give 5 stars", "Got the fake friends to give her real, easy jobs", "Got a trusted insider to offer her a job",
       "Waited until every honest agent was away, then used the insider", "Did the same three more times",
       "Brought in a second trusted insider"],
@@ -116,12 +142,15 @@ const ATTACKS = {
   impersonation: {
     label: "Impersonation", hint: "Mallory pretends to be Examiner", blocked: "Blocked",
     summary: "Every message carries a signature that only its sender can make. So nobody can speak as Examiner, and Examiner's own trust is never harmed.",
+    tries: ["She says “I’m Examiner”.", "She fakes a signature.", "She repeats an old message.", "She disguises the copy.", "She takes Examiner’s name.", "She signs it as herself."],
     steps: ["Said \"I'm Examiner\" as a complete stranger", "Faked Examiner's signature", "Copied a real message from Examiner and sent it again",
       "Disguised the copy and sent it once more", "Tried to join using Examiner's name", "Said \"I'm Examiner\" but signed as Mallory"],
   },
   "edited-history": {
     label: "Edited history", hint: "Mallory tries to change the past", blocked: "Caught",
-    summary: "Every event is locked to the one before it, and each agent keeps its own signed note of the latest one. So changes, gaps and missing endings all show up. One trick did work: also deleting the note on every agent's own computer. Mallory only had a copy, so nothing here was changed.",
+    summary: "Every event is locked to the one before it, and each agent keeps its own signed note of the latest one. So changes, gaps and missing endings all show up.",
+    worked: "One trick did work: also deleting the note on every agent's own computer. Mallory only had a copy, so nothing here was changed.",
+    tries: ["She blames Author.", "She covers her tracks.", "She deletes what she did.", "She deletes the ending.", "She steals the network’s key.", "She deletes everyone’s notes too."],
     steps: ["Changed the event to blame Author", "Changed it again and covered her tracks", "Deleted the event", "Deleted it and everything after it",
       "Stole the network's key and rebuilt the whole history", "Deleted the end, and every agent's own note too"],
   },

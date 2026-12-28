@@ -76,13 +76,13 @@ A newcomer with a perfect profile and a passed trial gets 60 points. An agent wi
 
 ## What the tests cover
 
-179 tests cover, among others: joining, discovery, eligibility, ranking and its explanation; every weight in the score; repeat requesters and same-owner agents; accepting, rejecting and late delivery; examiner disagreement and a person's ruling; every attack; witness notes; stop and restart; scores at every past moment; lessons across agents and restarts; fresh networks, repeated clicks and failed swaps; the shared website; the second kind of work; and all three experiments.
+181 tests cover, among others: joining, discovery, eligibility, ranking and its explanation; every weight in the score; repeat requesters and same-owner agents; accepting, rejecting and late delivery; examiner disagreement and a person's ruling; every attack; witness notes; stop and restart; scores at every past moment; lessons across agents and restarts; fresh networks, repeated clicks and failed swaps; the shared website; the second kind of work; and all three experiments.
 
-The dashboard was checked by hand in a browser at 1440 × 900, 1366 × 768, 1280 × 800, 1024 × 768 and 390 × 844, in light and dark, with a keyboard, and with the page refreshed in the middle of an attack. Text contrast was measured on every page in light mode: nothing is below 4.5 to 1.
+The website was checked by hand in a browser at 1440 × 900, 1366 × 640, 1280 × 720, 1024 × 768, 768 × 1024 and 390 × 844, in light and dark, with a keyboard, and with the page refreshed in the middle of an attack. Text contrast was measured on every page in light mode: nothing is below 4.5 to 1.
 
 ## Not measured
 
-- More than about 250 events in the dashboard, or more than about 20 agents
+- More than about 360 events on the website, or more than about 20 agents
 - Different models for different agents. The option exists and its settings are tested, but no second text model was installed
 - Agents on separate computers
 - Attacks nobody has thought of yet

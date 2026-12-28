@@ -10,22 +10,31 @@
   <nav aria-label="Pages">
     <button data-go="home">Home</button>
     <button data-go="agents">Agents</button>
-    <button data-go="history">History</button>
+    <button data-go="history">Memory</button>
     <button data-go="safety">Safety</button>
     <button data-go="help">Help</button>
   </nav>
   <button id="stop-all" class="button stop">Stop everything</button>
 </header>
 
+<main class="show">
+  <section id="home">
+    <h2 id="headline" aria-live="polite"></h2>
+    <p id="detail"></p>
+  </section>
+  <svg id="scene" role="group" aria-label="The agents, standing on the record that remembers everything they do. The same events are listed under Memory."></svg>
+  <div id="actions" class="buttons"></div>
+  <div id="controls" role="group" aria-label="The story" hidden>
+    <button id="story-back" class="button">Back</button>
+    <button id="story-pause" class="button">Pause</button>
+    <ol id="dots" role="img"></ol>
+    <button id="story-skip" class="button">Skip</button>
+    <button id="story-next" class="button main">Next</button>
+  </div>
+</main>
+
 <main class="stage">
   <div class="panel">
-    <section id="home" aria-live="polite">
-      <p id="moment"></p>
-      <h2 id="headline"></h2>
-      <p id="detail"></p>
-      <ol id="steps" hidden></ol>
-      <div id="actions" class="buttons"></div>
-    </section>
     <section id="agents" aria-labelledby="agents-title">
       <h2 id="agents-title">Agents</h2>
       <p>The bigger the name, the more it can be trusted. Choose a name to see why.</p>
@@ -33,10 +42,11 @@
     <ul id="names" aria-label="Agents, sized by trust"></ul>
     <p id="bench"></p>
     <section id="history" aria-labelledby="history-title">
-      <h2 id="history-title">History</h2>
-      <p>Everything the agents did, newest first. Nothing here can be quietly changed.</p>
+      <h2 id="history-title">Memory</h2>
+      <p id="then"></p>
+      <dl id="tally"></dl>
       <div class="tools">
-        <input id="search" type="search" aria-label="Search the history" placeholder="Search" autocomplete="off">
+        <input id="search" type="search" aria-label="Search the memory" placeholder="Search" autocomplete="off">
         <button id="every" class="link" aria-pressed="false">Show every step</button>
         <button id="verify" class="link">Check for changes</button>
         <button id="learned" class="link">What did the network learn?</button>
@@ -47,26 +57,19 @@
         <button id="bring-back" class="link" hidden>Bring back the previous one</button>
       </div>
     </section>
-    <p id="legend">Each ring is an agent. <span><i class="good"></i>Good work</span> <span><i class="wrong"></i>Cheating or wrong work</span></p>
   </div>
   <div class="record">
     <svg id="disc" viewBox="-500 -500 1000 1000" role="group"
-      aria-label="Everything that has happened. Each ring is an agent and each block is a job. The same events are listed under History.">
+      aria-label="Everything that has happened. Each ring is an agent and each block is a job. The same events are listed beside it.">
       <g id="rings"></g>
       <g id="arm" tabindex="0" role="slider" aria-label="Go back in time" aria-valuemin="1">
         <title>Drag to go back in time</title>
         <path class="needle" d="M0 -150V-500"/><path class="knob" d="M0 -498V-538"/><path class="grip" d="M0 -430V-560"/>
       </g>
     </svg>
-    <div id="talk" hidden>
-      <svg id="map" viewBox="-500 -500 1000 1000" role="group" aria-label="Who sent the latest message, and to whom. Choose a name to see its messages."></svg>
-      <button id="said" class="link"></button>
-    </div>
     <button id="label" data-go="history"><strong id="count">0</strong><span>events in TRACE, their shared memory</span></button>
     <div class="wind">
       <button id="now" class="link" hidden>Back to now</button>
-      <button id="play" class="link">Play the story</button>
-      <button id="view" class="link" aria-pressed="false">Show who talked to whom</button>
     </div>
   </div>
 </main>
@@ -74,8 +77,8 @@
 <main class="help">
   <section>
     <h2>New here?</h2>
-    <p>Six short steps show you what the agents do, and what happens when one of them cheats.</p>
-    <button id="start-guide" class="button main">Show me how it works</button>
+    <p>Watch what happens when the same job is given out twice. It takes about a minute.</p>
+    <button id="start-guide" class="button main">Watch the story</button>
   </section>
   <section>
     <h2>Showing this to others?</h2>
@@ -119,7 +122,6 @@
 
 <div id="presenter" role="group" aria-label="Presenting" hidden>
   <p><span id="scene-number"></span> <b id="scene-title"></b> <small id="scene-model"></small></p>
-  <button id="scene-pause" class="link">Pause</button>
   <button id="scene-evidence" class="link">Evidence</button>
   <button id="scene-technical" class="link" aria-pressed="false">Technical details</button>
   <button id="scene-now" class="link">Back to now</button>
@@ -138,8 +140,9 @@
 </dialog>
 <script src="/words.js"></script>
 <script src="/explain.js"></script>
-<script src="/messages.js"></script>
 <script src="/safety.js"></script>
+<script src="/stage.js"></script>
 <script src="/app.js"></script>
+<script src="/story.js"></script>
 <script src="/present.js"></script>
 </html>

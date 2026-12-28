@@ -156,8 +156,9 @@ def report(args: argparse.Namespace) -> None:
 
 def serve(args: argparse.Namespace) -> None:
     signal.signal(signal.SIGTERM, signal.default_int_handler)  # shut the agents down on a normal kill too
+    pace = args.pace or (3 if args.demo_mode else 0)  # slow enough to follow, and to stop halfway
     data, brain = args.data or (new_folder("show") if args.demo_mode else DATA / "live"), choose_brain(args.brain)
-    with Arena(data, brain, port=args.port, attack=attacks.run, pace=args.pace, experiments=args.experiment,
+    with Arena(data, brain, port=args.port, attack=attacks.run, pace=pace, experiments=args.experiment,
                models=choose_models(args.model, brain), demo=args.demo_mode) as arena:
         print(f"Dashboard: {arena.dashboard}\nThis link gives full control, so keep it private. Press Ctrl+C to stop.",
               flush=True)

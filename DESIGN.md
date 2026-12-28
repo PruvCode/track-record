@@ -4,10 +4,12 @@
 
 In Swiss design, size shows what matters most. Here the network decides what matters, so size is the data.
 
-- **Names.** Each agent's name is as big as its score. When Mallory cheats, her name shrinks on screen.
-- **The record.** The whole history is one disc, after Josef Müller-Brockmann's concert posters of thick arcs. Each ring is an agent, each arc is a job, and the needle is the latest event. A ring gets thicker as its agent earns trust. A thin line across the rings shows who hired whom.
-- **Going back.** The end of the needle is a handle. Drag it and the names, rings and story return to that moment. This also shows how the system works: scores are never stored, so any past score can be worked out again.
-- **The label.** The centre of the disc counts the events in TRACE, the shared memory, and opens the history.
+- **The stage.** Four simple shapes stand on a giant record, which is TRACE, their shared memory. Each is as big as its trust. When Mallory cheats, she shrinks.
+- **What memory does, without explaining it.** Finished work drops into the record and stays there as a coloured block. When someone asks who to hire, the lights go out, the record spins back, and what happened rises out of it. An empty memory looks empty.
+- **Names.** On the Agents page, each name is as big as its score too.
+- **The disc.** On Agents and Memory, the whole history is one disc, after Josef Müller-Brockmann's concert posters of thick arcs. Each ring is an agent, each arc is a job, and the needle is the latest event. A ring gets thicker as its agent earns trust. A thin line across the rings shows who hired whom.
+- **Going back.** The end of the needle is a handle. Drag it and the names, rings and numbers return to that moment. This also shows how the system works: scores are never stored, so any past score can be worked out again.
+- **The label.** The centre of the disc counts the events in TRACE, the shared memory, and opens the Memory page.
 - **Stop.** Stopping the network turns the whole page red, so nobody can miss it.
 
 The rest is quiet so these can be loud. The look follows Swiss design (the International Typographic Style), and things are grouped by Gestalt principles. Below are the habits that make a site look AI-generated, how our first version measured up, and the rules we follow.
@@ -47,40 +49,49 @@ An automated check of 1,590 projects launched on Hacker News found four or more 
 
 The version before this one put everything on the first screen: the names, the record, a key, a job form, four attacks and the controls. That was 20 things to click, above nearly five screens of jobs, history and definitions. Each part was readable, but a visitor couldn't tell what mattered.
 
-- **One page for each question, one disc.** Home, Agents, History, Safety and Help each do one job. The disc stays in place on the first three, so moving between them never feels like leaving.
-- **Home is one sentence.** It says what is happening now, or what this is when nothing is. Under it are at most two actions, chosen for that moment: make a worksheet, open it, send in a cheat, let the agents work again.
-- **Choices appear when they are needed.** The four attacks are behind **Send in a cheat**, each with a line saying what it does. Stopping one agent is on that agent's page.
+- **One page for each question.** Home, Agents, Memory, Safety and Help each do one job. The disc stays in place on Agents and Memory, so moving between them never feels like leaving.
+- **Home is one sentence.** It says what is happening now, or what this is when nothing is. Under it are at most two actions, chosen for that moment: make a worksheet, open it, let Mallory cheat, let the agents work again.
+- **Choices appear when they are needed.** The four attacks are behind **Let Mallory cheat**, each with a line saying what it does. Stopping one agent is on that agent's page.
 - **Jobs and history are one list.** Each job is a line that opens. Only the newest starts open.
 - **Space separates things.** There are no lines or boxes to do it, so the gaps are large, and largest between things that aren't related.
+
+## Speaking for itself
+
+The next version was clear, but it still had to be read. The test for this one: someone tired, or not paying attention, should understand it and get out again without help.
+
+- **One thing to press.** The first screen has one sentence and one button. Later screens have two at most, always in the same place.
+- **Clicking anywhere moves on.** So do the space bar and the arrow keys. Escape leaves.
+- **Captions of a few words.** "But her answer is wrong." The picture shows a sum anyone can check: 5% of 40 = 9.
+- **A clear ending.** The story closes with one line and one next step. Every job ends with **Open it**.
+- **Attacks are told one try at a time**, however fast they ran, and one that works turns the page red.
 
 ## Showing why
 
 - **Reasons are one click away, never on the first screen.** An agent's page says why its trust is what it is. Each change opens to what happened, the rule and the sum.
 - **One bar for every comparison.** Trust, and points when hiring, are the same black bar out of 100. A mark shows the lowest score that can be hired.
 - **The page follows the needle.** An open explanation changes as the record turns, so it is always about the moment on screen.
-- **A second view for conversations.** The record shows time. "Who talked to whom" shows one message at a time, always passing through the network, in place of the record and never beside it.
 - **Presenting is separate from controlling.** The grey bar only changes what is shown. The red button is the only thing that stops the agents.
 
 ## Two readers
 
 A teacher and an engineer should both understand the same screen.
 
-- **Say what to look at.** A first visit offers a six-step guide. It uses what really happened on this network, not a mock-up.
+- **Show it, don't explain it.** A first visit has one button: **Watch**. It tells the same job twice in under a minute, once with an empty memory and once with a full one. Every moment comes from this network's own signed records, not a mock-up.
 - **Plain words first.** The network writes exact records, such as "Best match is Author (score 71, profile match 31%)". The page says "Author was the best choice to write the questions, with a trust score of 71". `web/words.js` holds this wording, and a test fails if a new kind of record has none.
 - **Technical details second.** The exact record, calculation and signature are one click away on every detail page.
-- **Always say what is happening.** While agents work, the headline reports each step. Playing back the past stops on each event that matters, for long enough to read it.
+- **Always say what is happening.** While agents work, the headline reports each step. Each step gets one short sentence and one movement, so nobody has to read to follow it.
 - **Every name has a job title and a score**, so nobody has to guess who Planner is.
 
 ## Rules
 
-1. **Hierarchy.** One headline and the record come first, then one line of explanation, then the actions. **Stop everything** is in the same corner on every page.
+1. **Hierarchy.** One headline and one picture come first, then the next step. **Stop everything** is in the same corner on every page.
 2. **Type.** Helvetica in two weights. Headlines are about three times the size of the text under them. Text is 17 pixels, and nothing people need to read is below 14.
-3. **Alignment.** Text starts at the left with an uneven right edge. Only the label at the centre of the disc is centred.
-4. **Proximity.** Each control sits with what it affects: stopping an agent on its page, Check for changes on the history it checks.
+3. **Alignment.** Text starts at the left with an uneven right edge. The stage is centred, like a stage, and so is the label on the disc.
+4. **Proximity.** Each control sits with what it affects: stopping an agent on its page, Check for changes on the memory it checks.
 5. **Similarity.** A black box is the suggested next step, and a grey one is the alternative. Red stops everything. Underlined text opens something.
-6. **Common region.** Only buttons and the disc have a background. Nothing else is boxed.
-7. **Colour.** Red always means failed, cheated or stopped, and words say so too.
-8. **Motion.** Things move only when the data does: names change size and the needle turns. Playing the history only starts when someone asks. People who ask for reduced motion get none.
+6. **Common region.** Only buttons, the record and the cards agents carry have a background.
+7. **Colour.** Each agent has one colour everywhere. Red always means failed, cheated or stopped, and words or a cross say so too. Black means the memory is being read.
+8. **Motion.** Things move because something happened: an agent grows, work drops into the record, the needle turns. Apart from that the characters only breathe and blink. **Next**, **Skip** and **Stop everything** never wait for a movement to end. People who ask for reduced motion get none.
 9. **Focus.** Point at a name and the other rings fade. Details open over the words, so the record stays in view.
 
 ## Sources

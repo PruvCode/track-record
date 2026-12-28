@@ -2,7 +2,8 @@
 // the dashboard shows under "Technical details".
 
 const nameOf = (id) => state.agents.find((agent) => agent.id === id)?.name ?? "another agent";
-const jobOf = (skill) => skill === "solve-maths-questions" ? "check the answers" : "write the questions";
+const jobOf = (skill) => ({ "solve-maths-questions": "check the answers", "clean-tables": "clean up the table" })[skill] ?? "write the questions";
+const isTable = (task) => Boolean(state.tasks.find((one) => one.id === task)?.table);
 const skillOf = (contract) => records.find((record) => record.seq === contract)?.data.skill;
 const workerOf = (contract) => nameOf(records.find((record) => record.seq === contract)?.data.worker);
 const targetOf = (target) => target === "network" ? "everything" : state.agents.some((a) => a.id === target) ? nameOf(target) : "a job";
@@ -12,6 +13,7 @@ function role(agent, score) {
   if (agent.skills.includes("plan-worksheets")) return "Hands out the work";
   if (agent.skills.includes("write-maths-questions")) return "Writes questions";
   if (agent.skills.includes("solve-maths-questions")) return "Checks answers";
+  if (agent.skills.includes("clean-tables")) return "Cleans up tables";
   return agent.permissions.includes("hire") ? "Hands out work" : "";
 }
 
@@ -20,7 +22,7 @@ const PLAIN = {
   approve: ({ data }) => `A person trusted ${nameOf(data.agent)} to hand out jobs`,
   goal: ({ data }) => `New job: ${data.text}`,
   assigned: ({ data }) => `${nameOf(data.agent)} took charge of the job`,
-  plan: ({ data, from }) => `${from} planned ${data.spec.count} questions on ${data.spec.topic.toLowerCase()} for Class ${data.spec.grade}`,
+  plan: ({ data, from }) => data.spec.table ? `${from} planned how to clean up the table` : `${from} planned ${data.spec.count} questions on ${data.spec.topic.toLowerCase()} for Class ${data.spec.grade}`,
   need: ({ data, from }) => `${from} is looking for someone to ${jobOf(data.skill)}`,
   discovery: ({ data }) => {
     const [best] = data.ranked, refused = data.skipped.filter((agent) => /below/.test(agent.reason)).map((agent) => agent.name);
@@ -28,7 +30,7 @@ const PLAIN = {
       + (refused.length ? `. Turned away because of low trust: ${refused.join(", ")}` : "");
   },
   offer: ({ data, from }) => `${from} offered the job to ${nameOf(data.worker)}`,
-  contract: ({ data }) => `The deal with ${nameOf(data.worker)} was written down`,
+  contract: ({ data }) => `The deal with ${nameOf(data.worker)} was written down${data.terms.lessons.length ? ", with a lesson from an earlier mistake" : ""}`,
   accept: ({ from }) => `${from} accepted the job`,
   decline: ({ data, from }) => `${from} turned the job down: ${data.reason}`,
   delivery: ({ from }) => `${from} handed in the work`,
@@ -36,6 +38,8 @@ const PLAIN = {
   verdict: ({ seq, data }) => {
     const worker = nameOf(data.worker), passed = data.result === "passed", [reason] = data.reasons;
     const said = /^Decided/.test(reason) ? `A person decided that ${worker}'s work was ${passed ? "right" : "wrong"}`
+      : /trial job/.test(reason) ? `${worker} passed its trial job`
+      : skillOf(data.contract) === "clean-tables" ? passed ? `${worker} did good work. The network made the same table itself` : `${worker} handed in a wrong table. ${reason}`
       : !passed ? `${worker} handed in wrong work. ${reason.replace(/says (.+), but it works out to (.+)$/, "says the answer is $1, but it is $2")}`
         : skillOf(data.contract) === "solve-maths-questions" ? `${worker} solved every question without seeing the answers`
           : `${worker} did good work. Every answer was correct, and a second agent agreed`;
@@ -49,7 +53,7 @@ const PLAIN = {
     declined: `${workerOf(data.contract)}'s job is free again`,
   })[data.result],
   held: ({ data }) => `The agents need a person to decide. ${data.reason}`,
-  publish: () => "The worksheet is ready",
+  publish: ({ task }) => isTable(task) ? "The table is ready" : "The worksheet is ready",
   give_up: ({ data, from }) => `${from} asked for help: ${data.reason}`,
   rating: ({ data, from }) => `${from} gave ${nameOf(data.about)} ${data.stars} ${data.stars === 1 ? "star" : "stars"}. Stars don't change trust`,
   incident: ({ seq, data }) => {
@@ -122,3 +126,17 @@ const ATTACKS = {
       "Stole the network's key and rebuilt the whole history", "Deleted the end, and every agent's own note too"],
   },
 };
+
+// What a deal asks for
+const CHECKS = {
+  right_count: "The right number of questions",
+  no_repeats: "No question twice",
+  answers_recalculated: "Every answer must be right",
+  show_working: "Show how you got each answer",
+  matches_answers: "Solve every question without seeing the answers",
+  steps_give_the_table: "The steps must give the same table",
+  table_is_right: "The table must be right",
+  steps_work_on_unseen_tables: "The steps must also work on other tables",
+};
+
+const OUTCOMES = { Prevented: "Blocked", Detected: "Caught", "Needs a person": "A person decides", "Known limit": "It worked", "Not tested yet": "Not tested yet" };

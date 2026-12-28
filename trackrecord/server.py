@@ -16,10 +16,12 @@ from fastapi.responses import HTMLResponse, JSONResponse, Response
 from trackrecord import explain, report, tables
 from trackrecord.ledger import BrokenLedger
 from trackrecord.network import MAX_MESSAGE_BYTES, TABLE, WRITE, Network, Refused
+from trackrecord.trust import HIRING_SCORE
 from trackrecord.witness import check, folder
 
 WEB = Path(__file__).parent / "web"
-PAGES = {"index.html": "text/html", "app.js": "text/javascript", "words.js": "text/javascript", "style.css": "text/css"}
+PAGES = {"index.html": "text/html", "style.css": "text/css",
+         **dict.fromkeys(("app.js", "words.js", "explain.js", "messages.js", "safety.js", "present.js"), "text/javascript")}
 PAGE_HEADERS = {
     "Cache-Control": "no-store", "Referrer-Policy": "no-referrer",
     "Content-Security-Policy": "default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; "
@@ -151,6 +153,14 @@ def create_app(network: Network, token: str, attack=None, model: str = "", *, fr
         except (TimeoutError, RuntimeError) as error:
             raise HTTPException(503, f"the attack could not finish: {error}") from error
 
+    @app.get("/api/attacks/{name}", dependencies=[Depends(operator)])
+    def attack_result(name: str) -> dict | None:
+        """The last result of an attack on this network, for a page that was closed or refreshed while it ran."""
+        path = network.ledger.root / "attacks" / f"{name}.json"
+        if name not in report.SCENARIOS:
+            raise HTTPException(404, "there is no attack with that name")
+        return json.loads(path.read_text()) if path.exists() else None
+
     @app.post("/api/fresh", dependencies=[Depends(operator)])
     def start_fresh() -> dict:
         if fresh is None:
@@ -183,6 +193,7 @@ def snapshot(network: Network) -> dict:
               "disputed": bool(t.latest(WRITE, "delivered")) and t.status == "held"} for t in state.tasks.values()]
     return {"agents": agents, "tasks": tasks, "network_stopped": "network" in state.stops,
             "records": network.ledger.count, "head": network.ledger.head, "network": network.id, "start": explain.start(),
+            "lowest": HIRING_SCORE,
             "experiments": sorted(state.experiments)}
 
 

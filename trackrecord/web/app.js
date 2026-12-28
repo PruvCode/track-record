@@ -8,7 +8,7 @@ let guide = null, state = null, records = [], found = null;
 
 function el(tag, options = {}, ...children) {
   const node = Object.assign(document.createElement(tag), options);
-  node.append(...children.filter((child) => child !== null && child !== undefined));
+  node.append(...children.flat().filter((child) => child !== null && child !== undefined));
   return node;
 }
 
@@ -37,8 +37,12 @@ function keepRoom(next) {
   try { if (next) localStorage.setItem("room", next); else localStorage.removeItem("room"); } catch { /* kept until the page closes */ }
 }
 
+// Nothing should wait forever. An attack or a fresh network can take a while, and everything else is quick
+const patience = (path) => AbortSignal.timeout(/attacks|fresh/.test(path) ? 180000 : 20000);
+
 async function visit(path, body) {
   const response = await fetch("/api/room", {
+    signal: patience(path),
     method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ path, body, room }),
   });
   if (response.status === 410) { keepRoom(null); location.reload(); }
@@ -51,7 +55,7 @@ async function visit(path, body) {
 function send(path, body) {
   if (hosted) return queue = queue.catch(() => {}).then(() => visit(path, body));
   return fetch(path, {
-    method: body === undefined ? "GET" : "POST",
+    signal: patience(path), method: body === undefined ? "GET" : "POST",
     headers: { "X-Operator-Token": token },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
@@ -66,18 +70,27 @@ async function api(path, body) {
   return response;
 }
 
-const say = (message) => { if ($("message").textContent !== message) $("message").textContent = message; };
+const say = (words) => { const message = words && words[0].toUpperCase() + words.slice(1); if ($("message").textContent !== message) $("message").textContent = message; };
 
 async function attempt(action) {
-  try { say(""); await action(); } catch (error) { say(error.message); }
+  try { say(""); await action(); return true; }
+  catch (error) { say(error.name === "TimeoutError" ? "That took too long. Nothing was lost, so try again." : error.message); return false; }
 }
 
-const command = (kind, data) => attempt(async () => {
-  wind(null);
-  finished = null;
-  await api("/api/operator", { kind, data });
-  await refresh();
-});
+// A second click while the first is still on its way does nothing. A different command, such as a stop, always goes through
+const sending = new Set();
+async function command(kind, data) {
+  const what = JSON.stringify([kind, data]);
+  if (sending.has(what)) return;
+  sending.add(what);
+  await attempt(async () => {
+    wind(null);
+    finished = null;
+    await api("/api/operator", { kind, data });
+    await refresh();
+  });
+  sending.delete(what);
+}
 
 // Four pages share one disc, and each page says one thing
 
@@ -90,8 +103,9 @@ function go(view, visited = false) {
   document.querySelectorAll("nav [data-go]").forEach((node) => node.setAttribute("aria-current", node.dataset.go === view ? "page" : "false"));
   scrollTo(0, 0);
   if (state) draw();
+  if (view === "safety") loadReport();
 }
-const pageInAddress = () => ["agents", "history", "help"].find((view) => location.search === `?${view}`) ?? "home";
+const pageInAddress = () => ["agents", "history", "safety", "help"].find((view) => location.search === `?${view}`) ?? "home";
 for (const node of document.querySelectorAll("[data-go]")) node.onclick = () => go(node.dataset.go);
 addEventListener("popstate", () => go(pageInAddress(), true));
 
@@ -186,7 +200,7 @@ function drawDisc() {
   };
 
   // A job ends with the record that judged or closed it
-  const contracts = state.tasks.flatMap((task) => task.contracts).filter((contract) => contract.id < needle);
+  const contracts = state.tasks.flatMap((task) => task.contracts).filter((contract) => contract.id < needle && radius.has(contract.worker));
   const ends = new Map(records.filter((r) => ["verdict", "closed"].includes(r.kind)).map((r) => [r.data.contract, r]));
   const judged = new Set([...ends.values()].map((record) => record.seq));
   const size = Math.min(21, gap * 0.62);
@@ -212,7 +226,7 @@ function drawDisc() {
     parts.push(svg("text", { x: -9, y: -r + size * 0.36, "font-size": size }, agent.name));
     return svg("g", { class: agent.id === hovered ? "ring on" : "ring" }, ...parts);
   });
-  const hires = contracts.map(({ id, requester, worker }) => spoke("hire", radius.get(requester), radius.get(worker), angle(id)));
+  const hires = contracts.filter((contract) => radius.has(contract.requester)).map(({ id, requester, worker }) => spoke("hire", radius.get(requester), radius.get(worker), angle(id)));
   $("disc").setAttribute("class", hovered && radius.has(hovered) ? "dim" : "");
   $("rings").replaceChildren(svg("circle", { class: "plate", r: 500 }), ...rings, ...hires,
     ...(picked ? [spoke("pick", 150, 500, angle(picked))] : []));
@@ -232,10 +246,10 @@ function wind(seq) {
 }
 
 function moveTo(seq) {
-  if (at === null) hide();
-  if (document.documentElement.dataset.view === "help") go("home");
+  if (at === null && !live) hide();
+  if (["help", "safety"].includes(document.documentElement.dataset.view) && seq !== null) go("home");
   at = seq === null || seq >= state.records ? null : Math.max(1, seq);
-  drawHome(); drawNames(); turn();
+  drawHome(); drawNames(); turn(); drawTalk(); relive();
 }
 
 // ``ending`` is what to show when the story has been told, such as the result of an attack
@@ -249,8 +263,9 @@ function endStory() {
 
 function playback(until = Infinity, longest = 40000) {
   if (playing) { wind(at); return; }
-  const pause = (r) => LOUD.has(r?.kind) ? 1800 : TOLD.has(r?.kind) ? 1200 : 60;  // time to read the sentence
-  const left = records.filter((r) => r.seq > (at ?? 0)).reduce((sum, r) => sum + pause(r), 0), hurry = Math.min(1, longest / left);
+  hide();
+  const pause = (r) => LOUD.has(r?.kind) ? 1800 : TOLD.has(r?.kind) ? 1200 : talking ? 900 : 60;  // time to read the sentence
+  const left = records.filter((r) => r.seq > (at ?? 0) && r.seq <= until).reduce((sum, r) => sum + pause(r), 0), hurry = Math.min(1, longest / left);
   const next = () => {
     if (at === null || at >= until) { wind(at); if (at === null) endStory(); return; }
     playing = setTimeout(() => { moveTo(at + 1); next(); }, (guide && KEY_MOMENTS.has(recordAt(at)?.kind) ? 2200 : pause(recordAt(at))) * hurry);
@@ -265,6 +280,7 @@ function drawPlayer() {
   $("play").hidden = !state?.tasks.length || Boolean(guide);
   $("now").hidden = at === null || Boolean(playing) || Boolean(guide);
   if (state) drawHome();
+  drawPresenter();
 }
 
 // Home: one sentence about what is happening, and at most two things to do next
@@ -278,7 +294,7 @@ const cheat = { label: "Send in a cheat", go: chooseCheat }, makeWorksheet = { l
 function story() {
   if (guide) return STORY[guide.step]();
   if (at !== null) {
-    const latest = records.findLast((r) => r.seq <= at && (playing ? TOLD : KEY_MOMENTS).has(r.kind)) ?? recordAt(at);
+    const latest = talking ? recordAt(at) : records.findLast((r) => r.seq <= at && (playing ? TOLD : KEY_MOMENTS).has(r.kind)) ?? recordAt(at);
     return { ...sentence(latest), bad: isBad(latest), names: true, moment: `Event ${at} of ${state.records}`,
       actions: ending ? [{ label: "Skip to the result", go: endStory }] : [] };
   }
@@ -310,7 +326,7 @@ function drawHome() {
   $("steps").hidden = !steps;
   if (steps) {
     const task = state.tasks.at(-1), reached = progress(task);
-    $("steps").replaceChildren(...STEPS.map((label, step) => el("li", { textContent: label, className: step < reached ? "done" : step === reached ? "now" : "",
+    $("steps").replaceChildren(...(task.table ? TABLE_STEPS : STEPS).map((label, step) => el("li", { textContent: label, className: step < reached ? "done" : step === reached ? "now" : "",
       ariaLabel: `${label}: ${step < reached ? "done" : "not yet"}` })));
   }
   // Keep the same buttons while their labels stay the same, so the keyboard focus isn't lost
@@ -332,7 +348,9 @@ function giveJob() {
   const goal = el("input", { id: "goal", maxLength: 300, required: true, autocomplete: "off", value: GOAL, ariaLabel: "What should the agents make?" });
   const form = el("form", { onsubmit: (event) => { event.preventDefault(); go("home"); command("goal", { text: goal.value }); } },
     goal, el("button", { className: "button main", textContent: "Start" }));
-  show("What should they make?", text("p", "Write it the way you would ask a person.", "lead"), form);
+  const tables = state.experiments.includes("tables") ? [text("h3", "Or try the experiment"),
+    button("Clean up a class register", () => { go("home"); command("goal", { text: "Make a merit list from the class register", table: "merit-list" }); })] : [];
+  show("What should they make?", text("p", "Write it the way you would ask a person.", "lead"), form, tables);
   goal.focus();
 }
 
@@ -364,6 +382,7 @@ $("arm").onpointermove = (event) => {
   pulled += (angle - grip + 540) % 360 - 180;
   grip = angle;
   const seq = Math.round(pulled / SWEEP * Math.max(span, 30));
+  ending = null;
   wind(seq >= state.records ? null : Math.max(1, seq));
 };
 $("arm").onkeydown = (event) => {
@@ -381,8 +400,10 @@ $("now").onclick = () => { ending = null; wind(null); };
 const GOAL = "Class 7 worksheet: 8 word problems on percentages";
 const WRITE = "write-maths-questions", SOLVE = "solve-maths-questions";
 const STEPS = ["Planned", "Writer hired", "Answers checked", "Checked again", "Ready"];
+const TABLE_STEPS = ["Planned", "Worker hired", "Table checked", "Ready"];
 
 function progress(task) {
+  if (task.table) return task.status === "done" ? 4 : task.contracts.at(-1)?.status === "passed" ? 3 : task.contracts.length ? 2 : task.planned ? 1 : 0;
   const latest = (skill) => task.contracts.filter((c) => c.skill === skill).at(-1)?.status;
   const writer = latest(WRITE);
   if (task.status === "done") return 5;
@@ -394,7 +415,7 @@ function progress(task) {
 
 function jobButtons(task) {
   return el("div", { className: "buttons" },
-    task.status === "done" ? button("Open the worksheet", () => openWorksheet(task.id)) : null,
+    task.status === "done" ? button(task.table ? "Open the table" : "Open the worksheet", () => openWorksheet(task.id)) : null,
     task.status === "open" ? button(task.stopped ? "Restart this job" : "Stop this job", () => command(task.stopped ? "resume" : "stop", { target: task.id })) : null,
     task.disputed ? button("The writer was wrong", () => command("ruling", { task: task.id, fault: "writer" })) : null,
     task.disputed ? button("The checker was wrong", () => command("ruling", { task: task.id, fault: "solver" })) : null,
@@ -440,7 +461,7 @@ function drawFeed() {
     const key = task?.id ?? items.at(-1).seq, caught = items.some((r) => r.kind === "incident");
     const status = !task ? caught ? "Someone was caught cheating" : "Agents joining, and what people did"
       : task.status === "open" && (task.stopped || state.network_stopped) ? "Stopped by you"
-        : { open: "In progress", done: "Finished", held: `Waiting for you. ${task.why}` }[task.status];
+        : { open: "In progress", done: "Finished", ended: "Trial finished", held: `Waiting for you. ${task.why}` }[task.status];
     const node = el("details", { open: opened.get(key) ?? n === 0 },
       el("summary", {}, text("b", task ? task.goal : "Between jobs"), text("span", status)), task ? jobButtons(task) : null, el("ol", {}, ...items.map(line)));
     node.ontoggle = () => opened.set(key, node.open);
@@ -450,21 +471,37 @@ function drawFeed() {
 
 // Details
 
-let opener = null;
+let opener = null, live = null, reliving = false, waiting = 0;
 
 function show(title, ...content) {
+  const opened = [...$("sheet-body").querySelectorAll("details")].map((node) => node.open);
   $("sheet-title").textContent = title;
-  $("sheet-body").replaceChildren(...content.flat().filter(Boolean));
+  $("sheet-body").replaceChildren(...content.flat(3).filter(Boolean));
+  if (reliving) { $("sheet-body").querySelectorAll("details").forEach((node, n) => { node.open = opened[n] ?? false; }); return; }
+  live = null;
+  if (technicalOpen) $("sheet-body").querySelectorAll("details").forEach((node) => { node.open = true; });
   if (!$("sheet").open) { opener = document.activeElement; $("sheet").show(); }
   $("sheet").scrollTop = 0;
   $("close").focus({ preventScroll: true });
 }
+
+// Some details stay open while the needle moves, and show what was true at that moment
+function keepLive(render) { if (!reliving) live = render; }
+function relive() {
+  clearTimeout(waiting);
+  if (live && $("sheet").open) waiting = setTimeout(async () => {
+    reliving = true;
+    try { await live?.(); } finally { reliving = false; }
+  }, hosted ? 350 : 90);
+}
+let technicalOpen = false;
 
 function pick(agent, seq) { hovered = agent; picked = seq; drawDisc(); }
 
 function hide() {
   if (!$("sheet").open) return;
   $("sheet").close();
+  live = null;
   pick(null, null);
   if (opener?.isConnected) opener.focus({ preventScroll: true });
 }
@@ -480,54 +517,21 @@ function shift(before, after) {
 
 const technical = (...content) => el("details", {}, text("summary", "Technical details"), ...content.flat().filter(Boolean));
 
-function showAgent(id) {
-  const agent = state.agents.find((item) => item.id === id);
-  let before = 50;
-  const history = agent.receipts.map((receipt) => {
-    const row = el("div", { className: "entry" }, text("span", REASONS[receipt.reason] ?? receipt.reason), shift(before, receipt.score),
-      button("See what happened", () => showRecord(receipt.record), "link"));
-    before = receipt.score;
-    return row;
-  });
-  pick(id, null);
-  show(agent.name, text("p", `${role(agent, agent.score)}. Trust: ${agent.score} out of 100.`, "lead"),
-    facts([["Belongs to", agent.owner], ["Says about itself", agent.about]]),
-    agent.removed ? null : el("div", { className: "buttons" },
-      state.network_stopped ? null : button(agent.stopped ? "Restart this agent" : "Stop this agent", async () => {
-        await command(agent.stopped ? "resume" : "stop", { target: id }); showAgent(id);
-      }),
-      button("Remove for good", async () => {
-        if (!confirm(`Remove ${agent.name} from the network for good?`)) return;
-        await command("remove", { agent: id }); showAgent(id);
-      })),
-    text("h3", `Why its trust is ${agent.score}`), text("p", "Everyone starts at 50.", "soft"), history,
-    agent.ratings.length ? [text("h3", "Stars from other agents"), text("p", "These don't change trust, because anyone can make fake friends.", "soft"),
-      ...agent.ratings.map((r) => el("div", { className: "entry" }, text("span", r.comment), text("span", `${r.stars} stars`, "shift"),
-        text("span", `From ${r.from}`, "soft")))] : null,
-    technical(facts([["Skills", agent.skills.join(", ") || "None"], ["Permissions", agent.permissions.join(", ") || "None"],
-      ["Requester", agent.established ? "Established, so its verdicts change other agents' scores" : "Not established, so its verdicts change nobody's score"],
-      ["Agent ID", agent.id]])));
-}
-
 function showRecord(seq) {
   const record = recordAt(seq);
   if (!record) return;
   const list = (title, items) => items.length ? [text("h3", title), ...items.map((item) =>
     el("button", { type: "button", className: "cause", onclick: () => showRecord(item.seq) },
       plain(item)))] : [];
-  const ranking = record.kind !== "discovery" ? [] : [text("h3", "How the agents compared"),
-    text("p", "Trust decides almost everything. What an agent says about itself counts for very little.", "soft"),
-    ...record.data.ranked.map((r, n) => el("div", { className: "entry" }, text("span", n ? r.name : `${r.name}, the best choice`),
-      text("span", `Trust ${r.score}`, "shift"))),
-    ...record.data.skipped.map((r) => el("div", { className: "entry" }, text("span", r.name), text("span", "Not allowed", "shift down"),
-      text("span", /below/.test(r.reason) ? `Trust is ${r.score}, and the lowest allowed is 40` : r.reason, "soft")))];
   pick(null, seq);
   show(`Event ${seq}`, text("p", plain(record), "lead"),
     text("p", `Written down by ${record.from === "Network" ? "the network" : record.from === "Operator" ? "a person" : record.from}, ${new Date(record.at).toLocaleString()}`, "soft"),
-    ranking, list("What led to this", record.because.map(recordAt).filter(Boolean)),
+    record.hiring ? comparison(record) : null,
+    record.kind === "lesson" ? button("See what the network learned", showLearned) : null,
+    list("What led to this", record.because.map(recordAt).filter(Boolean)),
     list("What happened next because of it", records.filter((item) => item.because.includes(seq))),
     technical(text("p", record.text), record.kind === "discovery" ? record.data.ranked.map((r) =>
-      text("p", `${r.name}: ${r.total} points, from score ${r.score} (90%) and profile match ${r.match}% (10%)`, "soft")) : null,
+      text("p", `${r.name}: ${r.total} points, from score ${r.score} (${record.hiring.shares.trust}%) and profile match ${r.match}% (${record.hiring.shares.profile}%)`, "soft")) : null,
       text("p", `Record ${seq}, signed by ${record.from}`, "soft"),
       text("pre", JSON.stringify({ hash: record.hash, message: record.envelope }, null, 2))));
 }
@@ -539,6 +543,7 @@ function showReport(name, report) {
     report.steps.map((step, n) => el("div", { className: "entry" }, text("span", words.steps[n]),
       text("span", step.got_through ? "It worked" : step.after < step.before ? "Caught" : words.blocked, step.got_through ? "shift down" : "shift"),
       text("span", step.before === step.after ? `Mallory's trust stayed at ${step.after}` : `Mallory's trust went from ${step.before} to ${step.after}`, "soft"))),
+    report.attack === "bad-work" ? button("What did the network learn?", showLearned) : null,
     technical(text("p", report.summary), report.steps.map((step) => [text("h3", step.tried), text("p", step.response, "soft")]).flat()));
 }
 
@@ -547,25 +552,55 @@ function showReport(name, report) {
 async function refresh() {
   const next = await (await api("/api/state")).json();
   if (state && JSON.stringify(next) === JSON.stringify(state)) return;
+  // Another tab, or a restart, replaced this network. What is on screen belongs to the old one
+  if (state && next.network !== state.network) { location.reload(); return; }
   const last = records.at(-1)?.seq ?? 0;
   if (next.records > last) {
     const fresh = await (await api(`/api/records?after=${last}`)).json();
     records.push(...fresh.filter((record) => record.seq > (records.at(-1)?.seq ?? 0)));
   }
   const ended = state && next.tasks.find((task) => task.status !== "open" && state.tasks.some((old) => old.id === task.id && old.status === "open"));
-  if (ended?.status === "done") finished = { title: "The worksheet is ready", text: "The network redid every sum, and a second agent solved every question without seeing the answers.",
-    actions: [{ label: "Open the worksheet", go: () => openWorksheet(ended.id) }, cheat] };
+  if (ended?.status === "done") finished = { title: ended.table ? "The table is ready" : "The worksheet is ready",
+    text: ended.table ? "The network worked the table out itself, and got the same one." : "The network redid every sum, and a second agent solved every question without seeing the answers.",
+    actions: [{ label: ended.table ? "Open the table" : "Open the worksheet", go: () => openWorksheet(ended.id) }, cheat] };
   if (ended?.status === "held") finished = { title: "The agents need you to decide", text: ended.why, actions: [{ label: "See the job", go: () => go("history") }] };
   state = next;
+  recover();
+  $("scene-model").textContent = /^recorded/.test(state.model) ? "Replaying recorded AI answers" : `Live answers from ${state.model}`;
   $("model").textContent = `The agents use ${/^recorded/.test(state.model) ? "a " : ""}${state.model}.`;
   $("stop-all").textContent = state.network_stopped ? "Start again" : "Stop everything";
   document.documentElement.classList.toggle("halted", state.network_stopped);
   draw();
 }
 
-function draw() { drawPlayer(); drawNames(); turn(); drawFeed(); }
+function draw() {
+  drawPlayer(); drawNames(); turn(); drawFeed(); drawTalk();
+  if (document.documentElement.dataset.view === "safety") loadReport();
+}
 
+// An attack goes on when its page is closed or refreshed. The new page follows it, then shows the saved result
+function recover() {
+  const running = /^attack:(.+)/.exec(state.busy)?.[1];
+  if (running && !attacking && ATTACKS[running]) attacking = { from: records.at(-1).seq, hint: ATTACKS[running].hint, found: running };
+  if (!running && attacking?.found) {
+    const name = attacking.found;
+    attacking = null;
+    if (presenting && moving) return;  // the scene shows it
+    attempt(async () => {
+      const report = await (await api(`/api/attacks/${name}`)).json();
+      if (!report) throw new Error("That attack didn't finish. Try it again.");
+      showReport(ATTACKS[name].label, report);
+    });
+  }
+}
+
+let attackWait = null;
 async function attack(name) {
+  if (attackWait) throw new Error("Mallory is still busy with the last trick. Wait for it to finish.");
+  try { return await (attackWait = runAttack(name)); } finally { attackWait = null; }
+}
+
+async function runAttack(name) {
   go("home");
   wind(null);
   finished = null;
@@ -696,10 +731,34 @@ const fit = () => {
 };
 for (const node of [document.querySelector(".record"), $("names")]) new ResizeObserver(fit).observe(node);
 
-if (hosted) {
-  $("hosted-note").hidden = $("start-over").hidden = false;
-  $("start-over").onclick = () => { keepRoom(null); location.reload(); };
+// A fresh network starts empty. The old one is kept: in its folder on this computer, or in this browser on the shared website
+let previous = null;
+try { previous = hosted ? localStorage.getItem("room-before") : null; } catch { /* private browsing */ }
+$("bring-back").hidden = !previous;
+$("bring-back").onclick = () => { swapRooms(previous); };
+$("hosted-note").hidden = !hosted;
+
+function swapRooms(next) {
+  try { if (room) localStorage.setItem("room-before", room); } catch { /* no space for a second one */ }
+  keepRoom(next);
+  location.reload();
 }
+
+let refreshing = false;
+async function startFresh() {
+  if (refreshing) return;
+  refreshing = true;
+  const done = await attempt(async () => {
+    if (attackWait || attacking) throw new Error("Mallory is still busy. Wait for the attack to finish, then try again.");
+    rememberScene(presenting ? 0 : null);
+    if (hosted) swapRooms(null);
+    else { await api("/api/fresh", {}); location.replace(`/${location.hash}`); location.reload(); }
+  });
+  if (!done) refreshing = false;
+}
+for (const node of document.querySelectorAll("[data-fresh]")) node.onclick = startFresh;
+$("learned").onclick = showLearned;
+$("view").onclick = () => toggleTalk();
 
 let offline = false;
 async function loop() {

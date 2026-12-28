@@ -11,6 +11,7 @@
     <button data-go="home">Home</button>
     <button data-go="agents">Agents</button>
     <button data-go="history">History</button>
+    <button data-go="safety">Safety</button>
     <button data-go="help">Help</button>
   </nav>
   <button id="stop-all" class="button stop">Stop everything</button>
@@ -38,9 +39,13 @@
         <input id="search" type="search" aria-label="Search the history" placeholder="Search" autocomplete="off">
         <button id="every" class="link" aria-pressed="false">Show every step</button>
         <button id="verify" class="link">Check for changes</button>
+        <button id="learned" class="link">What did the network learn?</button>
       </div>
       <div id="feed"></div>
-      <button id="start-over" class="link" hidden>Start over with an empty history</button>
+      <div class="foot">
+        <button data-fresh class="link">Start a fresh network</button>
+        <button id="bring-back" class="link" hidden>Bring back the previous one</button>
+      </div>
     </section>
     <p id="legend">Each ring is an agent. <span><i class="good"></i>Good work</span> <span><i class="wrong"></i>Cheating or wrong work</span></p>
   </div>
@@ -53,10 +58,15 @@
         <path class="needle" d="M0 -150V-500"/><path class="knob" d="M0 -498V-538"/><path class="grip" d="M0 -430V-560"/>
       </g>
     </svg>
+    <div id="talk" hidden>
+      <svg id="map" viewBox="-500 -500 1000 1000" role="group" aria-label="Who sent the latest message, and to whom. Choose a name to see its messages."></svg>
+      <button id="said" class="link"></button>
+    </div>
     <button id="label" data-go="history"><strong id="count">0</strong><span>events in TRACE, their shared memory</span></button>
     <div class="wind">
       <button id="now" class="link" hidden>Back to now</button>
       <button id="play" class="link">Play the story</button>
+      <button id="view" class="link" aria-pressed="false">Show who talked to whom</button>
     </div>
   </div>
 </main>
@@ -66,6 +76,11 @@
     <h2>New here?</h2>
     <p>Six short steps show you what the agents do, and what happens when one of them cheats.</p>
     <button id="start-guide" class="button main">Show me how it works</button>
+  </section>
+  <section>
+    <h2>Showing this to others?</h2>
+    <p>Presenting mode walks through the whole demonstration with larger text. Everything in it really happens on this network, so start with a fresh one.</p>
+    <div class="buttons"><button id="present" class="button main">Start presenting</button><button data-fresh class="button">Start a fresh network</button></div>
   </section>
   <section id="words" class="for-everyone" aria-labelledby="words-title">
     <h2 id="words-title">What the words mean</h2>
@@ -96,6 +111,24 @@
   </section>
 </main>
 
+<main class="safety" aria-labelledby="safety-title">
+  <h2 id="safety-title">Trust and safety</h2>
+  <p class="lead">What was tried on this network, and what really happened.</p>
+  <div id="report"></div>
+</main>
+
+<div id="presenter" role="group" aria-label="Presenting" hidden>
+  <p><span id="scene-number"></span> <b id="scene-title"></b> <small id="scene-model"></small></p>
+  <button id="scene-pause" class="link">Pause</button>
+  <button id="scene-evidence" class="link">Evidence</button>
+  <button id="scene-technical" class="link" aria-pressed="false">Technical details</button>
+  <button id="scene-now" class="link">Back to now</button>
+  <button data-fresh class="link">Fresh network</button>
+  <button id="scene-leave" class="link">Stop presenting</button>
+  <button id="scene-back" class="button">Back</button>
+  <button id="scene-next" class="button main">Next</button>
+</div>
+
 <p id="message" role="alert"></p>
 
 <dialog id="sheet" aria-labelledby="sheet-title">
@@ -104,5 +137,9 @@
   <div id="sheet-body"></div>
 </dialog>
 <script src="/words.js"></script>
+<script src="/explain.js"></script>
+<script src="/messages.js"></script>
+<script src="/safety.js"></script>
 <script src="/app.js"></script>
+<script src="/present.js"></script>
 </html>

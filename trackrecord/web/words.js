@@ -100,7 +100,7 @@ const ATTACKS = {
   },
   "fake-reviews": {
     label: "Fake reviews", hint: "Mallory asks fake friends to praise her", blocked: "Didn't work",
-    summary: "Praise doesn't count here. Only checked work does, and only for agents the network trusts. One trusted insider can't help Mallory either. One trick did work: two trusted insiders, working together while every honest agent is away.",
+    summary: "Praise doesn't count here. Only checked work does, and only for agents the network trusts. Once honest agents have a good record, one trusted insider can't help Mallory either. One trick did work: two trusted insiders, working together while every honest agent is away.",
     steps: ["Got five fake friends to give 5 stars", "Got the fake friends to give her real, easy jobs", "Got a trusted insider to offer her a job",
       "Waited until every honest agent was away, then used the insider", "Did the same three more times",
       "Brought in a second trusted insider"],

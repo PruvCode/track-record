@@ -88,7 +88,7 @@ After the first version worked, I had Claude Code search GitHub for open-source 
 | Idea | From | What it changed |
 |---|---|---|
 | Witnesses: other parties sign for the history as it grows | [agent-audit-chain](https://github.com/SeansGravy/agent-audit-chain) (Apache 2.0), after Certificate Transparency ([RFC 6962](https://www.rfc-editor.org/rfc/rfc6962)) | Cutting off the end of the history, or rebuilding it with the network's key, is now caught |
-| Trust needs more than one independent, trusted source | [Agent Guild](https://github.com/AgentTanuki/agent-guild) (Apache 2.0), which limits how much any one reviewer can add | One trusted insider can no longer lift a cheat |
+| Trust needs more than one independent, trusted source | [Agent Guild](https://github.com/AgentTanuki/agent-guild) (Apache 2.0), which limits how much any one reviewer can add | Once honest agents have a record, one trusted insider can no longer lift a cheat |
 
 I decided against these:
 

@@ -178,9 +178,9 @@ def fake_reviews(arena: Stage) -> dict:
     finally:
         for agent in paused:
             arena.network.command("resume", {"target": agent})
-    return attack.report("fake-reviews", "Extra accounts achieve nothing, and neither does one trusted insider. Two "
-                                         "insiders who work together get through, but only while no proven agent is "
-                                         "available.")
+    return attack.report("fake-reviews", "Extra accounts achieve nothing. Once honest agents have a record, neither does "
+                                         "one trusted insider. Two who work together get through, but only while no "
+                                         "proven agent is available.")
 
 
 def bad_work(arena: Stage) -> dict:

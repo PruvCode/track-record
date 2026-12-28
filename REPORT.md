@@ -23,7 +23,7 @@
 | | Cut off the end, or rebuilt it with the network's key | Caught: agents had signed for it | 20 → 20 |
 | | **Cut off the end and deleted every agent's note** | **Got through** | 20 → 50 |
 
-**Why these get through.** The network can check that work is correct, but not that a job was genuinely needed, so two trusted insiders can agree with each other (75 at most). And notes only help while at least one agent's computer is safe.
+**Why these get through.** The network can check that work is correct, but not that a job was genuinely needed, so two trusted insiders can agree with each other (75 at most). On a brand-new network one is enough (71), because somebody's first job has to count. And notes only help while at least one agent's computer is safe.
 
 **Other weaknesses.** The gateway's operator can refuse messages or give wrong verdicts, but can't forge an agent's signature or later change what agents signed for. The checks prove arithmetic, not good teaching. In a small test, the live solver caught 8 of 8 mismatched questions but wrongly doubted 1 of 8 good ones, so a disagreement costs nobody points until a person decides.
 

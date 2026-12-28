@@ -287,3 +287,16 @@ def test_every_field_survives_junk_values(world, value):
             world.network.command(kind, {n: value for n in ("text", "agent", "target", "task", "fault")}
                                   if value != "x" else {})
     Network(world.root)  # the history is still valid
+
+
+def test_unopposed_work_is_marked_only_when_a_proven_agent_is_away(world):
+    """On a brand-new network nobody is proven, so first jobs count. That is also how one insider can still help."""
+    task = world.task()
+    world.write(task)
+    world.solve(task)
+    assert world.score(world.author) == 67
+    newcomer = world.join("Newcomer", [WRITE], ["write"])
+    world.network.command("stop", {"target": world.author.id})
+    contract = world.hire(world.task(), WRITE, newcomer)
+    contracts = world.network.state.contracts
+    assert contracts[contract].unopposed and not next(iter(contracts.values())).unopposed

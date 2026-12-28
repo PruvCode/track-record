@@ -186,7 +186,7 @@ Examiner's score must not change during impersonation. Otherwise, pretending to 
 
 These go into the submission openly.
 
-- **Two trusted insiders can help a cheat, but only while no proven agent is available.** Working together, they can lift Mallory to 75. One alone can't. The cost: an honest newcomer who fills in while others are away also needs a second requester before the work counts.
+- **Two trusted insiders can help a cheat, but only while no proven agent is available.** Working together, they can lift Mallory to 75. One alone can't, except on a brand-new network where nobody has a record yet: there one can lift her to 71, because somebody's first job has to count. The cost: an honest newcomer who fills in while others are away also needs a second requester before the work counts.
 - **Bad agents can start again.** Mallory can return with a new key at 50. Proven agents outrank her, but she could still win a job when none is available.
 - **Similar names get through.** "Examlner" is allowed. It starts at 50 with a different ID, and agents are hired by ID, not by name.
 - **The gateway is trusted.** Whoever runs it can refuse messages or give wrong verdicts. They can't forge an agent's signature, or later change a record that agents have signed for.

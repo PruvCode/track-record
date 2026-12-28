@@ -19,7 +19,7 @@ from memory.redact import redact_value as redact
 
 from trackrecord.identity import Identity, digest, signature_ok
 
-__all__ = ["BrokenLedger", "Ledger", "Record", "Replay", "redact"]
+__all__ = ["START", "BrokenLedger", "Ledger", "Record", "Replay", "redact"]
 
 REPO = "trackrecord"
 START = "0" * 64
@@ -70,11 +70,20 @@ class Ledger:
         self._lock = threading.Lock()
         with closing(store.connect(self.db)) as conn:
             store.init_schema(conn)
-        self.count, self.head = 0, START
         self._messages: dict[int, int] = {}
-        records = list(self.verified_records())
-        if records:
-            self.count, self.head = records[-1].seq, records[-1].hash
+        self._hashes = [START, *(record.hash for record in self.verified_records())]
+
+    @property
+    def count(self) -> int:
+        return len(self._hashes) - 1
+
+    @property
+    def head(self) -> str:
+        return self._hashes[-1]
+
+    def hash_at(self, seq: object) -> str | None:
+        """The hash the history had when it was ``seq`` records long."""
+        return self._hashes[seq] if type(seq) is int and 0 <= seq <= self.count else None
 
     def new_task(self, title: str) -> str:
         with self._lock, closing(store.connect(self.db)) as conn:
@@ -115,7 +124,7 @@ class Ledger:
                 conn.rollback()
                 raise Replay("this message was already received")
             conn.commit()
-            self.count, self.head = link["seq"], link_hash
+            self._hashes.append(link_hash)
             self._messages[link["seq"]] = message_id
             return Record(link["seq"], event_id, task, envelope, link["text"], link["because"], link_hash)
 

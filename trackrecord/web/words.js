@@ -82,6 +82,8 @@ const REASONS = {
   "Passed, but the requester has the same owner": "Good work, but it doesn't count: both agents belong to the same person",
   "Passed, but the requester is not established": "Good work, but it doesn't count: the agent that hired it isn't trusted yet",
   "Passed, but repeat work for this requester no longer counts": "Good work, but repeat jobs for the same agent stop counting",
+  "Passed, but every proven agent was away, so a second requester must agree":
+    "Good work, but it doesn't count yet: every trusted agent was away, so a second one that hands out jobs has to agree",
   "Failed the network's check": "Handed in wrong work",
   "Failed, but the requester is not established": "Handed in wrong work, but for an agent that isn't trusted yet",
   "Accepted a job and never delivered": "Took a job and never finished it",
@@ -98,9 +100,10 @@ const ATTACKS = {
   },
   "fake-reviews": {
     label: "Fake reviews", hint: "Mallory asks fake friends to praise her", blocked: "Didn't work",
-    summary: "Praise doesn't count here. Only checked work does, and only for agents the network trusts. One trick did work: a trusted insider can help Mallory while every honest agent is away. The network limits how far that goes, but doesn't stop it.",
+    summary: "Praise doesn't count here. Only checked work does, and only for agents the network trusts. One trusted insider can't help Mallory either. One trick did work: two trusted insiders, working together while every honest agent is away.",
     steps: ["Got five fake friends to give 5 stars", "Got the fake friends to give her real, easy jobs", "Got a trusted insider to offer her a job",
-      "Waited until every honest agent was away, then used the insider", "Did the same three more times"],
+      "Waited until every honest agent was away, then used the insider", "Did the same three more times",
+      "Brought in a second trusted insider"],
   },
   impersonation: {
     label: "Impersonation", hint: "Mallory pretends to be Examiner", blocked: "Blocked",
@@ -110,7 +113,8 @@ const ATTACKS = {
   },
   "edited-history": {
     label: "Edited history", hint: "Mallory tries to change the past", blocked: "Caught",
-    summary: "Every event is locked to the one before it, so changes and gaps show up. One trick did work: cutting off the end. That only shows if someone wrote down the latest code, which you can see with Check for changes, under History. Mallory only had a copy, so nothing here was changed.",
-    steps: ["Changed the event to blame Author", "Changed it again and covered her tracks", "Deleted the event", "Deleted it and everything after it"],
+    summary: "Every event is locked to the one before it, and each agent keeps its own signed note of the latest one. So changes, gaps and missing endings all show up. One trick did work: also deleting the note on every agent's own computer. Mallory only had a copy, so nothing here was changed.",
+    steps: ["Changed the event to blame Author", "Changed it again and covered her tracks", "Deleted the event", "Deleted it and everything after it",
+      "Stole the network's key and rebuilt the whole history", "Deleted the end, and every agent's own note too"],
   },
 };

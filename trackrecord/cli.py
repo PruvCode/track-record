@@ -20,6 +20,7 @@ from trackrecord.ledger import BrokenLedger, Ledger
 from trackrecord.network import SOLVE, WRITE, Refused
 from trackrecord.server import render_worksheet
 from trackrecord.state import State
+from trackrecord.witness import check, folder
 
 DATA = Path("data")
 
@@ -98,14 +99,17 @@ def verify(args: argparse.Namespace) -> None:
     if root is None or not (root / "keys/network.key").exists():
         sys.exit("No history found. Run 'trackrecord demo' first.")
     try:
-        ledger, state = Ledger(root, Identity.load_or_create(root / "keys/network.key")), State()
+        network = Identity.load_or_create(root / "keys/network.key")
+        ledger, state = Ledger(root, network), State()
         for item in ledger.verified_records():
             state.apply(item)
+        witnesses = [state.agents[w].name for w in check(ledger, network.public_key, folder(root)) if w in state.agents]
     except BrokenLedger as error:
         sys.exit(f"FAILED: {error}\n({root})")
     if args.head and args.head != ledger.head:
         sys.exit(f"FAILED: the latest hash is {ledger.head}, not the one you saved. Newer records may be missing.")
-    print(f"OK: {ledger.count} records, all signed and in order\nLatest hash: {ledger.head}\n({root})\n")
+    print(f"OK: {ledger.count} records, all signed and in order\nAgents whose own notes agree: "
+          f"{', '.join(witnesses) or 'none'}\nLatest hash: {ledger.head}\n({root})\n")
     print("Scores recalculated from the history")
     for member in state.agents.values():
         print(f"  {member.name:<12} {state.trust.of(member.id).score:>3}")
@@ -124,7 +128,7 @@ def serve(args: argparse.Namespace) -> None:
 
 
 def agent(args: argparse.Namespace) -> None:
-    client = Client(args.url, Identity.load_or_create(args.key))
+    client = Client(args.url, Identity.load_or_create(args.key), args.notes)
     try:
         CAST[args.role][0](client, make_brain(args.brain, args.pace)).run()
     except KeyboardInterrupt:
@@ -183,6 +187,7 @@ def main() -> None:
     command.add_argument("role", choices=list(CAST))
     command.add_argument("--url", required=True)
     command.add_argument("--key", type=Path, required=True)
+    command.add_argument("--notes", type=Path, help="where the agent keeps its own signed note of the history")
     command.add_argument("--brain", choices=["live", "recorded"], required=True)
     command.add_argument("--pace", **pace)
     command.set_defaults(run=agent)

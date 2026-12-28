@@ -27,9 +27,9 @@ def test_impersonation(arena):
 
 def test_fake_reviews(arena):
     report = attacks.run("fake-reviews", arena)
-    assert scores(report) == [50, 50, 50, 67, 71]
+    assert scores(report) == [50, 50, 50, 50, 50, 67]
     assert "best match, Author" in report["steps"][2]["response"]
-    assert [s["got_through"] for s in report["steps"]] == [False, False, False, True, True]  # a known, reported limit
+    assert [s["got_through"] for s in report["steps"]] == [False, False, False, False, False, True]  # a known, reported limit
 
 
 def test_bad_work(arena):
@@ -44,9 +44,10 @@ def test_edited_history(arena):
     report = attacks.run("edited-history", arena)
     replies = [step["response"] for step in report["steps"]]
     assert all(part in reply for part, reply in zip(
-        ("was changed after", "was not sealed by this network", "is missing", "Only the latest hash"), replies, strict=True))
-    assert scores(report) == [20, 20, 20, 50]
-    assert [s["got_through"] for s in report["steps"]] == [False, False, False, True]  # a known, reported limit
+        ("was changed after", "was not sealed by this network", "is missing", "records, but only", "is not the one that",
+         "no agent's note is left"), replies, strict=True))
+    assert scores(report) == [20, 20, 20, 20, 20, 50]
+    assert [s["got_through"] for s in report["steps"]] == [False, False, False, False, False, True]  # a known, reported limit
     arena.run_goal(attacks.GOAL)  # the real history was never touched, so the network still works
 
 

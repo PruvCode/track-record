@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import secrets
 import socket
 import subprocess
@@ -19,6 +20,7 @@ from trackrecord.client import Client
 from trackrecord.identity import Identity
 from trackrecord.network import Network
 from trackrecord.server import create_app
+from trackrecord.witness import check, folder
 
 # Made-up people and agents. The first one with a skill wins a tie.
 CAST = {
@@ -42,8 +44,13 @@ class Stage:
 
     def __init__(self, root: Path):
         self.root, self.network = root, Network(root)
+        check(self.network.ledger, self.network.identity.public_key, folder(root))
 
     def client(self, identity: Identity) -> Client:
+        raise NotImplementedError
+
+    def witness(self) -> None:
+        """Return once every honest agent has signed for the history as it is now."""
         raise NotImplementedError
 
     def wait(self, condition, timeout: float) -> None:
@@ -60,6 +67,10 @@ class Stage:
 
     def _key_path(self, name: str) -> Path:
         return self.root / "keys" / f"{name}.key"
+
+    def notes(self, role: str) -> Path:
+        """Where an agent keeps its own note of the history. Never inside the network's database."""
+        return folder(self.root) / f"{role}.json"
 
     def key(self, name: str) -> Identity:
         return Identity.load_or_create(self._key_path(name))
@@ -106,7 +117,8 @@ class Arena(Stage):
         self.enrol()
         self._agents = [
             subprocess.Popen([sys.executable, "-m", "trackrecord.cli", "agent", role, "--url", self.url,
-                              "--key", str(self._key_path(role)), "--brain", self.brain,
+                              "--key", str(self._key_path(role)), "--notes", str(self.notes(role)),
+                              "--brain", self.brain,
                               "--pace", str(self.pace)])
             for role in CAST
         ]
@@ -122,6 +134,15 @@ class Arena(Stage):
 
     def client(self, identity: Identity) -> Client:
         return Client(self.url, identity)
+
+    def witness(self) -> None:
+        target = self.network.ledger.count
+
+        def signed(role: str) -> bool:
+            path = self.notes(role)
+            return path.exists() and json.loads(path.read_text())["signed"]["note"]["records"] >= target
+
+        self.wait(lambda: all(signed(role) for role in CAST), 30)
 
     def wait(self, condition, timeout: float) -> None:
         deadline = time.monotonic() + timeout

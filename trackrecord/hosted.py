@@ -30,6 +30,7 @@ from trackrecord.client import DirectClient
 from trackrecord.identity import Identity
 from trackrecord.network import Refused
 from trackrecord.server import add_pages, create_app
+from trackrecord.witness import folder
 
 MAX_RECORDS = 1200  # about 2 MB sealed; the host accepts 4.5 MB
 MAX_SECONDS = 40
@@ -41,10 +42,15 @@ class Room(Stage):
     def __init__(self, root: Path):
         super().__init__(root)
         self.enrol()
-        self._agents = [kind(self.client(self.key(role)), RecordedBrain()) for role, (kind, _profile) in CAST.items()]
+        self._agents = [kind(DirectClient(self.network, self.key(role), self.notes(role)), RecordedBrain())
+                        for role, (kind, _profile) in CAST.items()]
 
     def client(self, identity: Identity) -> DirectClient:
         return DirectClient(self.network, identity)
+
+    def witness(self) -> None:
+        for agent in self._agents:
+            agent.client.poll()
 
     def tick(self) -> None:
         """Let the agents work until something new happens, so that people can follow each step."""
@@ -78,7 +84,8 @@ def _cipher() -> Fernet:
 def seal(root: Path) -> str:
     packed = io.BytesIO()
     with zipfile.ZipFile(packed, "w", zipfile.ZIP_LZMA) as archive:
-        for path in (*sorted((root / "keys").glob("*.key")), root / ".agent-memory" / "memory.db"):
+        for path in (*sorted((root / "keys").glob("*.key")), *sorted(folder(root).glob("*.json")),
+                     root / ".agent-memory" / "memory.db"):
             archive.write(path, path.relative_to(root))
     return _cipher().encrypt(packed.getvalue()).decode()
 
@@ -129,5 +136,7 @@ def visit_room(visit: Visit) -> dict:
             room.tick()
         reply = asyncio.run(forward(room, visit))
         changed = room.network.ledger.count != before
+        if changed:
+            room.witness()
         return {"status": reply.status_code, "type": reply.headers.get("content-type", ""), "body": reply.text,
                 "room": seal(root) if changed else None}

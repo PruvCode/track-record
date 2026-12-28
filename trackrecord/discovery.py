@@ -24,6 +24,13 @@ def text_match(query: str, profile: str) -> float:
     return len(wanted & offered) / len(wanted) if wanted else 0.0
 
 
+def unopposed(state: State, skill: str, ranked: list[dict]) -> bool:
+    """Whether a newcomer leads only because every agent with a record in this skill is unavailable."""
+    proven = {agent.id for agent in state.agents.values() if skill in agent.skills
+              and state.trust.of(agent.id).proven and agent.id not in state.removed}
+    return bool(proven) and not proven & {entry["agent"] for entry in ranked}
+
+
 def rank(state: State, skill: str, query: str, *, avoid: dict[str, str]) -> dict:
     """Rank every agent with the skill. ``avoid`` maps an agent ID to why it can't take this job."""
     ranked, skipped = [], []

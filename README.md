@@ -30,7 +30,7 @@ No API key is needed. If [Ollama](https://ollama.com) is running with `qwen3:8b`
 | `uv run trackrecord attack bad-work` | Mallory delivers wrong answers, then tries again under two names |
 | `uv run trackrecord attack edited-history` | Mallory breaks into a copy of the database and tries to erase her failure |
 | `uv run trackrecord attack all` | All four |
-| `uv run trackrecord verify` | Checks that no saved record was changed or removed |
+| `uv run trackrecord verify` | Checks that no saved record was changed or removed, and that every agent's own signed note agrees |
 | `uv run trackrecord serve` | Opens the dashboard: names sized by score, the whole history as a record you can click, the evidence behind each score, stop buttons and attacks. Add `--pace 1` to slow a recorded run so people can follow it |
 | `uv run pytest` | Runs the tests |
 | `uv run python evals/blind_solver.py` | Measures how well the live solver catches mismatched questions (needs Ollama) |
@@ -69,6 +69,7 @@ To deploy a change: `vercel deploy --prod`. It needs a `ROOM_KEY` secret (a Fern
 |---|---|
 | `identity.py` | Keys, agent IDs, signed messages |
 | `ledger.py` | Signs, chains and saves records. The only file that talks to TRACE |
+| `witness.py` | Each agent's own signed note of the history, and the check against it |
 | `trust.py` | The score rules |
 | `state.py` | Rebuilds the current picture from the records |
 | `discovery.py` | Ranks agents for a job |
@@ -79,6 +80,21 @@ To deploy a change: `vercel deploy --prod`. It needs a `ROOM_KEY` secret (a Fern
 | `server.py`, `client.py`, `web/` | HTTP and the dashboard |
 | `arena.py`, `cli.py` | Starts everything |
 | `hosted.py` | The shared website |
+
+## Ideas from other open-source projects
+
+After the first version worked, I had Claude Code search GitHub for open-source projects on agent identity and trust, and compare the four closest ones with this. Two ideas closed attacks that were getting through. Both were written from scratch for this project, and no code was copied.
+
+| Idea | From | What it changed |
+|---|---|---|
+| Witnesses: other parties sign for the history as it grows | [agent-audit-chain](https://github.com/SeansGravy/agent-audit-chain) (Apache 2.0), after Certificate Transparency ([RFC 6962](https://www.rfc-editor.org/rfc/rfc6962)) | Cutting off the end of the history, or rebuilding it with the network's key, is now caught |
+| Trust needs more than one independent, trusted source | [Agent Guild](https://github.com/AgentTanuki/agent-guild) (Apache 2.0), which limits how much any one reviewer can add | One trusted insider can no longer lift a cheat |
+
+I decided against these:
+
+- **EigenTrust**, used by Agent Guild and [BasedAgents](https://github.com/maxfain/basedagents). It spreads trust outwards from trusted agents. Here only checked work for a trusted requester counts, which gives the same protection with a score people can work out by hand.
+- **Trust that fades with time, or spreads blame to partners**, from Microsoft's [Agent Governance Toolkit](https://github.com/microsoft/agent-governance-toolkit). Blaming partners would let a cheat harm honest agents by working with them.
+- **Escrow and payments**, from BasedAgents. The hackathon rules don't allow real money.
 
 See [REPORT.md](REPORT.md) for the design, attack results and what was left out.
 

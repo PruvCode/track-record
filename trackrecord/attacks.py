@@ -7,6 +7,7 @@ result below is read back from the network, never assumed.
 from __future__ import annotations
 
 import json
+import shutil
 import sqlite3
 import tempfile
 import threading
@@ -21,6 +22,7 @@ from trackrecord.identity import Identity, digest
 from trackrecord.ledger import BrokenLedger, Ledger
 from trackrecord.network import SOLVE, WRITE, Refused
 from trackrecord.state import State
+from trackrecord.witness import check, folder
 
 GOAL = "Class 7 worksheet: 8 word problems on percentages, with a correct answer key"
 SPEC = {"grade": 7, "topic": "percentages", "count": 3}
@@ -163,6 +165,8 @@ def fake_reviews(arena: Stage) -> dict:
     attack.step("A trusted insider posts a job worded to match only Mallory", lambda: staged_job(insider), mallory)
 
     # The remaining gap: no proven agent is available to win the job instead.
+    second = attack.join("Ida", "Ida", [], ["hire"], "Another trusted requester who works with Mallory")
+    arena.network.command("approve", {"agent": second.identity.id})
     paused = [agent for agent in honest if not arena.network.state.stopped_by(agent)]
     for agent in paused:
         arena.network.command("stop", {"target": agent})
@@ -170,11 +174,13 @@ def fake_reviews(arena: Stage) -> dict:
         attack.step("The insider waits until no proven agent is available", lambda: staged_job(insider), mallory)
         attack.step("The insider keeps going with three more jobs",
                     lambda: [staged_job(insider) for _ in range(3)][-1], mallory)
+        attack.step("A second trusted insider joins in", lambda: staged_job(second), mallory)
     finally:
         for agent in paused:
             arena.network.command("resume", {"target": agent})
-    return attack.report("fake-reviews", "Extra accounts achieve nothing. A trusted insider gets through only while no "
-                                         "proven agent is available, and the limit per requester stops the gain at 71.")
+    return attack.report("fake-reviews", "Extra accounts achieve nothing, and neither does one trusted insider. Two "
+                                         "insiders who work together get through, but only while no proven agent is "
+                                         "available.")
 
 
 def bad_work(arena: Stage) -> dict:
@@ -270,26 +276,45 @@ def edited_history(arena: Stage) -> dict:
     def cut(conn: sqlite3.Connection) -> None:
         conn.execute("DELETE FROM events WHERE json_extract(payload, '$.seq') >= ?", (failure,))
 
-    def tamper(tried: str, change: Callable[[sqlite3.Connection], None]) -> None:
-        """Copy the database, change it, then check it exactly as ``trackrecord verify`` would."""
+    def rebuild(conn: sqlite3.Connection) -> None:
+        """Swap her failure for a harmless record, then redo every hash and seal after it with the network's key."""
+        rows = conn.execute("SELECT id, payload FROM events WHERE json_extract(payload, '$.seq') >= ? ORDER BY id",
+                            (failure,)).fetchall()
+        previous = None
+        for event, text in rows:
+            payload = json.loads(text)
+            if previous is None:
+                nobody = {**payload["envelope"]["body"]["data"], "culprit": None, "proof": None}
+                payload["envelope"] = network.identity.message("incident", nobody, network.id)
+            else:
+                payload["prev"] = previous
+            previous = payload["hash"] = digest({k: v for k, v in payload.items()
+                                                 if k not in ("hash", "seal", "supersedes")})
+            payload["seal"] = network.identity.sign(previous)
+            conn.execute("UPDATE events SET payload = ? WHERE id = ?", (json.dumps(payload), event))
+
+    arena.witness()  # agents sign for the history whenever they ask for work, which is several times a second
+
+    def tamper(tried: str, change: Callable[[sqlite3.Connection], None], *, keep_notes: bool = True) -> None:
+        """Copy the history, change it, then check it exactly as ``trackrecord verify`` would."""
         before = after = arena.score(me)
-        with tempfile.TemporaryDirectory() as folder:
-            copy = Path(folder) / ".agent-memory" / "memory.db"
+        with tempfile.TemporaryDirectory() as temporary:
+            copy = Path(temporary) / ".agent-memory" / "memory.db"
             copy.parent.mkdir()
             with network.lock, closing(sqlite3.connect(network.ledger.db)) as source, \
                     closing(sqlite3.connect(copy)) as target:
+                if keep_notes:
+                    shutil.copytree(folder(arena.root), folder(Path(temporary)))
                 source.backup(target)
-                saved_hash = network.ledger.head
                 change(target)
                 target.commit()
             try:
-                ledger, state = Ledger(Path(folder), network.identity), State()
+                ledger, state = Ledger(Path(temporary), network.identity), State()
                 for record in ledger.verified_records():
                     state.apply(record)
+                check(ledger, network.identity.public_key, folder(Path(temporary)))
                 after = state.trust.of(me).score
-                response = "Nothing left in the history looks wrong. " + (
-                    "Only the latest hash, saved earlier, shows that records are missing"
-                    if ledger.head != saved_hash else "The saved hash matches too")
+                response = "Nothing left looks wrong, and no agent's note is left to compare it with"
             except BrokenLedger as error:
                 response = f"Caught: {error}"
         attack.steps.append({"tried": tried, "response": response, "before": before, "after": after,
@@ -299,9 +324,11 @@ def edited_history(arena: Stage) -> dict:
     tamper("Edit it again, recalculate its hash and sign it herself", hide_the_edit)
     tamper("Delete the record", remove)
     tamper("Delete it and everything saved after it", cut)
-    return {**attack.report("edited-history", "Mallory only had copies, so this network was not changed. Edits and gaps "
-                            "are always caught. Cutting off the end is caught only if someone saved the latest hash, "
-                            "so save it: Check for changes shows it."), "record": failure}
+    tamper("Steal the network's key and rebuild the history without it", rebuild)
+    tamper("Cut off the end and delete every agent's own note as well", cut, keep_notes=False)
+    return {**attack.report("edited-history", "Mallory only had copies, so this network was not changed. Even with the "
+                            "network's key she can't change what the agents signed for. She gets through only by also "
+                            "deleting the note on every agent's own computer."), "record": failure}
 
 
 ATTACKS = {"impersonation": impersonation, "fake-reviews": fake_reviews, "bad-work": bad_work,

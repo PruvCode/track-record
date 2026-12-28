@@ -37,6 +37,7 @@ class Contract:
     skill: str
     terms: dict
     offered_at: str
+    unopposed: bool = False
     status: str = "offered"
     output: list | None = None
     delivery: int | None = None
@@ -113,7 +114,8 @@ class State:
 
     def _contract(self, record: Record, data: dict) -> None:
         contract = Contract(id=record.seq, task=record.task, requester=data["requester"], worker=data["worker"],
-                            skill=data["skill"], terms=data["terms"], offered_at=record.body["at"])
+                            skill=data["skill"], terms=data["terms"], offered_at=record.body["at"],
+                            unopposed=data.get("unopposed", False))
         self.contracts[contract.id] = contract
         self.tasks[record.task].contracts.append(contract)
 
@@ -136,7 +138,8 @@ class State:
         contract.status, contract.reasons = data["result"], data["reasons"]
         if data["result"] == "passed":
             same_owner = self.same_owner(contract.worker, contract.requester)
-            self.trust.passed(contract.worker, contract.requester, record.seq, same_owner=same_owner)
+            self.trust.passed(contract.worker, contract.requester, record.seq, same_owner=same_owner,
+                              unopposed=contract.unopposed)
         else:
             self.trust.failed(contract.worker, contract.requester, record.seq)
 

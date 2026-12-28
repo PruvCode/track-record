@@ -662,10 +662,11 @@ $("close").onclick = hide;
 addEventListener("keydown", (event) => { if (event.key === "Escape") hide(); });
 $("stop-all").onclick = () => command(state?.network_stopped ? "resume" : "stop", { target: "network" });
 $("verify").onclick = () => attempt(async () => {
-  const result = await (await api("/api/verify")).json();
+  const result = await (await api("/api/verify")).json(), agree = new Intl.ListFormat("en-GB").format(result.witnesses ?? []);
   show("Nothing was changed", text("p", `All ${result.records} events are exactly as they were written, and in order.`, "lead"),
-    text("h3", "Want to be extra sure?"), text("p", "Write this code down. If someone later cuts off the end of the history, the code won't match."), text("pre", result.head),
-    technical(text("p", "Checked every Ed25519 signature and the SHA-256 hash chain. The code is the hash of the latest record." + (hosted ? "" : " In a terminal: trackrecord verify --head followed by the code."))));
+    ...(agree ? [text("h3", "The agents agree"), text("p", `${agree} each keep their own signed note of the history. Every note matches, so nothing was cut off or rewritten behind their backs.`)] : []),
+    text("h3", "Want to be extra sure?"), text("p", "Write this code down. If the history is ever changed, the code won't match."), text("pre", result.head),
+    technical(text("p", "Checked every Ed25519 signature, the SHA-256 hash chain and each agent's witness note. The code is the hash of the latest record." + (hosted ? "" : " In a terminal: trackrecord verify --head followed by the code."))));
 });
 $("every").onclick = () => {
   every = !every;

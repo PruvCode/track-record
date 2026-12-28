@@ -3,17 +3,19 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
 
 import httpx
 
 from trackrecord.identity import Identity
 from trackrecord.ledger import redact
 from trackrecord.network import Network, Refused
+from trackrecord.witness import Notebook
 
 
 class Client:
-    def __init__(self, url: str, identity: Identity):
-        self.identity = identity
+    def __init__(self, url: str, identity: Identity, notes: Path | None = None):
+        self.identity, self._notebook = identity, Notebook(notes, identity) if notes else None
         self._http = httpx.Client(base_url=url, timeout=30)
         self.network = self._http.get("/api/network").raise_for_status().json()["network"]
 
@@ -28,7 +30,12 @@ class Client:
         return reply
 
     def poll(self) -> dict:
-        return self.send_raw(self.identity.message("poll", {}, self.network), "/api/poll")
+        """Ask for work. An agent with a notebook also checks that the history it saw before is still there."""
+        seen = self._notebook.seen if self._notebook else 0
+        reply = self.send_raw(self.identity.message("poll", {"seen": seen}, self.network), "/api/poll")
+        if self._notebook:
+            self._notebook.update(reply["history"])
+        return reply
 
     def register(self, owner: Identity, /, **profile) -> dict:
         """Join the network. The owner signs the profile too, which proves the agent is theirs."""
@@ -40,8 +47,9 @@ class Client:
 class DirectClient(Client):
     """For agents in the same process as the network. Messages are signed and checked exactly as over HTTP."""
 
-    def __init__(self, network: Network, identity: Identity):
+    def __init__(self, network: Network, identity: Identity, notes: Path | None = None):
         self.identity, self.network, self._gateway = identity, network.id, network
+        self._notebook = Notebook(notes, identity) if notes else None
 
     def send_raw(self, envelope: dict, path: str = "/api/messages") -> dict:
         receive = self._gateway.poll if path == "/api/poll" else self._gateway.submit

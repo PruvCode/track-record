@@ -60,3 +60,17 @@ def test_one_requester_can_never_make_an_agent_established(book):
     assert not book.of("worker").established
     passes(book, "second")
     assert book.of("worker").established
+
+
+def test_work_while_every_proven_agent_is_away_needs_a_second_requester(book):
+    for _ in range(5):
+        book.passed("worker", "planner", 1, same_owner=False, unopposed=True)
+    assert book.of("worker").score == 50 and not book.of("worker").proven
+    book.passed("worker", "second", 1, same_owner=False, unopposed=True)
+    assert book.of("worker").score == 67 and book.of("worker").proven
+
+
+def test_untrusted_requesters_do_not_count_as_the_second_one(book):
+    book.passed("worker", "extra", 1, same_owner=False, unopposed=True)
+    book.passed("worker", "planner", 1, same_owner=False, unopposed=True)
+    assert book.of("worker").score == 50

@@ -32,6 +32,11 @@ class Standing:
     def established(self) -> bool:
         return self.approved or self.score >= ESTABLISHED_SCORE
 
+    @property
+    def proven(self) -> bool:
+        """Has done work that counted, and can still be hired."""
+        return self.good > 0 and self.score >= HIRING_SCORE
+
 
 class TrustBook:
     def __init__(self):
@@ -44,14 +49,19 @@ class TrustBook:
         self.of(agent).approved = True
         self._note(agent, record, "Approved by the operator as a requester")
 
-    def passed(self, agent: str, requester: str, record: int, *, same_owner: bool) -> None:
+    def passed(self, agent: str, requester: str, record: int, *, same_owner: bool,
+               unopposed: bool = False) -> None:
         standing = self.of(agent)
         if same_owner:
             return self._note(agent, record, "Passed, but the requester has the same owner")
         if not self.of(requester).established:
             return self._note(agent, record, "Passed, but the requester is not established")
+        others = standing.passes.keys() - {requester}
         earlier = standing.passes[requester]
         standing.passes[requester] += 1
+        if unopposed and not others:
+            # One trusted requester could have waited for this moment to help a friend, so its word isn't enough.
+            return self._note(agent, record, "Passed, but every proven agent was away, so a second requester must agree")
         weight = PASS_WEIGHTS[earlier] if earlier < len(PASS_WEIGHTS) else 0.0
         standing.good += weight
         reason = "Passed the network's check" if weight else "Passed, but repeat work for this requester no longer counts"

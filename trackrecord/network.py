@@ -7,8 +7,8 @@ import threading
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-from trackrecord import checker
-from trackrecord.discovery import SKILL_PERMISSIONS, rank
+from trackrecord import checker, witness
+from trackrecord.discovery import SKILL_PERMISSIONS, rank, unopposed
 from trackrecord.identity import Identity, canonical, digest, id_for, signature_ok
 from trackrecord.ledger import Ledger, Record, Replay, redact
 from trackrecord.state import ACTIVE, Contract, State, Task
@@ -92,16 +92,17 @@ class Network:
             need(digest(body) not in self._polls, "replay", "this message was already received")
             self._polls[digest(body)] = now
             self._expire_overdue()
+            history = witness.statement(self.ledger, self.identity, body["data"].get("seen", 0))
             blocked = self.state.stopped_by(agent)
             if blocked:
-                return {"stopped": blocked, "jobs": [], "tasks": []}
+                return {"stopped": blocked, "jobs": [], "tasks": [], "history": history}
             jobs = [self._job(c) for c in self.state.contracts.values()
                     if c.worker == agent and c.status in ("offered", "accepted") and c.task not in self.state.stops]
             tasks = [{"id": t.id, "goal": t.goal, "spec": t.spec, "status": t.status,
                       "contracts": [{"id": c.id, "skill": c.skill, "status": c.status} for c in t.contracts]}
                      for t in self.state.tasks.values()
                      if t.owner == agent and t.status == "open" and t.id not in self.state.stops]
-            return {"stopped": None, "jobs": jobs, "tasks": tasks}
+            return {"stopped": None, "jobs": jobs, "tasks": tasks, "history": history}
 
     def command(self, kind: str, data: dict) -> dict:
         """Sign and submit an operator command."""
@@ -293,7 +294,8 @@ class Network:
         offer = self._save(envelope, f"{self.name(sender)} offered the job to {self.name(worker)}", task=task.id)
         learned = f", with {len(lessons)} lesson from earlier work" if lessons else ""
         record = self._announce(
-            "contract", {"requester": sender, "worker": worker, "skill": skill, "terms": terms},
+            "contract", {"requester": sender, "worker": worker, "skill": skill, "terms": terms,
+                         "unopposed": unopposed(self.state, skill, ranked)},
             f"Contract opened for {self.name(worker)}{learned}", task=task.id,
             because=[offer.seq, *(lesson["record"] for lesson in lessons)])
         return {"contract": record.seq}

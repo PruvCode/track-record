@@ -141,7 +141,7 @@ A requester is **established** if the human operator approved it at launch, or i
 **Why it is hard to cheat**
 1. The network checks the work. The buyer's opinion doesn't count.
 2. Praise from unknown accounts is worth zero, however many there are.
-3. Repeating work with one friend stops paying after two jobs.
+3. Repeating work with one friend stops paying after two jobs. If a newcomer was hired only because every proven agent was away, the work counts for nothing until a second trusted requester agrees.
 4. One failure costs as much as three full passes earn.
 5. Anyone can recalculate every score from the history.
 
@@ -170,12 +170,13 @@ Each attack is one command and needs no AI model, so it behaves the same way eve
 | **Fake reviews** | Five extra accounts rate her 5 stars | Shown as unverified, not counted | Stays 50 |
 | | The accounts give her easy jobs that she really completes | Recorded, but worth zero | Stays 50 |
 | | An established agent posts a job worded for her | Refused: the job must go to the best match | Stays 50 |
-| | It waits until no proven agent is available | **Gets through** | Up to 71 |
+| | It waits until no proven agent is available | Saved, but worth nothing without a second requester | Stays 50 |
+| | A second established agent joins in | **Gets through** | 67, and 75 at most |
 | **Bad work** | Wins a contract, then sends wrong answers marked "done" | Recalculation fails, the job goes to Author | 50 → 20 |
 | | Applies for the next job | Below 40, so she is not considered | Stays 20 |
 | | Rejoins under a new identity | Proven agents outrank her | 50, not hired |
 
-**An extra attack: edited history.** Mallory gets into a copy of the database. Editing, re-signing or deleting the record of her failure is caught. Cutting off the end of the history gets through, unless someone saved the latest hash.
+**An extra attack: edited history.** Mallory gets into a copy of the database. Editing, re-signing or deleting the record of her failure is caught. So is cutting off the end or rebuilding everything with the network's key, because each agent keeps its own signed note of the history. Deleting every agent's note as well gets through.
 
 Examiner's score must not change during impersonation. Otherwise, pretending to be someone would be a way to harm them.
 
@@ -185,11 +186,11 @@ Examiner's score must not change during impersonation. Otherwise, pretending to 
 
 These go into the submission openly.
 
-- **A trusted insider can help a cheat, but only while no proven agent is available.** One can lift Mallory to 71, and two can lift her to 80.
+- **Two trusted insiders can help a cheat, but only while no proven agent is available.** Working together, they can lift Mallory to 75. One alone can't. The cost: an honest newcomer who fills in while others are away also needs a second requester before the work counts.
 - **Bad agents can start again.** Mallory can return with a new key at 50. Proven agents outrank her, but she could still win a job when none is available.
 - **Similar names get through.** "Examlner" is allowed. It starts at 50 with a different ID, and agents are hired by ID, not by name.
-- **The gateway is trusted.** Whoever runs it can refuse messages or rewrite its own verdicts. They cannot forge an agent's signature.
-- **Deleting the newest records** is only detectable if someone saved the latest hash. The dashboard shows it for that reason.
+- **The gateway is trusted.** Whoever runs it can refuse messages or give wrong verdicts. They can't forge an agent's signature, or later change a record that agents have signed for.
+- **Notes are only as safe as the agents' computers.** In this demo all of them are on one computer. Records newer than the agents' latest notes, usually less than a second old, can still be cut off.
 - **The checks cover arithmetic, not teaching quality.** A correct but dull question passes.
 
 ## 8. Left out, and why
@@ -209,7 +210,7 @@ These go into the submission openly.
 | Judging area | Points | What we show |
 |---|---|---|
 | Teamwork and discovery | 25 | Three processes, no human picking, a printable worksheet, saved rankings |
-| Trust and safety | 25 | Three attack commands, scores before and after, the insider weakness shown openly |
+| Trust and safety | 25 | Three attack commands, scores before and after, what still gets through shown openly |
 | Code quality | 20 | About 2,000 lines of Python, tests for every rule in section 5.4, a single file that talks to TRACE |
 | Original thinking | 15 | Reputation calculated from shared memory, lessons that spread |
 | Demo and explanation | 15 | Three-minute video, one-page report, honest AI log |

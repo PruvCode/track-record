@@ -12,6 +12,7 @@ from fastapi.responses import HTMLResponse, JSONResponse, Response
 
 from trackrecord.ledger import BrokenLedger
 from trackrecord.network import MAX_MESSAGE_BYTES, WRITE, Network, Refused
+from trackrecord.witness import check, folder
 
 WEB = Path(__file__).parent / "web"
 PAGES = {"index.html": "text/html", "app.js": "text/javascript", "words.js": "text/javascript", "style.css": "text/css"}
@@ -103,7 +104,8 @@ def create_app(network: Network, token: str, attack=None, model: str = "") -> Fa
     def verify() -> dict:
         with network.lock:
             count = sum(1 for _ in network.ledger.verified_records())
-            return {"records": count, "head": network.ledger.head}
+            witnesses = check(network.ledger, network.identity.public_key, folder(network.ledger.root))
+            return {"records": count, "head": network.ledger.head, "witnesses": [network.name(w) for w in witnesses]}
 
     @app.get("/api/worksheet/{task}", dependencies=[Depends(operator)])
     def worksheet(task: str) -> HTMLResponse:
